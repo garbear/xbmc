@@ -51,4 +51,8 @@
   <addon optional="true">inputstream.adaptive</addon>
   <addon optional="true">peripheral.joystick</addon>
   <addon optional="true">service.xbmc.versioncheck</addon>
+  <addon optional="true">screensaver.matrixtrails</addon>
+  <addon optional="true">vfs.libarchive</addon>
+  <addon optional="true">vfs.pdf</addon>
+  <addon optional="true">vfs.rar</addon>
 </addons>
