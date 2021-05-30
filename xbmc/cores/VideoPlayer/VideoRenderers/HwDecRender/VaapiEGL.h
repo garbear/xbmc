@@ -58,6 +58,7 @@ class CVaapi2Texture : public CVaapiTexture
 {
 public:
   bool Import(CVaapiRenderPicture* pic) override;
+  bool Import(VADisplay display, VASurfaceID surface, CSizeInt size);
   void Reset() override;
   void Init(InteropInfo &interop) override;
 
@@ -96,6 +97,8 @@ public:
   //! \brief Imported texture for the picture's surface dma-buf; nullptr on export or import failure.
   //! Textures in inUse are protected from eviction while a render slot still names them.
   CVaapi2Texture* Get(CVaapiRenderPicture* pic, std::span<CVaapiTexture* const> inUse);
+  CVaapi2Texture* Get(VADisplay display, VASurfaceID surface, CSizeInt size,
+                      std::span<CVaapiTexture* const> inUse = {});
   //! \brief Reset and drop every cached texture; needs the GL context current.
   void ReleaseAll();
 
