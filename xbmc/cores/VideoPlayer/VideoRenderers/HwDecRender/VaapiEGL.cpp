@@ -30,6 +30,12 @@ void CVaapi2Texture::Init(InteropInfo& interop)
 
 bool CVaapi2Texture::Import(CVaapiRenderPicture* pic)
 {
+  const CSizeInt size(pic->DVDPic.iWidth, pic->DVDPic.iHeight);
+  return Import(pic->vadsp, pic->procPic.videoSurface, size);
+}
+
+bool CVaapi2Texture::Import(VADisplay display, VASurfaceID id, CSizeInt size)
+{
   if (m_imported)
     return true;
 
@@ -44,7 +50,7 @@ bool CVaapi2Texture::Import(CVaapiRenderPicture* pic)
 
   VADRMPRIMESurfaceDescriptor surface;
 
-  status = vaExportSurfaceHandle(pic->vadsp, pic->procPic.videoSurface,
+  status = vaExportSurfaceHandle(display, id,
     VA_SURFACE_ATTRIB_MEM_TYPE_DRM_PRIME_2,
     VA_EXPORT_SURFACE_READ_ONLY | VA_EXPORT_SURFACE_SEPARATE_LAYERS,
     &surface);
@@ -61,7 +67,7 @@ bool CVaapi2Texture::Import(CVaapiRenderPicture* pic)
   for (uint32_t object = 0; object < surface.num_objects && object < drmFDs.size(); object++)
     drmFDs[object].attach(surface.objects[object].fd);
 
-  status = vaSyncSurface(pic->vadsp, pic->procPic.videoSurface);
+  status = vaSyncSurface(display, id);
   if (status != VA_STATUS_SUCCESS)
   {
     CLog::Log(LOGERROR, "CVaapi2Texture::Import: vaSyncSurface - Error: {} ({})",
@@ -69,7 +75,7 @@ bool CVaapi2Texture::Import(CVaapiRenderPicture* pic)
     return failImport();
   }
 
-  m_textureSize.Set(pic->DVDPic.iWidth, pic->DVDPic.iHeight);
+  m_textureSize = size;
 
   for (uint32_t layerNo = 0; layerNo < surface.num_layers; layerNo++)
   {
@@ -259,9 +265,18 @@ void CVaapiTexturePool::Init(InteropInfo& interop)
 CVaapi2Texture* CVaapiTexturePool::Get(CVaapiRenderPicture* pic,
                                        std::span<CVaapiTexture* const> inUse)
 {
+  const CSizeInt size(pic->DVDPic.iWidth, pic->DVDPic.iHeight);
+  return Get(pic->vadsp, pic->procPic.videoSurface, size, inUse);
+}
+
+CVaapi2Texture* CVaapiTexturePool::Get(VADisplay display,
+                                       VASurfaceID id,
+                                       CSizeInt size,
+                                       std::span<CVaapiTexture* const> inUse)
+{
   VADRMPRIMESurfaceDescriptor surface;
   VAStatus status = vaExportSurfaceHandle(
-      pic->vadsp, pic->procPic.videoSurface, VA_SURFACE_ATTRIB_MEM_TYPE_DRM_PRIME_2,
+      display, id, VA_SURFACE_ATTRIB_MEM_TYPE_DRM_PRIME_2,
       VA_EXPORT_SURFACE_READ_ONLY | VA_EXPORT_SURFACE_SEPARATE_LAYERS, &surface);
   if (status != VA_STATUS_SUCCESS)
   {
@@ -271,7 +286,7 @@ CVaapi2Texture* CVaapiTexturePool::Get(CVaapiRenderPicture* pic,
   }
 
   // this export only identifies the memory; Import on a miss re-exports its own fds
-  const auto identity = IdentityFromVaDescriptor(surface, pic->DVDPic.iWidth, pic->DVDPic.iHeight);
+  const auto identity = IdentityFromVaDescriptor(surface, size.Width(), size.Height());
   for (uint32_t i = 0; i < surface.num_objects; i++)
     close(surface.objects[i].fd);
   if (!identity)
@@ -281,7 +296,7 @@ CVaapi2Texture* CVaapiTexturePool::Get(CVaapiRenderPicture* pic,
   if (handle)
   {
     // Import syncs only on a miss; a cached texture still needs this frame's decode done
-    status = vaSyncSurface(pic->vadsp, pic->procPic.videoSurface);
+    status = vaSyncSurface(display, id);
     if (status != VA_STATUS_SUCCESS)
     {
       CLog::Log(LOGERROR, "CVaapiTexturePool::{}: vaSyncSurface - Error: {} ({})", __FUNCTION__,
@@ -304,7 +319,7 @@ CVaapi2Texture* CVaapiTexturePool::Get(CVaapiRenderPicture* pic,
       m_entries[slot]->Init(m_interop);
     }
 
-    if (!m_entries[slot]->Import(pic))
+    if (!m_entries[slot]->Import(display, id, size))
     {
       m_free.push_back(slot);
       return nullptr;
