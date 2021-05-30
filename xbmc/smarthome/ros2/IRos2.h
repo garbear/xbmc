@@ -8,10 +8,14 @@
 
 #pragma once
 
+#include <memory>
+#include <string>
+
 namespace KODI
 {
 namespace SMART_HOME
 {
+class IImuOrientation;
 class IVehicleHUD;
 
 class IRos2
@@ -30,6 +34,7 @@ public:
   virtual void Deinitialize() = 0;
 
   // GUI interface
+  virtual std::shared_ptr<IImuOrientation> SubscribeOrientation(const std::string& topic) = 0;
   virtual IVehicleHUD* GetVehicleHUD() const = 0;
 };
 } // namespace SMART_HOME

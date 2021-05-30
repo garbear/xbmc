@@ -12,8 +12,10 @@
 #include "ServiceBroker.h"
 #include "network/Network.h"
 #include "platform/Environment.h"
+#include "smarthome/ros2/Ros2OrientationSubscription.h"
 #include "smarthome/utils/RosNameUtils.h"
 #include "threads/Thread.h"
+#include "utils/log.h"
 
 #include <rclcpp/executors/single_threaded_executor.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -69,6 +71,23 @@ void CRos2Node::Deinitialize()
   m_thread.reset();
   m_telemetryExecutor.reset();
   m_node.reset();
+}
+
+std::shared_ptr<IImuOrientation> CRos2Node::SubscribeOrientation(const std::string& topic)
+{
+  if (m_node)
+  {
+    try
+    {
+      return SubscribeImuOrientation(*m_node, topic);
+    }
+    catch (const rclcpp::exceptions::NameValidationError& error)
+    {
+      CLog::Log(LOGERROR, "Unable to subscribe to image orientation topic '{}': {}", topic,
+                error.what());
+    }
+  }
+  return nullptr;
 }
 
 IVehicleHUD* CRos2Node::GetVehicleHUD() const

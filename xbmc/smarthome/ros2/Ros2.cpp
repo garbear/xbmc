@@ -65,6 +65,11 @@ void CRos2::Deinitialize()
   }
 }
 
+std::shared_ptr<IImuOrientation> CRos2::SubscribeOrientation(const std::string& topic)
+{
+  return m_node ? m_node->SubscribeOrientation(topic) : nullptr;
+}
+
 IVehicleHUD* CRos2::GetVehicleHUD() const
 {
   return m_node->GetVehicleHUD();

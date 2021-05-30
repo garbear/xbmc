@@ -30,6 +30,7 @@ public:
   // Implementation of IRos2
   void Initialize() override;
   void Deinitialize() override;
+  std::shared_ptr<IImuOrientation> SubscribeOrientation(const std::string& topic) override;
   virtual IVehicleHUD* GetVehicleHUD() const override;
 
 private:

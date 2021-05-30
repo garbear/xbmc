@@ -1,4 +1,6 @@
-set(SOURCES TestImuOrientation.cpp
+set(SOURCES TestImuImageAnimation.cpp
+            TestImuImageTransform.cpp
+            TestImuOrientation.cpp
             TestQuaternionEuler.cpp
             TestRosNameUtils.cpp
 )

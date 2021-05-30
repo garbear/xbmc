@@ -29,6 +29,7 @@ namespace KODI
 namespace SMART_HOME
 {
 class CRos2VehicleManager;
+class IImuOrientation;
 class IVehicleHUD;
 
 class CRos2Node : public IRunnable
@@ -42,6 +43,7 @@ public:
   void Deinitialize();
 
   // GUI interface
+  std::shared_ptr<IImuOrientation> SubscribeOrientation(const std::string& topic);
   IVehicleHUD* GetVehicleHUD() const;
 
 private:

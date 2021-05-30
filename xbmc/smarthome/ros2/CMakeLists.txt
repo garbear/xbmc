@@ -3,11 +3,13 @@ set(HEADERS IRos2.h)
 if (ROS2_FOUND)
   list(APPEND SOURCES Ros2.cpp
                       Ros2Node.cpp
+                      Ros2OrientationSubscription.cpp
                       Ros2VehicleManager.cpp
                       Ros2VehicleSubscriber.cpp
   )
   list(APPEND HEADERS Ros2.h
                       Ros2Node.h
+                      Ros2OrientationSubscription.h
                       Ros2VehicleManager.h
                       Ros2VehicleSubscriber.h
   )

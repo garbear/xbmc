@@ -1,4 +1,5 @@
 xbmc/smarthome smarthome
+xbmc/smarthome/guicontrols smarthome/guicontrols
 xbmc/smarthome/guiinfo smarthome/guiinfo
 xbmc/smarthome/ros2 smarthome/ros2
 xbmc/smarthome/utils smarthome/utils
