@@ -1,8 +1,12 @@
-set(SOURCES GUIOrientedImage.cpp
+set(SOURCES GUICameraConfig.cpp
+            GUICameraControl.cpp
+            GUIOrientedImage.cpp
             ImuImageAnimation.cpp
 )
 
-set(HEADERS GUIOrientedImage.h
+set(HEADERS GUICameraConfig.h
+            GUICameraControl.h
+            GUIOrientedImage.h
             IImuOrientation.h
             ImuImageAnimation.h
             ImuImageTransform.h

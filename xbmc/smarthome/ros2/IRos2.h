@@ -8,14 +8,24 @@
 
 #pragma once
 
+#include "smarthome/ImageSubscriptionKey.h"
+
 #include <memory>
 #include <string>
+
+namespace PERIPHERALS
+{
+class CPeripheral;
+struct PeripheralBattery;
+}
 
 namespace KODI
 {
 namespace SMART_HOME
 {
 class IImuOrientation;
+class ISystemHealthHUD;
+class IPowerMeterHUD;
 class IVehicleHUD;
 
 class IRos2
@@ -33,9 +43,31 @@ public:
    */
   virtual void Deinitialize() = 0;
 
+  /*!
+   * \brief Look up a device by its ROS host name and scan address
+   *
+   * \param hostname The host component of the peer's peripherals topic
+   * \param address The device address reported in the peer's peripheral scan
+   *
+   * \return The remote peripheral, or nullptr if the host or device has not
+   *         been discovered or has disconnected
+   */
+  virtual std::shared_ptr<const PERIPHERALS::CPeripheral> GetRemotePeripheral(
+      const std::string& hostname, const std::string& address) const = 0;
+
+  virtual PERIPHERALS::PeripheralBattery GetControllerBattery(
+      const std::string& hostname) const = 0;
+
   // GUI interface
   virtual std::shared_ptr<IImuOrientation> SubscribeOrientation(const std::string& topic) = 0;
+  virtual void RegisterImageTopic(const ImageSubscriptionKey& subscription) = 0;
+  virtual void UnregisterImageTopic(const ImageSubscriptionKey& subscription) = 0;
+  virtual ISystemHealthHUD* GetSystemHealthHUD() const = 0;
+  virtual IPowerMeterHUD* GetPowerMeterHUD() const = 0;
   virtual IVehicleHUD* GetVehicleHUD() const = 0;
+
+  //! @todo Remove GUI dependency
+  virtual void FrameMove() = 0;
 };
 } // namespace SMART_HOME
 } // namespace KODI
