@@ -1,0 +1,101 @@
+# Kodi Media Center language file
+# Addon Name: Xbox One Controller
+# Addon id: game.controller.xbox.one
+# Addon Provider: Team Kodi
+msgid ""
+msgstr ""
+"Project-Id-Version: game.controller.xbox.one\n"
+"Report-Msgid-Bugs-To: translations@kodi.tv\n"
+"POT-Creation-Date: 2026-12-10 00:00+0000\n"
+"PO-Revision-Date: 2026-12-10 00:00+0000\n"
+"Last-Translator: Kodi Translation Team\n"
+"Language-Team: English (United Kingdom) <https://kodi.weblate.cloud/projects/kodi-add-ons-game/game-controller-xbox-one/en_gb/>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: en_gb\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "Addon Summary"
+msgid "Xbox One Controller"
+msgstr ""
+
+msgctxt "Addon Description"
+msgid "Microsoft released the Xbox One Controller in 2013. It introduced the View and Menu buttons and added a vibration motor to each trigger."
+msgstr ""
+
+msgctxt "Addon Disclaimer"
+msgid "Photo by Evan-Amos, Wikimedia Commons"
+msgstr ""
+
+msgctxt "#30000"
+msgid "Xbox One"
+msgstr ""
+
+msgctxt "#30001"
+msgid "A"
+msgstr ""
+
+msgctxt "#30002"
+msgid "B"
+msgstr ""
+
+msgctxt "#30003"
+msgid "X"
+msgstr ""
+
+msgctxt "#30004"
+msgid "Y"
+msgstr ""
+
+msgctxt "#30005"
+msgid "Menu"
+msgstr ""
+
+msgctxt "#30006"
+msgid "View"
+msgstr ""
+
+msgctxt "#30007"
+msgid "Xbox"
+msgstr ""
+
+msgctxt "#30008"
+msgid "Left Stick"
+msgstr ""
+
+msgctxt "#30009"
+msgid "Right Stick"
+msgstr ""
+
+msgctxt "#30010"
+msgid "Up"
+msgstr ""
+
+msgctxt "#30011"
+msgid "Down"
+msgstr ""
+
+msgctxt "#30012"
+msgid "Right"
+msgstr ""
+
+msgctxt "#30013"
+msgid "Left"
+msgstr ""
+
+msgctxt "#30014"
+msgid "Left Shoulder"
+msgstr ""
+
+msgctxt "#30015"
+msgid "Right Shoulder"
+msgstr ""
+
+msgctxt "#30016"
+msgid "Left Trigger"
+msgstr ""
+
+msgctxt "#30017"
+msgid "Right Trigger"
+msgstr ""
