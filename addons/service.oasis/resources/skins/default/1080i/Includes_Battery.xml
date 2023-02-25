@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="OasisBatteryRow">
+        <param name="row_height" default="64" />
+        <param name="aligny" default="top" />
+        <param name="font" default="font45" />
+        <param name="label_font" default="font45" />
+        <param name="label_right" default="64%" />
+        <param name="reading_align" default="right" />
+        <param name="charge_right" default="43%" />
+        <param name="load_right" default="23%" />
+        <param name="runtime_right" default="3%" />
+        <param name="charge_color" default="white" />
+        <param name="charge_visible" default="true" />
+        <param name="load_visible" default="true" />
+        <param name="runtime_visible" default="true" />
+        <definition>
+            <control type="group">
+                <height>$PARAM[row_height]</height>
+                <control type="label">
+                    <right>$PARAM[label_right]</right>
+                    <aligny>$PARAM[aligny]</aligny>
+                    <shadowcolor>text_shadow</shadowcolor>
+                    <font>$PARAM[label_font]</font>
+                    <label>$PARAM[label]</label>
+                </control>
+                <control type="label">
+                    <right>$PARAM[charge_right]</right>
+                    <width>20%</width>
+                    <align>$PARAM[reading_align]</align>
+                    <aligny>$PARAM[aligny]</aligny>
+                    <shadowcolor>text_shadow</shadowcolor>
+                    <font>$PARAM[font]</font>
+                    <textcolor>$PARAM[charge_color]</textcolor>
+                    <label>$PARAM[charge]</label>
+                    <visible>$PARAM[charge_visible]</visible>
+                    <animation effect="fade" time="1500">VisibleChange</animation>
+                </control>
+                <control type="label">
+                    <right>$PARAM[load_right]</right>
+                    <width>20%</width>
+                    <align>$PARAM[reading_align]</align>
+                    <aligny>$PARAM[aligny]</aligny>
+                    <shadowcolor>text_shadow</shadowcolor>
+                    <font>$PARAM[font]</font>
+                    <label>$PARAM[load]</label>
+                    <visible>$PARAM[load_visible]</visible>
+                    <animation effect="fade" time="1500">VisibleChange</animation>
+                </control>
+                <control type="label">
+                    <right>$PARAM[runtime_right]</right>
+                    <width>20%</width>
+                    <align>$PARAM[reading_align]</align>
+                    <aligny>$PARAM[aligny]</aligny>
+                    <shadowcolor>text_shadow</shadowcolor>
+                    <font>$PARAM[font]</font>
+                    <label>$PARAM[runtime]</label>
+                    <visible>$PARAM[runtime_visible]</visible>
+                    <animation effect="fade" time="1500">VisibleChange</animation>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <include name="OasisUPSRow">
+        <definition>
+            <include content="OasisBatteryRow">
+                <param name="aligny" value="$PARAM[aligny]" />
+                <param name="row_height" value="$PARAM[row_height]" />
+                <param name="font" value="$PARAM[font]" />
+                <param name="label_font" value="$PARAM[font]" />
+                <param name="label" value="$PARAM[label]" />
+                <param name="charge_color" value="$INFO[Window.Property(UPSBatteryColor.$PARAM[system])]" />
+                <param name="charge" value="$INFO[Window.Property(UPS.$PARAM[system].Charge)]" />
+                <param name="charge_visible" value="!String.IsEmpty(Window.Property(UPS.$PARAM[system].ChargeActive))" />
+                <param name="load" value="$INFO[Window.Property(UPS.$PARAM[system].Load)]" />
+                <param name="load_visible" value="!String.IsEmpty(Window.Property(UPS.$PARAM[system].LoadActive))" />
+                <param name="runtime" value="$INFO[Window.Property(UPS.$PARAM[system].Runtime)]" />
+                <param name="runtime_visible" value="!String.IsEmpty(Window.Property(UPS.$PARAM[system].RuntimeActive))" />
+            </include>
+        </definition>
+    </include>
+
+    <include name="OasisBatteryRows">
+        <param name="heading_label" default="Batteries" />
+        <param name="charge_label" default="Charge" />
+        <param name="show_computers" default="true" />
+        <param name="heading_font" default="font45_title" />
+        <param name="title_font" default="font45_title" />
+        <definition>
+            <include content="OasisBatteryRow">
+                <param name="aligny" value="$PARAM[aligny]" />
+                <param name="row_height" value="$PARAM[heading_height]" />
+                <param name="font" value="$PARAM[title_font]" />
+                <param name="label_font" value="$PARAM[heading_font]" />
+                <param name="label" value="$PARAM[heading_label]" />
+                <!-- Center headings over typical readings: 95 %, 140 W and 40 min -->
+                <param name="reading_align" value="center" />
+                <param name="charge_right" value="38.5%" />
+                <param name="load_right" value="19.5%" />
+                <param name="runtime_right" value="0" />
+                <param name="charge" value="$PARAM[charge_label]" />
+                <param name="load" value="Load" />
+                <param name="runtime" value="Runtime" />
+            </include>
+            <!-- Computers -->
+            <include content="OasisBatteryRow" condition="$PARAM[show_computers]">
+                <param name="aligny" value="$PARAM[aligny]" />
+                <param name="row_height" value="$PARAM[row_height]" />
+                <param name="font" value="$PARAM[font]" />
+                <param name="label_font" value="$PARAM[font]" />
+                <param name="label" value="LEGO Ocean Platform" />
+                <param name="label_right" value="44%" />
+                <param name="load" value="$INFO[SmartHome.System(oceanplatform).SystemPower]" />
+            </include>
+            <include content="OasisBatteryRow" condition="$PARAM[show_computers]">
+                <param name="aligny" value="$PARAM[aligny]" />
+                <param name="row_height" value="$PARAM[row_height]" />
+                <param name="font" value="$PARAM[font]" />
+                <param name="label_font" value="$PARAM[font]" />
+                <param name="label" value="MacBook VM" />
+                <param name="charge" value="$INFO[SmartHome.System(macbook_vm).BatteryCharge]" />
+                <param name="load" value="$INFO[SmartHome.System(macbook_vm).SystemPower]" />
+            </include>
+            <!-- UPSes -->
+            <include content="OasisUPSRow">
+                <param name="aligny" value="$PARAM[aligny]" />
+                <param name="row_height" value="$PARAM[row_height]" />
+                <param name="font" value="$PARAM[font]" />
+                <param name="label" value="Living Room" />
+                <param name="system" value="homeassistant" />
+            </include>
+            <include content="OasisUPSRow">
+                <param name="aligny" value="$PARAM[aligny]" />
+                <param name="row_height" value="$PARAM[row_height]" />
+                <param name="font" value="$PARAM[font]" />
+                <param name="label" value="Bar" />
+                <param name="system" value="door" />
+            </include>
+            <include content="OasisUPSRow">
+                <param name="aligny" value="$PARAM[aligny]" />
+                <param name="row_height" value="$PARAM[row_height]" />
+                <param name="font" value="$PARAM[font]" />
+                <param name="label" value="Hallway" />
+                <param name="system" value="hallway" />
+            </include>
+            <include content="OasisUPSRow">
+                <param name="aligny" value="$PARAM[aligny]" />
+                <param name="row_height" value="$PARAM[row_height]" />
+                <param name="font" value="$PARAM[font]" />
+                <param name="label" value="LEGO Train" />
+                <param name="system" value="oceanplatform" />
+            </include>
+            <include content="OasisBatteryRow">
+                <param name="aligny" value="$PARAM[aligny]" />
+                <param name="row_height" value="$PARAM[row_height]" />
+                <param name="font" value="$PARAM[title_font]" />
+                <param name="label_font" value="$PARAM[title_font]" />
+                <param name="label" value="Total" />
+                <param name="charge" value="$INFO[Window.Property(TotalUPSCharge)]" />
+                <param name="charge_visible" value="!String.IsEmpty(Window.Property(TotalUPSChargeActive))" />
+                <param name="load" value="$INFO[Window.Property(TotalUPSLoad)]" />
+                <param name="load_visible" value="!String.IsEmpty(Window.Property(TotalUPSLoadActive))" />
+            </include>
+        </definition>
+    </include>
+</includes>

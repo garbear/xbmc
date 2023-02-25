@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<onload>RunScript(special://xbmc/addons/service.oasis/resources/lib/door_agents.py)</onload>
+	<onunload>ClearProperty(Oasis.AgentReader)</onunload>
+	<controls>
+		<control type="videowindow">
+			<description>Swell Patrol background</description>
+			<visible>Integer.IsEqual(Container(5600).NumItems,0) + Integer.IsEqual(Container(5601).NumItems,0)</visible>
+		</control>
+		<include content="DemoCameraPanel" file="resource://service.oasis/skins/default/1080i/Includes_DemoCamera.xml">
+			<param name="id" value="5600" />
+			<param name="width" value="1920" />
+			<param name="height" value="1080" />
+		</include>
+		<include content="DemoCameraPanel" file="resource://service.oasis/skins/default/1080i/Includes_DemoCamera.xml">
+			<param name="id" value="5601" />
+			<param name="width" value="960" />
+			<param name="height" value="540" />
+		</include>
+		<include content="OasisDoorHUDOverlay" file="resource://service.oasis/skins/default/1080i/Includes_DoorHUD.xml">
+			<param name="airlab_label" value="LEGO ABN-007000" />
+		</include>
+	</controls>
+</window>
