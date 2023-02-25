@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<include name="OasisDoorHUDOverlay">
+		<control type="group">
+			<description>Door HUD overlay</description>
+			<include content="OasisDoorMacBookLayout" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" condition="String.IsEqual(Window(Home).Property(hostname),macbook) + String.IsEqual(Skin.AspectRatio,4:3)" />
+			<width>823</width>
+			<!--
+			<control type="image">
+				<description>Upper Dell content area background</description>
+				<top>-20</top>
+				<bottom>-20</bottom>
+				<left>-20</left>
+				<right>-20</right>
+				<texture border="40">buttons/dialogbutton-nofo.png</texture>
+			</control>
+			-->
+			<control type="group">
+				<description>Upper Dell display content area</description>
+				<top>0</top>
+				<height>97</height>
+				<left>40</left>
+				<right>40</right>
+				<!--
+				<control type="image">
+					<description>Upper Dell content area background</description>
+					<top>-20</top>
+					<bottom>-20</bottom>
+					<left>-20</left>
+					<right>-20</right>
+					<texture border="40">buttons/dialogbutton-nofo.png</texture>
+				</control>
+				-->
+				<control type="image">
+					<description>Spinning Aclima wordmark</description>
+					<!-- Rotate at four times the size. Kodi's 2D zoom restores the face size while preserving depth. -->
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>400%</width>
+					<height>400%</height>
+					<animation effect="zoom" start="25" end="25" center="auto" condition="true">Conditional</animation>
+					<texture>Aclima.png</texture>
+					<orientationtopic>/oasis/macbook/input/imu</orientationtopic>
+					<orientationidlespin>7000</orientationidlespin>
+					<aspectratio aligny="center">keep</aspectratio>
+				</control>
+			</control>
+			<control type="grouplist">
+				<description>Door HUD panels</description>
+				<left>20</left>
+				<top>102</top>
+				<right>20</right>
+				<orientation>vertical</orientation>
+				<itemgap>15</itemgap>
+				<control type="group">
+					<description>Air quality panel</description>
+					<height>152</height>
+					<include content="OasisHUDPanelBackground" file="resource://service.oasis/skins/default/1080i/Includes_SmartHome.xml" />
+					<include content="OasisAirQualityBox" file="resource://service.oasis/skins/default/1080i/Includes_AirQuality.xml">
+						<param name="row_height" value="36.75" />
+						<param name="side_inset" value="9" />
+						<param name="top_inset" value="2.5" />
+					</include>
+				</control>
+				<control type="group">
+					<description>Machine panel</description>
+					<height>556.25</height>
+					<include content="OasisHUDPanelBackground" />
+					<include content="OasisDoorRowSeparator">
+						<param name="top" value="38.75" />
+					</include>
+					<control type="label">
+						<label>Node</label>
+						<left>9</left>
+						<width>55.4%</width>
+						<top>2.5</top>
+						<height>36.75</height>
+						<font>font30_title</font>
+						<shadowcolor>text_shadow</shadowcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+					</control>
+					<control type="label">
+						<label>CPU</label>
+						<right>18.4%</right>
+						<width>24.4%</width>
+						<top>2.5</top>
+						<height>36.75</height>
+						<font>font30_title</font>
+						<shadowcolor>text_shadow</shadowcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+					</control>
+					<control type="label">
+						<label>RAM</label>
+						<right>9</right>
+						<width>17%</width>
+						<top>2.5</top>
+						<height>36.75</height>
+						<font>font30_title</font>
+						<shadowcolor>text_shadow</shadowcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+					</control>
+					<control type="list" id="5160">
+						<description>Node list</description>
+						<left>9</left>
+						<right>9</right>
+						<top>39.25</top>
+						<!-- Room for 14 system rows at 36.75 px each -->
+						<height>514.5</height>
+						<orientation>vertical</orientation>
+						<itemlayout height="36.75">
+							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
+							<control type="label">
+								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
+								<right>30.6%</right>
+								<width>14.4%</width>
+								<font>font30_title</font>
+								<shadowcolor>text_shadow</shadowcolor>
+								<align>right</align>
+								<aligny>center</aligny>
+								<visible>!String.IsEmpty(ListItem.Property(smarthome.isactive)) + !String.IsEmpty(ListItem.Property(smarthome.cpuutilizationactive))</visible>
+								<animation effect="fade" time="1500">VisibleChange</animation>
+							</control>
+							<control type="label">
+								<right>17.65%</right>
+								<width>12.3%</width>
+								<label>[COLOR $MAP[SmartHomeCPUThermalColors,ListItem.Property(smarthome.displaythermalstate)]]$INFO[ListItem.Property(smarthome.temperaturedisplay)][/COLOR]</label>
+								<font>font30_title</font>
+								<shadowcolor>text_shadow</shadowcolor>
+								<align>right</align>
+								<aligny>center</aligny>
+								<visible>!String.IsEmpty(ListItem.Property(smarthome.isactive)) + !String.IsEmpty(ListItem.Property(smarthome.cputemperatureactive))</visible>
+								<animation effect="fade" time="1500">VisibleChange</animation>
+							</control>
+							<control type="label">
+								<right>0</right>
+								<width>17%</width>
+								<label>$INFO[ListItem.Property(smarthome.ramdisplay)]</label>
+								<font>font30_title</font>
+								<shadowcolor>text_shadow</shadowcolor>
+								<align>right</align>
+								<aligny>center</aligny>
+								<visible>!String.IsEmpty(ListItem.Property(smarthome.isactive)) + !String.IsEmpty(ListItem.Property(smarthome.ramusedactive))</visible>
+								<animation effect="fade" time="1500">VisibleChange</animation>
+							</control>
+						</itemlayout>
+						<focusedlayout height="36.75">
+							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
+							<control type="label">
+								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
+								<right>30.6%</right>
+								<width>14.4%</width>
+								<font>font30_title</font>
+								<shadowcolor>text_shadow</shadowcolor>
+								<align>right</align>
+								<aligny>center</aligny>
+								<visible>!String.IsEmpty(ListItem.Property(smarthome.isactive)) + !String.IsEmpty(ListItem.Property(smarthome.cpuutilizationactive))</visible>
+								<animation effect="fade" time="1500">VisibleChange</animation>
+							</control>
+							<control type="label">
+								<right>17.65%</right>
+								<width>12.3%</width>
+								<label>[COLOR $MAP[SmartHomeCPUThermalColors,ListItem.Property(smarthome.displaythermalstate)]]$INFO[ListItem.Property(smarthome.temperaturedisplay)][/COLOR]</label>
+								<font>font30_title</font>
+								<shadowcolor>text_shadow</shadowcolor>
+								<align>right</align>
+								<aligny>center</aligny>
+								<visible>!String.IsEmpty(ListItem.Property(smarthome.isactive)) + !String.IsEmpty(ListItem.Property(smarthome.cputemperatureactive))</visible>
+								<animation effect="fade" time="1500">VisibleChange</animation>
+							</control>
+							<control type="label">
+								<right>0</right>
+								<width>17%</width>
+								<label>$INFO[ListItem.Property(smarthome.ramdisplay)]</label>
+								<font>font30_title</font>
+								<shadowcolor>text_shadow</shadowcolor>
+								<align>right</align>
+								<aligny>center</aligny>
+								<visible>!String.IsEmpty(ListItem.Property(smarthome.isactive)) + !String.IsEmpty(ListItem.Property(smarthome.ramusedactive))</visible>
+								<animation effect="fade" time="1500">VisibleChange</animation>
+							</control>
+						</focusedlayout>
+						<content>
+							<include content="OasisDoorMachine" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml">
+								<param name="name" value="File Server" />
+								<param name="system" value="nas" />
+								<param name="active" value="$VAR[SmartHomeSystemNasIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="Home Assistant" />
+								<param name="system" value="homeassistant" />
+								<param name="active" value="$VAR[SmartHomeSystemHomeAssistantIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="$PARAM[airlab_label]" />
+								<param name="system" value="airlab" />
+								<param name="active" value="$VAR[SmartHomeSystemAirLabIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="LEGO Train Station" />
+								<param name="system" value="station" />
+								<param name="active" value="$VAR[SmartHomeSystemStationIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="LEGO Millennium Falcon" />
+								<param name="system" value="falcon" />
+								<param name="active" value="$VAR[SmartHomeSystemFalconIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="LEGO Ocean Platform" />
+								<param name="system" value="oceanplatform" />
+								<param name="active" value="$VAR[SmartHomeSystemOceanPlatformIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="LEGO Visual Cortex" />
+								<param name="system" value="vision" />
+								<param name="active" value="$VAR[SmartHomeSystemVisionIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="LEGO Datacenter" />
+								<param name="system" value="datacenter" />
+								<param name="active" value="$VAR[SmartHomeSystemDatacenterIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="LEGO Police Spaceship" />
+								<param name="system" value="spaceship" />
+								<param name="active" value="$VAR[SmartHomeSystemSpaceshipIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="Door" />
+								<param name="system" value="door" />
+								<param name="active" value="$VAR[SmartHomeSystemDoorIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="Bar" />
+								<param name="system" value="bar" />
+								<param name="active" value="$VAR[SmartHomeSystemBarIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="Macbook (macOS)" />
+								<param name="system" value="macbook" />
+								<param name="active" value="$VAR[SmartHomeSystemMacBookIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="Macbook (Linux)" />
+								<param name="system" value="macbook_vm" />
+								<param name="active" value="$VAR[SmartHomeSystemMacBookVMIsActive]" />
+							</include>
+							<item>
+								<label>Codex</label>
+								<property name="smarthome.process">true</property>
+								<property name="smarthome.agentmarks">$INFO[Window.Property(Machine.codex.AgentMarks)]</property>
+								<property name="smarthome.ramdisplay">$INFO[Window.Property(Machine.codex.RAMDisplay)]</property>
+								<property name="smarthome.isactive">true</property>
+								<property name="smarthome.ramusedactive">true</property>
+							</item>
+						</content>
+					</control>
+				</control>
+				<control type="group">
+					<description>Battery panel</description>
+					<height>225.5</height>
+					<include content="OasisHUDPanelBackground" />
+					<include content="OasisDoorRowSeparator">
+						<param name="top" value="38.75" />
+					</include>
+					<include content="OasisDoorRowSeparator">
+						<param name="top" value="185.75" />
+					</include>
+					<control type="grouplist">
+						<description>Battery charge and load</description>
+						<left>9</left>
+						<right>9</right>
+						<top>2.5</top>
+						<orientation>vertical</orientation>
+						<include content="OasisBatteryRows" file="resource://service.oasis/skins/default/1080i/Includes_Battery.xml">
+							<param name="ups_height" value="147" />
+							<param name="row_height" value="36.75" />
+							<param name="heading_height" value="36.75" />
+							<param name="heading_label" value="" />
+							<param name="charge_label" value="Battery" />
+							<param name="show_computers" value="false" />
+							<param name="aligny" value="center" />
+							<param name="font" value="font30_title" />
+							<param name="title_font" value="font30_title" />
+						</include>
+					</control>
+				</control>
+			</control>
+		</control>
+	</include>
+</includes>

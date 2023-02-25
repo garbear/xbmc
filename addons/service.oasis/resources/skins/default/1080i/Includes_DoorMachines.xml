@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Copyright (C) 2026 Garrett Brown
+    This file is part of OASIS - https://github.com/eigendude/OASIS
+
+    SPDX-License-Identifier: Apache-2.0
+    See the file LICENSE.txt for more information
+-->
+<includes>
+    <include name="OasisDoorMacBookLayout">
+        <centerleft>50%</centerleft>
+        <width>1000</width>
+        <!-- Estuary's narrowest font layout is 4:3. Compensate in the snapped, near-square window. -->
+        <animation effect="zoom" end="139,100" center="960,0" time="0" condition="Integer.IsLessOrEqual(System.ScreenWidth,System.ScreenHeight)">Conditional</animation>
+    </include>
+    <include name="OasisDoorNodeLabel">
+        <definition>
+            <include content="OasisDoorNodeLabelWidth">
+                <param name="width" value="82%" />
+                <param name="visible" value="!String.IsEmpty(ListItem.Property(smarthome.process))" />
+                <param name="scroll" value="true" />
+            </include>
+            <!-- Reserve space for the digits in the right-aligned CPU percentage. -->
+            <include content="OasisDoorNodeLabelWidth">
+                <param name="width" value="61.44%" />
+                <param name="visible" value="String.IsEmpty(ListItem.Property(smarthome.process)) + !Integer.IsGreater(ListItem.Property(smarthome.utilizationdisplay),9)" />
+            </include>
+            <include content="OasisDoorNodeLabelWidth">
+                <param name="width" value="58.82%" />
+                <param name="visible" value="Integer.IsGreater(ListItem.Property(smarthome.utilizationdisplay),9) + !Integer.IsGreater(ListItem.Property(smarthome.utilizationdisplay),99)" />
+            </include>
+            <include content="OasisDoorNodeLabelWidth">
+                <param name="width" value="56.21%" />
+                <param name="visible" value="Integer.IsGreater(ListItem.Property(smarthome.utilizationdisplay),99)" />
+            </include>
+        </definition>
+    </include>
+    <include name="OasisDoorNodeLabelWidth">
+        <param name="scroll" default="false" />
+        <definition>
+            <control type="label">
+                <label>$INFO[ListItem.Label]$INFO[ListItem.Property(smarthome.agentmarks), ]</label>
+                <width>$PARAM[width]</width>
+                <font>font30_title</font>
+                <shadowcolor>text_shadow</shadowcolor>
+                <align>left</align>
+                <aligny>center</aligny>
+                <visible>$PARAM[visible]</visible>
+                <scroll>$PARAM[scroll]</scroll>
+            </control>
+        </definition>
+    </include>
+    <include name="OasisDoorMachine">
+        <definition>
+            <item>
+                <label>$PARAM[name]</label>
+                <property name="smarthome.agents.activity">$INFO[SmartHome.System($PARAM[system]).Property(agents/activity,string,,5)]</property>
+                <property name="smarthome.agentmarks">$INFO[Window.Property(Machine.$PARAM[system].AgentMarks)]</property>
+                <property name="smarthome.isactive">$PARAM[active]</property>
+                <property name="smarthome.system">$PARAM[system]</property>
+                <property name="smarthome.cputemperature">$INFO[SmartHome.System($PARAM[system]).CPUTemperature]</property>
+                <property name="smarthome.cputhermalstate">$INFO[SmartHome.System($PARAM[system]).CPUThermalState(advisory)]</property>
+                <property name="smarthome.cpuutilization">$INFO[SmartHome.System($PARAM[system]).CPUUtilization]</property>
+                <property name="smarthome.ramused">$INFO[SmartHome.System($PARAM[system]).RAMUsed]</property>
+                <property name="smarthome.displaythermalstate">$INFO[Window.Property(Machine.$PARAM[system].TemperatureState)]</property>
+                <property name="smarthome.temperaturedisplay">$INFO[Window.Property(Machine.$PARAM[system].CPUTemperature)]</property>
+                <property name="smarthome.cputemperatureactive">$INFO[Window.Property(Machine.$PARAM[system].CPUTemperatureActive)]</property>
+                <property name="smarthome.utilizationdisplay">$INFO[Window.Property(Machine.$PARAM[system].CPUUtilization)]</property>
+                <property name="smarthome.cpuutilizationactive">$INFO[Window.Property(Machine.$PARAM[system].CPUUtilizationActive)]</property>
+                <property name="smarthome.ramdisplay">$INFO[Window.Property(Machine.$PARAM[system].RAMDisplay)]</property>
+                <property name="smarthome.ramusedactive">$INFO[Window.Property(Machine.$PARAM[system].RAMUsedActive)]</property>
+            </item>
+        </definition>
+    </include>
+</includes>

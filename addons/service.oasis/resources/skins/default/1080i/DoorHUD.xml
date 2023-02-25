@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<onload>RunScript(special://xbmc/addons/service.oasis/resources/lib/door_agents.py)</onload>
+	<onunload>ClearProperty(Oasis.AgentReader)</onunload>
+	<controls>
+		<control type="videowindow">
+			<description>Video background</description>
+		</control>
+		<include content="OasisDoorHUDOverlay" file="resource://service.oasis/skins/default/1080i/Includes_DoorHUD.xml">
+			<param name="airlab_label" value="LEGO AI Air Quality Lab" />
+		</include>
+	</controls>
+</window>
