@@ -9,6 +9,7 @@
 #include "AgentInput.h"
 
 #include "AgentController.h"
+#include "AgentInputMap.h"
 #include "ServiceBroker.h"
 #include "dialogs/GUIDialogKaiToast.h"
 #include "games/addons/GameClient.h"
@@ -40,20 +41,34 @@ constexpr int LOW_BATTERY_LEVEL = 25;
 
 CAgentInput::CAgentInput(PERIPHERALS::CPeripherals& peripheralManager, CInputManager& inputManager)
   : m_peripheralManager(peripheralManager),
-    m_inputManager(inputManager)
+    m_inputManager(inputManager),
+    m_inputMap(std::make_unique<CAgentInputMap>())
 {
+}
+
+CAgentInput::~CAgentInput() = default;
+
+void CAgentInput::Initialize()
+{
+  // Load input map
+  //! @todo Load async to not block main thread during app initialization
+  m_inputMap->LoadXML();
+
   // Register callbacks
   m_peripheralManager.RegisterObserver(this);
   m_inputManager.RegisterKeyboardDriverHandler(this);
   m_inputManager.RegisterMouseDriverHandler(this);
 }
 
-CAgentInput::~CAgentInput()
+void CAgentInput::Deinitialize()
 {
   // Unregister callbacks in reverse order
   m_inputManager.UnregisterMouseDriverHandler(this);
   m_inputManager.UnregisterKeyboardDriverHandler(this);
   m_peripheralManager.UnregisterObserver(this);
+
+  // Clear input map
+  m_inputMap->Clear();
 }
 
 void CAgentInput::Start(GameClientPtr gameClient)
@@ -71,6 +86,9 @@ void CAgentInput::Start(GameClientPtr gameClient)
 
   // Perform initial refresh
   Refresh();
+
+  // Update input map
+  m_inputMap->AddGameClient(m_gameClient);
 }
 
 void CAgentInput::Stop()
