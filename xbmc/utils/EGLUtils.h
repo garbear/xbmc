@@ -204,6 +204,7 @@ public:
   void Destroy();
   void DestroySurface();
   void DestroyContext();
+  static uint64_t GetContextGeneration();
   bool SetVSync(bool enable);
   bool TrySwapBuffers();
   void SetDamagedRegions(const CDirtyRegionList& dirtyRegions);

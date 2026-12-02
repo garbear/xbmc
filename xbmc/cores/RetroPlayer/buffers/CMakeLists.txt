@@ -31,6 +31,11 @@ if(("gbm" IN_LIST CORE_PLATFORM_NAME_LC OR "wayland" IN_LIST CORE_PLATFORM_NAME_
                       RenderBufferPoolDMA.h)
 
   if(TARGET ${APP_NAME_LC}::OpenGl)
+    if(TARGET ${APP_NAME_LC}::GBM AND GBM_HAS_BO_MAP AND GBM_HAS_MODIFIERS AND
+       CMAKE_SYSTEM_NAME STREQUAL "Linux")
+      list(APPEND SOURCES RenderBufferGBM.cpp)
+      list(APPEND HEADERS RenderBufferGBM.h)
+    endif()
     list(APPEND SOURCES RenderBufferDMAOpenGL.cpp
                         RenderBufferPoolDMAOpenGL.cpp)
     list(APPEND HEADERS RenderBufferDMAOpenGL.h

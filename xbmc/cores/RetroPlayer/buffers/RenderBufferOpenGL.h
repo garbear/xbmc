@@ -25,7 +25,7 @@ public:
   // Implementation of IRenderBuffer via CRenderBufferSysMem
   bool UploadTexture() override;
 
-  GLuint TextureID() const { return m_textureId; }
+  virtual GLuint TextureID() const { return m_textureId; }
 
 private:
   // Construction parameters

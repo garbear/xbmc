@@ -119,6 +119,11 @@ CEGLImage::CEGLImage(EGLDisplay display)
 
 bool CEGLImage::CreateImage(EglAttrs imageAttrs)
 {
+  return CreateImage(imageAttrs, false);
+}
+
+bool CEGLImage::CreateImage(EglAttrs imageAttrs, bool explicitLinearModifier)
+{
   CEGLAttributes<22> attribs;
   attribs.Add({{EGL_WIDTH, imageAttrs.width},
                {EGL_HEIGHT, imageAttrs.height},
@@ -134,14 +139,15 @@ bool CEGLImage::CreateImage(EglAttrs imageAttrs)
 
   for (int i = 0; i < MAX_NUM_PLANES; i++)
   {
-    if (imageAttrs.planes[i].fd != 0)
+    if (imageAttrs.planes[i].fd >= 0)
     {
       attribs.Add({{eglDmabufPlaneFdAttr[i], imageAttrs.planes[i].fd},
                    {eglDmabufPlaneOffsetAttr[i], imageAttrs.planes[i].offset},
                    {eglDmabufPlanePitchAttr[i], imageAttrs.planes[i].pitch}});
 
 #if defined(EGL_EXT_image_dma_buf_import_modifiers)
-      if (imageAttrs.planes[i].modifier != DRM_FORMAT_MOD_INVALID && imageAttrs.planes[i].modifier != DRM_FORMAT_MOD_LINEAR)
+      if (imageAttrs.planes[i].modifier != DRM_FORMAT_MOD_INVALID &&
+          (explicitLinearModifier || imageAttrs.planes[i].modifier != DRM_FORMAT_MOD_LINEAR))
         attribs.Add({{eglDmabufPlaneModifierLoAttr[i], static_cast<EGLint>(imageAttrs.planes[i].modifier & 0xFFFFFFFF)},
                      {eglDmabufPlaneModifierHiAttr[i], static_cast<EGLint>(imageAttrs.planes[i].modifier >> 32)}});
 #endif
@@ -259,10 +265,15 @@ bool CEGLImage::SupportsFormat(uint32_t format)
 
 bool CEGLImage::SupportsFormatAndModifier(uint32_t format, uint64_t modifier)
 {
+  return SupportsFormatAndModifier(format, modifier, false);
+}
+
+bool CEGLImage::SupportsFormatAndModifier(uint32_t format, uint64_t modifier, bool requireTexture2D)
+{
   if (!SupportsFormat(format))
     return false;
 
-  if (modifier == DRM_FORMAT_MOD_LINEAR)
+  if (!requireTexture2D && modifier == DRM_FORMAT_MOD_LINEAR)
     return true;
 
   /*
@@ -287,8 +298,10 @@ bool CEGLImage::SupportsFormatAndModifier(uint32_t format, uint64_t modifier)
   }
 
   std::vector<EGLuint64KHR> modifiers(numFormats);
+  std::vector<EGLBoolean> externalOnly(requireTexture2D ? numFormats : 0);
 
-  if (eglQueryDmaBufModifiersEXT(m_display, format, numFormats, modifiers.data(), nullptr,
+  if (eglQueryDmaBufModifiersEXT(m_display, format, numFormats, modifiers.data(),
+                                 requireTexture2D ? externalOnly.data() : nullptr,
                                  &numFormats) != EGL_TRUE)
   {
     CLog::Log(
@@ -310,6 +323,8 @@ bool CEGLImage::SupportsFormatAndModifier(uint32_t format, uint64_t modifier)
 
   if (foundModifier != modifiers.end())
   {
+    if (requireTexture2D && externalOnly[std::distance(modifiers.begin(), foundModifier)])
+      return false;
     CLog::Log(LOGDEBUG, LOGVIDEO, "CEGLImage::{} - supported modifier: {}", __FUNCTION__,
               DRMHELPERS::ModifierToString(modifier));
     return true;

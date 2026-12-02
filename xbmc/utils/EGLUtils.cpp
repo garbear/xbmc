@@ -17,6 +17,7 @@
 #include "utils/Geometry.h"
 #include "utils/Map.h"
 
+#include <atomic>
 #include <string_view>
 
 #include <EGL/egl.h>
@@ -25,6 +26,8 @@
 
 namespace
 {
+
+std::atomic_uint64_t contextGeneration{0};
 
 #define X(VAL) std::make_pair(VAL, #VAL)
 constexpr auto eglAttributes = make_map<EGLint, std::string_view>({
@@ -565,11 +568,17 @@ void CEGLContextUtils::Destroy()
   }
 }
 
+uint64_t CEGLContextUtils::GetContextGeneration()
+{
+  return contextGeneration.load(std::memory_order_relaxed);
+}
+
 void CEGLContextUtils::DestroyContext()
 {
   if (m_eglContext != EGL_NO_CONTEXT)
   {
     eglMakeCurrent(m_eglDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+    ++contextGeneration;
     eglDestroyContext(m_eglDisplay, m_eglContext);
     m_eglContext = EGL_NO_CONTEXT;
   }

@@ -73,7 +73,7 @@ bool CRenderBufferOpenGL::UploadTexture()
 
 void CRenderBufferOpenGL::DeleteTexture()
 {
-  if (glIsTexture(m_textureId))
+  if (m_textureId && glIsTexture(m_textureId))
     glDeleteTextures(1, &m_textureId);
 
   m_textureId = 0;
