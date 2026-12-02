@@ -213,6 +213,7 @@ macro(buildFFMPEG)
       list(APPEND PATCH_COMMAND COMMAND ${CMAKE_COMMAND} -E copy
                                 ${CMAKE_SOURCE_DIR}/tools/depends/target/ffmpeg/010-ffmpeg-linux-hevc-v4l2-request.patch
                                 ${CMAKE_SOURCE_DIR}/tools/depends/target/ffmpeg/011-ffmpeg-linux-v4l2m2m-drm-prime.patch
+                                ${CMAKE_SOURCE_DIR}/tools/depends/target/ffmpeg/012-ffmpeg-linux-bcm2835-initial-capture.patch
                                 <SOURCE_DIR>)
     endif()
 
