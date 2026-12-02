@@ -6,7 +6,9 @@ DEPS = FFMPEG-VERSION Makefile ../../download-files.include \
                       002-ffmpeg-libavutil-common-h-cpp11-constant-macros.patch \
                       008-ffmpeg-all-pgssubdec-use-caller-colorspace.patch
 
-V4L2_PATCHES = 010-ffmpeg-linux-hevc-v4l2-request.patch 011-ffmpeg-linux-v4l2m2m-drm-prime.patch
+V4L2_PATCHES = 010-ffmpeg-linux-hevc-v4l2-request.patch \
+               011-ffmpeg-linux-v4l2m2m-drm-prime.patch \
+               012-ffmpeg-linux-bcm2835-initial-capture.patch
 DEPS += $(V4L2_PATCHES)
 
 BUILD_TYPE = Release
