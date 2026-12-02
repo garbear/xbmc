@@ -44,6 +44,12 @@ public:
       callback();
     return CRenderBufferSysMem::GetMemory();
   }
+  uint8_t* GetMemoryForWrite() override
+  {
+    ++writeRequests;
+    return GetMemory();
+  }
+  unsigned int writeRequests{0};
   std::function<void()> onMap;
 };
 
@@ -336,6 +342,20 @@ TEST_F(TestRPRenderManager, InitialStartup)
   m_environment.Renderer().FrameMove();
   RenderControl();
   ExpectVideoBuffer();
+}
+
+TEST_F(TestRPRenderManager, ProducerSelectsWriteOnlyMapping)
+{
+  Start();
+  auto& manager = m_environment.Renderer();
+  VideoStreamBuffer loan{};
+  ASSERT_TRUE(manager.GetVideoBuffer(160, 144, loan));
+  EXPECT_EQ(m_pool->lastBuffer->writeRequests, 0U);
+  loan.access = DataAccess::WRITE_ONLY;
+  ASSERT_TRUE(manager.GetVideoBuffer(160, 144, loan));
+  EXPECT_EQ(m_pool->lastBuffer->writeRequests, 1U);
+  // A pool that only supplies read/write memory reports the mapping it gave us.
+  EXPECT_EQ(loan.access, DataAccess::READ_WRITE);
 }
 
 TEST_F(TestRPRenderManager, PausedWriteLoanCanBeCapturedAfterReplacement)

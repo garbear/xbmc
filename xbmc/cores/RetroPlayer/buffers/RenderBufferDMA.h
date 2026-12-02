@@ -42,15 +42,17 @@ public:
   DataAccess GetMemoryAccess() const override;
   size_t GetFrameSize() const override;
   uint8_t* GetMemory() override;
+  uint8_t* GetMemoryForWrite() override;
   void ReleaseMemory() override;
   bool UploadTexture() override;
 
   void Update() override;
   void FinishDraw();
 
-  GLuint TextureID() const { return m_textureId; }
+  GLuint TextureID() const { return m_importedTexture ? m_importedTexture : m_textureId; }
 
 protected:
+  CRenderBufferDMA(int fourcc, EGLDisplay display, std::unique_ptr<IBufferObject> renderNodeBuffer);
   virtual bool UploadFromMemory() = 0;
   virtual void ConfigureTexture() = 0;
 
@@ -61,6 +63,11 @@ protected:
 
   const GLenum m_textureTarget = GL_TEXTURE_2D;
   GLuint m_textureId = 0;
+  const EGLDisplay m_display;
+  std::shared_ptr<CEGLImage> m_reusableImage;
+  GLuint m_importedTexture{0};
+  bool m_imported{false};
+  std::atomic_bool m_retire{false};
 
 private:
   void CreateTexture();
@@ -70,14 +77,13 @@ private:
   bool RequiresCoherencyWorkaround() const;
 
   std::unique_ptr<CEGLImage> m_egl;
+  const bool m_renderNode;
   std::unique_ptr<IBufferObject> m_bo;
   std::unique_ptr<UTILS::EGL::CEGLDrawFence> m_drawFence;
   CGBMBufferObject* m_gbm{nullptr};
   bool m_writeOnly{false}; //!< Producer mapping on the promoted GBM allocation
   bool m_useUpload{false};
-  bool m_imported{false};
   std::atomic_bool m_writable{true};
-  std::atomic_bool m_retire{false};
   std::atomic_bool m_invalid{false};
 
   // CPU access to the buffer

@@ -42,6 +42,7 @@ public:
   virtual void Update() {} //! @todo Remove me
   virtual size_t GetFrameSize() const = 0;
   virtual uint8_t* GetMemory() = 0;
+  virtual uint8_t* GetMemoryForWrite() { return GetMemory(); }
   virtual void ReleaseMemory() {}
   virtual uintptr_t GetCurrentFramebuffer() = 0;
   virtual bool UploadTexture() = 0;
