@@ -196,35 +196,6 @@ private:
   void CreateRenderBuffer(IRenderBufferPool* bufferPool);
 
   /*!
-   * \brief Create a render buffer and copy the cached data into it
-   *
-   * The cached frame is accessed by both the game and rendering threads,
-   * and therefore requires synchronization.
-   *
-   * However, assuming the memory copy is expensive, we must avoid holding
-   * the mutex during the copy.
-   *
-   * To allow for this, the function is permitted to invalidate its
-   * cachedFrame parameter, as long as it is restored upon exit. While the
-   * mutex is exited inside this function, cachedFrame is guaranteed to be
-   * empty.
-   *
-   * \param cachedFrame The cached frame
-   * \param width The width of the cached frame
-   * \param height The height of the cached frame
-   * \param bufferPool The buffer pool used to create the render buffer
-   * \param mutex The locked mutex, to be unlocked during memory copy
-   *
-   * \return The render buffer if one was created from the cached frame,
-   *         otherwise nullptr
-   */
-  IRenderBuffer* CreateFromCache(std::vector<uint8_t>& cachedFrame,
-                                 unsigned int width,
-                                 unsigned int height,
-                                 IRenderBufferPool* bufferPool,
-                                 CCriticalSection& mutex);
-
-  /*!
    * \brief Utility function to copy a frame and rescale pixels if necessary
    */
   void CopyFrame(IRenderBuffer* renderBuffer,
@@ -258,8 +229,6 @@ private:
   bool IsHardwareRendering() const { return m_hasHardwareContext; }
 
   bool ReadHardwareFrame(VideoFrame& frame);
-  void GetVideoFrame(IRenderBuffer*& readableBuffer, std::vector<uint8_t>& cachedFrame);
-  void FreeVideoFrame(IRenderBuffer* readableBuffer, std::vector<uint8_t> cachedFrame);
 
   // Construction parameters
   CRPProcessInfo& m_processInfo;
@@ -353,7 +322,6 @@ private:
     CONFIGURED,
   };
   RENDER_STATE m_state = RENDER_STATE::UNCONFIGURED;
-  bool m_bHasCachedFrame = false; // Invariant: m_cachedFrame is empty if false
   std::set<std::string> m_failedShaderPresets;
   std::atomic<bool> m_bFlush = {false};
 

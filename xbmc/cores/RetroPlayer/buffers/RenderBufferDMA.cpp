@@ -10,11 +10,13 @@
 
 #include "ServiceBroker.h"
 #include "utils/BufferObject.h"
-#include "utils/BufferObjectFactory.h"
 #if defined(HAVE_LINUX_DMA_HEAP)
 #include "utils/DMAHeapBufferObject.h"
 #endif
 #include "utils/EGLImage.h"
+#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
+#include "utils/GBMBufferObject.h"
+#endif
 #if defined(HAVE_LINUX_MEMFD) && defined(HAVE_LINUX_UDMABUF)
 #include "utils/UDMABufferObject.h"
 #endif
@@ -24,13 +26,6 @@
 
 using namespace KODI;
 using namespace RETRO;
-
-namespace
-{
-// From this size up, uploading a frame costs more than it is worth when a buffer
-// type is available that the GPU can sample in place
-constexpr unsigned int DIRECT_IMPORT_MIN_PIXELS = 1280 * 720;
-} // namespace
 
 CRenderBufferDMA::CRenderBufferDMA(int fourcc)
   : m_fourcc(fourcc),
@@ -61,34 +56,12 @@ bool CRenderBufferDMA::Allocate(AVPixelFormat format, unsigned int width, unsign
   m_width = width;
   m_height = height;
 
-  if (RequiresCoherencyWorkaround() && m_width * m_height >= DIRECT_IMPORT_MIN_PIXELS)
-  {
-    auto bo = CBufferObjectFactory::CreateBufferObjectByName("CGBMBufferObject");
-    if (bo != nullptr && bo->CreateBufferObject(m_fourcc, m_width, m_height))
-    {
-      // Mapping it gives it the stride the import needs. A buffer the GPU
-      // can't import would never show a picture.
-      bo->GetMemory();
-      bo->ReleaseMemory();
-      const bool imported = CreateImage(*bo);
-      m_egl->DestroyImage();
-      if (imported)
-      {
-        m_bo = std::move(bo);
-        m_writeOnly = true;
-        return true;
-      }
-    }
-  }
-
-  m_bo->CreateBufferObject(m_fourcc, m_width, m_height);
-
-  return true;
-}
-
-DataAccess CRenderBufferDMA::GetMemoryAccess() const
-{
-  return m_writeOnly ? DataAccess::WRITE_ONLY : CBaseRenderBuffer::GetMemoryAccess();
+#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
+  // An unfenced legacy renderer uploads from a readable mapping.
+  if (auto* gbm = dynamic_cast<CGBMBufferObject*>(m_bo.get()))
+    gbm->AllowReadback();
+#endif
+  return m_bo && m_bo->CreateBufferObject(m_fourcc, m_width, m_height);
 }
 
 size_t CRenderBufferDMA::GetFrameSize() const
@@ -156,6 +129,10 @@ void CRenderBufferDMA::CreateTexture()
 
 bool CRenderBufferDMA::RequiresCoherencyWorkaround() const
 {
+#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
+  if (dynamic_cast<const CGBMBufferObject*>(m_bo.get()) != nullptr)
+    return true;
+#endif
 #if defined(HAVE_LINUX_DMA_HEAP)
   if (dynamic_cast<const CDMAHeapBufferObject*>(m_bo.get()) != nullptr)
     return true;
@@ -194,7 +171,8 @@ bool CRenderBufferDMA::UploadTexture()
   if (imported)
     m_egl->UploadImage(m_textureTarget);
 
-  m_egl->DestroyImage();
+  if (imported)
+    m_egl->DestroyImage();
 
   glBindTexture(m_textureTarget, 0);
 

@@ -71,6 +71,8 @@ public:
   unsigned int GetRotation() const { return m_rotationDegCCW; }
   void SetRotation(unsigned int rotationDegCCW) { m_rotationDegCCW = rotationDegCCW; }
 
+  virtual uint8_t* GetMemoryForWrite() { return GetMemory(); }
+
 protected:
   AVPixelFormat m_format = AV_PIX_FMT_NONE;
   unsigned int m_width = 0;

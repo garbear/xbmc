@@ -20,6 +20,7 @@ class CGBMBufferObject : public CBufferObject
 {
 public:
   CGBMBufferObject();
+  void AllowReadback() { m_allowReadback = true; }
   ~CGBMBufferObject() override;
 
   // Registration
@@ -37,6 +38,7 @@ public:
   uint64_t GetModifier() override;
 
 private:
+  bool m_allowReadback{false};
   gbm_device* m_device{nullptr};
   gbm_bo* m_bo{nullptr};
 

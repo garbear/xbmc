@@ -38,6 +38,7 @@
 #include "windowing/WinSystem.h"
 
 #include <cstring>
+#include <limits>
 #include <mutex>
 
 extern "C"
@@ -126,7 +127,6 @@ void CRPRenderManager::Deinitialize()
       renderBuffer->Release();
     m_renderBuffers.clear();
     m_cachedFrame.clear();
-    m_bHasCachedFrame = false;
     m_cachedWidth = m_cachedHeight = 0;
   }
 
@@ -232,7 +232,9 @@ bool CRPRenderManager::GetVideoBuffer(unsigned int width,
     return false;
 
   // Starts CPU access, which lasts until the client hands the frame back
-  uint8_t* const memory = renderBuffer->GetMemory();
+  uint8_t* const memory = buffer.access == DataAccess::WRITE_ONLY
+                              ? renderBuffer->GetMemoryForWrite()
+                              : renderBuffer->GetMemory();
   if (memory == nullptr)
   {
     renderBuffer->Release();
@@ -324,41 +326,30 @@ void CRPRenderManager::AddFrame(const uint8_t* data,
     renderBuffer->SetRotation(orientationDegCCW);
   }
 
-  // Cache frame if it arrived after being paused. One that can't be read back
-  // mustn't leave an older frame in its place.
-  if (m_speed == 0.0 && submittedBuffer != nullptr &&
-      submittedBuffer->GetMemoryAccess() == DataAccess::WRITE_ONLY)
+  const bool paused = m_speed == 0.0;
+  const bool reopenForPause =
+      paused && submittedBuffer && submittedBuffer->GetMemoryAccess() == DataAccess::WRITE_ONLY;
+  if (reopenForPause)
   {
+    submittedBuffer->ReleaseMemory();
+    data = submittedBuffer->GetMemoryAccess() == DataAccess::WRITE_ONLY
+               ? nullptr
+               : submittedBuffer->GetMemory();
+    if (data)
+      size = submittedBuffer->GetFrameSize();
+  }
+  if (paused && data)
+  {
+    m_cachedFrame.assign(data, data + size);
+    m_cachedWidth = width;
+    m_cachedHeight = height;
+    m_cachedDisplayAspectRatio = displayAspectRatio;
+    m_cachedRotationCCW = orientationDegCCW;
+  }
+  else
     m_cachedFrame.clear();
-    m_bHasCachedFrame = false;
-  }
-  else if (m_speed == 0.0)
-  {
-    std::vector<uint8_t> cachedFrame = std::move(m_cachedFrame);
 
-    if (!m_bHasCachedFrame)
-    {
-      // In this case, cachedFrame is definitely empty (see invariant for
-      // m_bHasCachedFrame). Otherwise, cachedFrame may be empty if the frame
-      // is being copied in the rendering thread. In that case, we would want
-      // to leave cached frame empty to avoid caching another frame.
-
-      cachedFrame.resize(size);
-      m_bHasCachedFrame = true;
-    }
-
-    if (!cachedFrame.empty())
-    {
-      std::memcpy(cachedFrame.data(), data, size);
-      m_cachedFrame = std::move(cachedFrame);
-      m_cachedWidth = width;
-      m_cachedHeight = height;
-      m_cachedDisplayAspectRatio = displayAspectRatio;
-      m_cachedRotationCCW = orientationDegCCW;
-    }
-  }
-
-  if (submittedBuffer != nullptr)
+  if (submittedBuffer && (!reopenForPause || data))
     submittedBuffer->ReleaseMemory();
 }
 
@@ -664,8 +655,6 @@ void CRPRenderManager::CheckFlush()
       m_cachedFrame.clear();
       m_cachedWidth = 0;
       m_cachedHeight = 0;
-
-      m_bHasCachedFrame = false;
     }
 
     {
@@ -1076,49 +1065,19 @@ void CRPRenderManager::CreateRenderBuffer(IRenderBufferPool* bufferPool)
 
   std::unique_lock lock(m_bufferMutex);
 
-  if (!HasRenderBuffer(bufferPool) && m_bHasCachedFrame)
+  if (!HasRenderBuffer(bufferPool) && !m_cachedFrame.empty())
   {
-    IRenderBuffer* renderBuffer =
-        CreateFromCache(m_cachedFrame, m_cachedWidth, m_cachedHeight, bufferPool, m_bufferMutex);
-    if (renderBuffer != nullptr)
+    IRenderBuffer* renderBuffer = bufferPool->GetBuffer(m_cachedWidth, m_cachedHeight);
+    if (renderBuffer)
     {
+      // Publish the paused copy under the same lock as replacement and invalidation.
+      CopyFrame(renderBuffer, m_format, m_cachedFrame.data(), m_cachedFrame.size(), m_cachedWidth,
+                m_cachedHeight);
       renderBuffer->SetDisplayAspectRatio(m_cachedDisplayAspectRatio);
+      renderBuffer->SetRotation(m_cachedRotationCCW);
       m_renderBuffers.emplace_back(renderBuffer);
     }
   }
-}
-
-IRenderBuffer* CRPRenderManager::CreateFromCache(std::vector<uint8_t>& cachedFrame,
-                                                 unsigned int width,
-                                                 unsigned int height,
-                                                 IRenderBufferPool* bufferPool,
-                                                 CCriticalSection& mutex)
-{
-  // Take ownership of cached frame
-  std::vector<uint8_t> ownedFrame = std::move(cachedFrame);
-
-  if (!ownedFrame.empty())
-  {
-    CLog::Log(LOGERROR, "RetroPlayer[RENDER]: Creating render buffer for renderer from cache");
-
-    IRenderBuffer* renderBuffer = bufferPool->GetBuffer(width, height);
-    if (renderBuffer != nullptr)
-    {
-      CSingleExit exit(mutex);
-      CopyFrame(renderBuffer, m_format, ownedFrame.data(), ownedFrame.size(), width, height);
-    }
-
-    // Return ownership of cached frame
-    cachedFrame = std::move(ownedFrame);
-
-    return renderBuffer;
-  }
-  else
-  {
-    CLog::Log(LOGERROR, "RetroPlayer[RENDER]: Failed to create render buffer, no cached frame");
-  }
-
-  return nullptr;
 }
 
 void CRPRenderManager::CopyFrame(IRenderBuffer* renderBuffer,
@@ -1206,7 +1165,12 @@ void CRPRenderManager::SaveThumbnail(const std::string& thumbnailPath, const Vid
   // memory; otherwise a readable buffer on screen, or the cached frame if there
   // isn't one.
   IRenderBuffer* renderBuffer = nullptr;
-  std::vector<uint8_t> cachedFrame;
+  std::vector<uint8_t> copiedData;
+  AVPixelFormat sourceFormat = AV_PIX_FMT_NONE;
+  unsigned int width = 0;
+  unsigned int height = 0;
+  float displayAspectRatio = 0.0f;
+  unsigned int rotationCCW = 0;
 
   for (const auto& buffer : frame)
   {
@@ -1217,53 +1181,51 @@ void CRPRenderManager::SaveThumbnail(const std::string& thumbnailPath, const Vid
       break;
     }
   }
-  if (renderBuffer == nullptr)
+
+  if (!renderBuffer && !IsHardwareRendering())
   {
-    if (IsHardwareRendering())
-      return;
-    GetVideoFrame(renderBuffer, cachedFrame);
+    std::unique_lock lock(m_bufferMutex);
+    for (auto* buffer : m_renderBuffers)
+    {
+      if (buffer->GetMemoryAccess() != DataAccess::WRITE_ONLY)
+      {
+        renderBuffer = buffer;
+        renderBuffer->Acquire();
+        break;
+      }
+    }
+    if (!renderBuffer && m_speed == 0.0 && !m_cachedFrame.empty())
+    {
+      copiedData = m_cachedFrame;
+      sourceFormat = m_format;
+      width = m_cachedWidth;
+      height = m_cachedHeight;
+      displayAspectRatio = m_cachedDisplayAspectRatio;
+      rotationCCW = m_cachedRotationCCW;
+    }
   }
 
-  // Video frame properties
-  AVPixelFormat sourceFormat = AV_PIX_FMT_NONE;
-  const uint8_t* sourceData = nullptr;
-  size_t sourceSize = 0;
-  unsigned int width = 0;
-  unsigned int height = 0;
-  float displayAspectRatio = 0.0f;
-  unsigned int rotationCCW = 0;
-
-  if (renderBuffer != nullptr)
+  if (renderBuffer)
   {
-    sourceFormat = renderBuffer->GetFormat();
-    sourceData = renderBuffer->GetMemory();
-    sourceSize = renderBuffer->GetFrameSize();
-    width = renderBuffer->GetWidth();
-    height = renderBuffer->GetHeight();
-    displayAspectRatio = renderBuffer->GetDisplayAspectRatio();
-    rotationCCW = renderBuffer->GetRotation();
+    if (const auto* pixels = renderBuffer->GetMemory())
+    {
+      copiedData.assign(pixels, pixels + renderBuffer->GetFrameSize());
+      sourceFormat = renderBuffer->GetFormat();
+      width = renderBuffer->GetWidth();
+      height = renderBuffer->GetHeight();
+      displayAspectRatio = renderBuffer->GetDisplayAspectRatio();
+      rotationCCW = renderBuffer->GetRotation();
+      renderBuffer->ReleaseMemory();
+    }
+    renderBuffer->Release();
   }
-  else if (!cachedFrame.empty())
-  {
-    sourceFormat = m_format;
-    sourceData = cachedFrame.data();
-    sourceSize = cachedFrame.size();
-    width = m_cachedWidth;
-    height = m_cachedHeight;
-    displayAspectRatio = m_cachedDisplayAspectRatio;
-    rotationCCW = m_cachedRotationCCW;
-  }
-
-  if (sourceFormat == AV_PIX_FMT_NONE)
-  {
-    CLog::Log(LOGERROR, "Failed to get a video frame for savestate thumbnail");
-    FreeVideoFrame(renderBuffer, std::move(cachedFrame));
+  if (copiedData.empty() || !height || copiedData.size() % height != 0)
     return;
-  }
-
-  std::vector<uint8_t> copiedData(sourceData, sourceData + sourceSize);
-
-  const int stride = CRenderTranslator::TranslateWidthToBytes(width, sourceFormat);
+  const size_t pitch = copiedData.size() / height;
+  if (pitch > static_cast<size_t>(std::numeric_limits<int>::max()) ||
+      pitch < CRenderTranslator::TranslateWidthToBytes(width, sourceFormat))
+    return;
+  const int stride = static_cast<int>(pitch);
 
   // Scale to the shape the frame is shown at, so non-square pixels aren't stretched
   unsigned int scaleWidth = 444;
@@ -1291,8 +1253,6 @@ void CRPRenderManager::SaveThumbnail(const std::string& thumbnailPath, const Vid
     CLog::Log(LOGERROR, "Failed to scale image from size {}x{} to size {}x{}", width, height,
               scaleWidth, scaleHeight);
   }
-
-  FreeVideoFrame(renderBuffer, std::move(cachedFrame));
 }
 
 bool CRPRenderManager::TryCaptureVideoFrame(VideoFrame& frame)
@@ -1345,45 +1305,4 @@ bool CRPRenderManager::ReadHardwareFrame(VideoFrame& frame)
   buffer->Acquire();
   frame.emplace_back(buffer, [](IRenderBuffer* acquired) { acquired->Release(); });
   return true;
-}
-
-void CRPRenderManager::GetVideoFrame(IRenderBuffer*& readableBuffer,
-                                     std::vector<uint8_t>& cachedFrame)
-{
-  std::unique_lock lock(m_bufferMutex);
-
-  // Get a readable render buffer
-  auto it = std::find_if(m_renderBuffers.begin(), m_renderBuffers.end(),
-                         [](const IRenderBuffer* renderBuffer)
-                         { return renderBuffer->GetMemoryAccess() != DataAccess::WRITE_ONLY; });
-
-  // Acquire buffer if one was found
-  if (it != m_renderBuffers.end())
-  {
-    readableBuffer = *it;
-    readableBuffer->Acquire();
-  }
-  else
-  {
-    // If no buffers were readable, check the cached frame
-    if (m_speed == 0.0 && m_bHasCachedFrame && !m_cachedFrame.empty())
-      cachedFrame = std::move(m_cachedFrame);
-  }
-}
-
-void CRPRenderManager::FreeVideoFrame(IRenderBuffer* readableBuffer,
-                                      std::vector<uint8_t> cachedFrame)
-{
-  std::unique_lock lock(m_bufferMutex);
-
-  // Free resources
-  if (readableBuffer != nullptr)
-  {
-    readableBuffer->ReleaseMemory();
-    readableBuffer->Release();
-  }
-  if (!cachedFrame.empty())
-  {
-    m_cachedFrame = std::move(cachedFrame);
-  }
 }

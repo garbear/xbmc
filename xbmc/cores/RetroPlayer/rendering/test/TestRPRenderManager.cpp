@@ -9,6 +9,7 @@
 #include "cores/DataCacheCore.h"
 #include "cores/RetroPlayer/buffers/BaseRenderBufferPool.h"
 #include "cores/RetroPlayer/buffers/video/RenderBufferSysMem.h"
+#include "cores/RetroPlayer/guibridge/IGUIRenderSettings.h"
 #include "cores/RetroPlayer/playback/test/PlaybackTestEnvironment.h"
 #include "cores/RetroPlayer/rendering/VideoRenderers/RPBaseRenderer.h"
 #include "cores/RetroPlayer/streams/RPStreamManager.h"
@@ -37,6 +38,43 @@ class CTestBuffer : public CRenderBufferSysMem
 public:
   bool UploadTexture() override { return true; }
   int References() const { return m_refCount; }
+  uint8_t* GetMemory() override
+  {
+    if (auto callback = std::exchange(onMap, {}))
+      callback();
+    return CRenderBufferSysMem::GetMemory();
+  }
+  std::function<void()> onMap;
+};
+
+class CTestLoanBuffer : public CTestBuffer
+{
+public:
+  uint8_t* GetMemoryForWrite() override
+  {
+    writing = true;
+    return CTestBuffer::GetMemory();
+  }
+  DataAccess GetMemoryAccess() const override
+  {
+    return writing || !readable ? DataAccess::WRITE_ONLY : DataAccess::READ_ONLY;
+  }
+  uint8_t* GetMemory() override
+  {
+    ++readMaps;
+    return CTestBuffer::GetMemory();
+  }
+  void ReleaseMemory() override { writing = false; }
+  bool writing{false};
+  bool readable{true};
+  unsigned int readMaps{0};
+};
+
+class CTestControlSettings : public IGUIRenderSettings
+{
+public:
+  CRenderSettings GetSettings() const override { return {}; }
+  CRect GetDimensions() const override { return {0, 0, 160, 144}; }
 };
 
 class CHardwareTestBuffer : public CTestBuffer
@@ -102,6 +140,8 @@ public:
   IRenderBuffer* GetBuffer(unsigned int width, unsigned int height) override
   {
     lastBuffer = static_cast<CTestBuffer*>(CBaseRenderBufferPool::GetBuffer(width, height));
+    if (lastBuffer)
+      lastBuffer->onMap = std::exchange(onNextMap, {});
     return lastBuffer;
   }
 
@@ -123,6 +163,8 @@ public:
   bool compatible{true};
   bool restrictFormat{false};
   CTestBuffer* lastBuffer{nullptr};
+  bool writeLoans{false};
+  std::function<void()> onNextMap;
   HwContextProperties contextProperties;
   AVPixelFormat rendererFormat{AV_PIX_FMT_NONE};
   bool createSucceeds{true};
@@ -150,6 +192,8 @@ protected:
 
   IRenderBuffer* CreateRenderBuffer(void*) override
   {
+    if (writeLoans)
+      return new CTestLoanBuffer;
     if (!hardware)
       return new CTestBuffer;
     auto* buffer = new CHardwareTestBuffer;
@@ -295,6 +339,36 @@ TEST_F(TestRPRenderManager, InitialStartup)
   m_environment.Renderer().FrameMove();
   RenderControl();
   ExpectVideoBuffer();
+}
+
+TEST_F(TestRPRenderManager, PausedWriteLoanCanBeCapturedAfterReplacement)
+{
+  m_pool->writeLoans = true;
+  Start();
+  auto& manager = m_environment.Renderer();
+  manager.SetSpeed(0);
+  VideoStreamBuffer loan{};
+  loan.access = DataAccess::WRITE_ONLY;
+  ASSERT_TRUE(manager.GetVideoBuffer(160, 144, loan));
+  ASSERT_EQ(loan.access, DataAccess::WRITE_ONLY);
+  auto* buffer = static_cast<CTestLoanBuffer*>(m_pool->lastBuffer);
+  const auto readsBefore = buffer->readMaps;
+  std::fill_n(loan.data, loan.size, 0x23);
+  manager.AddFrame(loan.data, loan.size, 160, 144, 0, 90);
+  EXPECT_EQ(buffer->readMaps, readsBefore + 1);
+  EXPECT_EQ(buffer->GetMemoryAccess(), DataAccess::READ_ONLY);
+  CRPRenderManager::VideoFrame captured;
+  ASSERT_TRUE(manager.TryCaptureVideoFrame(captured));
+  ASSERT_EQ(captured.size(), 1U);
+  ASSERT_TRUE(manager.GetVideoBuffer(160, 144, loan));
+  std::fill_n(loan.data, loan.size, 0xc8);
+  manager.AddFrame(loan.data, loan.size, 160, 144, 0, 0);
+  const auto* saved = captured.front()->GetMemory();
+  ASSERT_NE(saved, nullptr);
+  EXPECT_EQ(saved[0], 0x23);
+  EXPECT_EQ(saved[captured.front()->GetFrameSize() - 1], 0x23);
+  EXPECT_EQ(captured.front()->GetRotation(), 90U);
+  captured.front()->ReleaseMemory();
 }
 
 TEST_F(TestRPRenderManager, ResetWithFlushBeforeRendering)
@@ -931,6 +1005,57 @@ protected:
   std::unique_ptr<CRPStreamManager> m_session =
       std::make_unique<CRPStreamManager>(m_environment.Renderer(), m_environment.ProcessInfo());
 };
+
+TEST_F(TestRPStreamHandoff, UnreadablePausedReplacementInvalidatesOtherPoolsCache)
+{
+  m_hwPool->hardware = false;
+  m_hwPool->compatible = false;
+  m_swPool->writeLoans = true;
+  auto stream = OpenSoftware();
+  auto& manager = m_environment.Renderer();
+  manager.SetSpeed(0);
+  ASSERT_NE(PublishSoftware(*stream, VideoRotation::ROTATION_90_CCW), nullptr);
+
+  VideoStreamBuffer loan;
+  loan.access = DataAccess::WRITE_ONLY;
+  ASSERT_TRUE(stream->GetStreamBuffer(160, 144, loan));
+  static_cast<CTestLoanBuffer*>(m_swPool->lastBuffer)->readable = false;
+  std::fill_n(loan.data, loan.size, 0xa7);
+  std::promise<void> copying;
+  auto copyStarted = copying.get_future();
+  std::promise<void> publishing;
+  auto publishStarted = publishing.get_future();
+  auto publish =
+      std::async(std::launch::async,
+                 [&]
+                 {
+                   if (copyStarted.wait_for(std::chrono::seconds{2}) != std::future_status::ready)
+                   {
+                     ADD_FAILURE() << "The new pool did not start copying the paused frame";
+                     return;
+                   }
+                   publishing.set_value();
+                   stream->AddStreamData(VideoStreamPacket{160, 144, 0, VideoRotation::ROTATION_0,
+                                                           loan.data, loan.size});
+                 });
+  m_hwPool->onNextMap = [&]
+  {
+    copying.set_value();
+    ASSERT_EQ(publishStarted.wait_for(std::chrono::seconds{2}), std::future_status::ready);
+    EXPECT_EQ(publish.wait_for(std::chrono::milliseconds{50}), std::future_status::timeout);
+  };
+  m_swPool->compatible = false;
+  m_hwPool->compatible = true;
+  CTestControlSettings settings;
+  manager.RenderControl(false, false, settings.GetDimensions(), &settings);
+  publish.get();
+  manager.RenderControl(false, false, settings.GetDimensions(), &settings);
+  CRPRenderManager::VideoFrame captured;
+  ASSERT_TRUE(manager.TryCaptureVideoFrame(captured));
+  ASSERT_EQ(captured.size(), 1U);
+  EXPECT_EQ(captured.front()->GetPool(), m_swPool.get());
+  EXPECT_EQ(captured.front()->GetMemoryAccess(), DataAccess::WRITE_ONLY);
+}
 
 TEST_F(TestRPStreamHandoff, HardwareClosePreservesReplacementSoftwareFrame)
 {
