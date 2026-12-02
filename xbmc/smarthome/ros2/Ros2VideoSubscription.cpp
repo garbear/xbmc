@@ -398,7 +398,7 @@ int CRos2VideoSubscription::ReceiveDecodedFrame(const AVFrame& decoded)
     return AVERROR_INVALIDDATA;
 
 #if defined(HAS_ROS_CAMERA_SURFACE)
-  if (decoded.format == AV_PIX_FMT_DRM_PRIME && m_renderer->GetRenderManager() && m_trySurface)
+  if (CRos2CameraSurface::Supports(decoded) && m_renderer->GetRenderManager() && m_trySurface)
   {
     if (m_stream)
       m_streamManager->CloseStream(std::move(m_stream));
@@ -409,8 +409,8 @@ int CRos2VideoSubscription::ReceiveDecodedFrame(const AVFrame& decoded)
     {
       if (result > 0 && m_logSurface)
       {
-        CLog::Log(LOGINFO, "ROS2 Video {}: DRM PRIME -> EGLImage -> RetroPlayer GPU framebuffer",
-                  m_topic);
+        CLog::Log(LOGINFO, "ROS2 Video {}: {} -> DMA-BUF/EGLImage -> RetroPlayer GPU framebuffer",
+                  m_topic, av_get_pix_fmt_name(static_cast<AVPixelFormat>(decoded.format)));
         m_logSurface = false;
       }
       return result;
