@@ -9,6 +9,7 @@
 ################################################################################
 
 import os
+import random
 from typing import List
 
 import xbmc  # pylint: disable=import-error
@@ -23,12 +24,14 @@ ASSET_DIR = os.path.join(HOME_DIR, "Videos", "SwellPatrol")
 
 
 class SwellPatrolHUD(xbmcgui.WindowXML):
+    view_mode = "zoom"
+
     def onInit(self) -> None:
         """Service entry-point."""
         self._play()
 
-    @staticmethod
-    def _play() -> None:
+    @classmethod
+    def _play(cls) -> None:
         # Check if the asset directory exists
         if not os.path.exists(ASSET_DIR):
             xbmc.log(
@@ -38,10 +41,19 @@ class SwellPatrolHUD(xbmcgui.WindowXML):
 
         # Get assets
         assets: List[str] = []
+        extensions: set[str] = set(xbmc.getSupportedMedia("video").lower().split("|"))
         for filename in os.listdir(ASSET_DIR):
-            assets.append(os.path.join(ASSET_DIR, filename))
+            path: str = os.path.join(ASSET_DIR, filename)
+            if (
+                os.path.splitext(filename)[1].lower() in extensions
+                and os.path.isfile(path)
+            ):
+                assets.append(path)
+        if not assets:
+            return
 
         playlist: xbmc.PlayList = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
+        playlist.clear()
 
         # Add assets to playlist
         for asset in assets:
@@ -52,4 +64,8 @@ class SwellPatrolHUD(xbmcgui.WindowXML):
 
         playlist.shuffle()
 
-        PlaylistPlayer.play_playlist(playlist)
+        PlaylistPlayer.play_playlist(
+            playlist,
+            start_position=random.randrange(playlist.size()),
+            view_mode=cls.view_mode,
+        )

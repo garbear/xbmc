@@ -6,6 +6,7 @@
 				<control type="cameraview">
 					<description>Camera view</description>
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>$INFO[ListItem.Property(smarthome.imagetransport)]</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
@@ -32,6 +33,7 @@
 				<control type="cameraview">
 					<description>Camera view</description>
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>$INFO[ListItem.Property(smarthome.imagetransport)]</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
@@ -64,6 +66,7 @@
 					<visible>String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
 					<label>Hallway AI</label>
 					<property name="smarthome.cameratopic">/oasis/hallway/sd/pose_image</property>
+					<property name="smarthome.imagetransport">ffmpeg</property>
 				</item>
 				<item>
 					<visible>String.IsEqual(Window(Home).Property(hostname),kitchen)</visible>

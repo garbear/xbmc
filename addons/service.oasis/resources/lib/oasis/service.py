@@ -13,6 +13,7 @@ import xbmcaddon  # pylint: disable=import-error
 import xbmcgui  # pylint: disable=import-error
 
 from oasis.utils.weather_utils import WeatherUtils
+from oasis.windows.apple_tv_hud import AppleTVHUD
 from oasis.windows.battery_hud import BatteryHUD
 from oasis.windows.camera_view import CameraView
 from oasis.windows.demo_hud import DemoHUD
@@ -96,7 +97,7 @@ class OasisService:
         elif hostname == "patio":
             window = VenturaHUD("PatioHUD.xml", addon_path, "default", "1080i", False)
         elif hostname == "spaceship":
-            window = VenturaHUD("VenturaHUD.xml", addon_path, "default", "1080i", False)
+            window = AppleTVHUD("AppleTVHUD.xml", addon_path, "default", "1080i", False)
         else:
             window = SwellPatrolHUD(
                 "VideoHUD.xml", addon_path, "default", "1080i", False

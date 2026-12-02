@@ -4,18 +4,6 @@
 		<control type="videowindow">
 			<description>Video background</description>
 		</control>
-		<control type="group">
-			<description>Ventura logo area</description>
-			<top>200</top>
-			<bottom>200</bottom>
-			<left>480</left>
-			<right>480</right>
-			<control type="image">
-				<description>Ventura logo</description>
-				<texture>Ventura_Ambigram.png</texture>
-				<aspectratio>keep</aspectratio>
-				<animation effect="rotate" start="0" end="360" center="auto" time="10000" loop="true" condition="true">Conditional</animation>
-			</control>
-		</control>
+		<include content="VenturaAmbigram" file="resource://service.oasis/skins/default/1080i/Includes_Video.xml" />
 	</controls>
 </window>
