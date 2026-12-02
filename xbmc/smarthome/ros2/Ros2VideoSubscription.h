@@ -17,17 +17,21 @@
 #include <sensor_msgs/msg/image.hpp>
 
 struct SwsContext;
+struct AVFrame;
 
 namespace rclcpp
 {
 class CallbackGroup;
 class Node;
-}
+class SubscriptionBase;
+} // namespace rclcpp
 
 namespace KODI
 {
 namespace SMART_HOME
 {
+class CRos2CameraDecoder;
+class CRos2CameraSurface;
 class CSmartHomeGuiBridge;
 class CSmartHomeRenderer;
 class CSmartHomeStreamManager;
@@ -53,6 +57,21 @@ private:
   // ROS callback
   bool ReceiveImage(const std::shared_ptr<const sensor_msgs::msg::Image>& msg);
 
+#if defined(HAS_ROS_FFMPEG_PACKETS)
+  int ReceiveDecodedFrame(const AVFrame& frame);
+  std::shared_ptr<rclcpp::SubscriptionBase> m_packetSubscriber;
+  std::unique_ptr<CRos2CameraDecoder> m_decoder;
+#if defined(HAS_ROS_CAMERA_SURFACE)
+  std::unique_ptr<CRos2CameraSurface> m_surface;
+  bool m_trySurface{true};
+  bool m_logSurface{true};
+#endif
+  std::optional<rmw_gid_t> m_publisher;
+  AVFrame* m_download{nullptr};
+#endif
+
+  int WriteFrame(const AVFrame& frame);
+
   // Construction parameters
   const std::shared_ptr<rclcpp::Node> m_node;
   CSmartHomeGuiBridge& m_guiBridge;
@@ -69,6 +88,8 @@ private:
 
   // Video parameters
   SwsContext* m_pixelScaler = nullptr;
+  int m_frameWidth{};
+  int m_frameHeight{};
   std::optional<rclcpp::Time> m_lastTimestamp;
   bool m_rendererInitialized{false};
 };

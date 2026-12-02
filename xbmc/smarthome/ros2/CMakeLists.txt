@@ -38,7 +38,32 @@ if (ROS2_FOUND)
                       Ros2VideoSubscription.h
   )
 
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    find_package(ffmpeg_image_transport_msgs QUIET CONFIG)
+    if(ffmpeg_image_transport_msgs_FOUND)
+      list(APPEND SOURCES Ros2CameraDecoder.cpp)
+      list(APPEND HEADERS Ros2CameraDecoder.h)
+      if(TARGET ${APP_NAME_LC}::OpenGLES AND TARGET ${APP_NAME_LC}::EGL AND
+         ("wayland" IN_LIST CORE_PLATFORM_NAME_LC OR "gbm" IN_LIST CORE_PLATFORM_NAME_LC))
+        get_target_property(gles_defs ${APP_NAME_LC}::OpenGLES INTERFACE_COMPILE_DEFINITIONS)
+        if(gles_defs MATCHES "HAS_GLES=3")
+          list(APPEND SOURCES Ros2CameraSurface.cpp)
+          list(APPEND HEADERS Ros2CameraSurface.h)
+          set(camera_surface_gles TRUE)
+        endif()
+      endif()
+    endif()
+  endif()
+
   core_add_library(smarthome_ros2)
+
+  if(ffmpeg_image_transport_msgs_FOUND)
+    target_compile_definitions(${CORE_LIBRARY} PRIVATE HAS_ROS_FFMPEG_PACKETS)
+    if(camera_surface_gles)
+      target_compile_definitions(${CORE_LIBRARY} PRIVATE HAS_ROS_CAMERA_SURFACE)
+    endif()
+    target_link_libraries(${CORE_LIBRARY} PRIVATE ${ffmpeg_image_transport_msgs_TARGETS})
+  endif()
 
   find_package(OpenCV QUIET CONFIG COMPONENTS core imgproc)
   if(OpenCV_FOUND)

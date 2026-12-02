@@ -37,6 +37,8 @@ public:
   // GUI functions
   void FrameMove();
 
+  RETRO::CRPRenderManager* GetRenderManager() const { return m_renderManager.get(); }
+
 private:
   // Subsystems
   CSmartHomeGuiBridge& m_guiBridge;

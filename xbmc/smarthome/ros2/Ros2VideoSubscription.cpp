@@ -8,6 +8,15 @@
 
 #include "Ros2VideoSubscription.h"
 
+#if defined(HAS_ROS_CAMERA_SURFACE)
+#include "Ros2CameraSurface.h"
+#endif
+
+#if defined(HAS_ROS_FFMPEG_PACKETS)
+#include "Ros2CameraDecoder.h"
+#include "platform/Environment.h"
+#endif
+
 #include "smarthome/guibridge/SmartHomeGuiBridge.h"
 #include "smarthome/rendering/SmartHomeRenderer.h"
 #include "smarthome/ros2/Ros2Translator.h"
@@ -32,7 +41,12 @@
 
 extern "C"
 {
+#include <libavutil/frame.h>
 #include <libavutil/imgutils.h>
+#include <libavutil/pixdesc.h>
+#if defined(HAS_ROS_FFMPEG_PACKETS)
+#include <libavutil/hwcontext.h>
+#endif
 #include <libavutil/pixfmt.h>
 #include <libswscale/swscale.h>
 }
@@ -75,14 +89,83 @@ void CRos2VideoSubscription::Initialize(const std::shared_ptr<rclcpp::CallbackGr
         m_imageTransport == "raw" ? m_topic : m_topic + "/" + m_imageTransport);
     auto frames = m_node->create_publisher<builtin_interfaces::msg::Time>(
         "~/camera_frames" + stream, rclcpp::QoS{32}.best_effort());
-    m_imgSubscriber = image_transport::create_subscription(
-        *m_node, m_topic,
-        [this, frames](const sensor_msgs::msg::Image::ConstSharedPtr& msg)
-        {
-          if (ReceiveImage(msg) && frames->get_subscription_count() != 0)
-            frames->publish(static_cast<builtin_interfaces::msg::Time>(m_node->now()));
-        },
-        m_imageTransport, rclcpp::QoS{1}, options);
+    const auto signalFrame = [node = m_node, frames]
+    {
+      if (frames->get_subscription_count() != 0)
+        frames->publish(static_cast<builtin_interfaces::msg::Time>(node->now()));
+    };
+    const auto subscribeImages = [this, options, signalFrame]
+    {
+      m_imgSubscriber = image_transport::create_subscription(
+          *m_node, m_topic,
+          [this, signalFrame](const sensor_msgs::msg::Image::ConstSharedPtr& msg)
+          {
+            if (ReceiveImage(msg))
+              signalFrame();
+          },
+          m_imageTransport, rclcpp::QoS{1}, options);
+    };
+
+#if defined(HAS_ROS_FFMPEG_PACKETS)
+    if (m_imageTransport == "ffmpeg" &&
+        CEnvironment::getenv("KODI_ROS_VIDEO_DECODER") != "image_transport")
+    {
+      m_decoder = std::make_unique<CRos2CameraDecoder>(stream);
+      m_packetSubscriber = m_node->create_subscription<CRos2CameraDecoder::Packet>(
+          stream, rclcpp::QoS{16}.reliability_best_available(),
+          [this, signalFrame, subscribeImages](CRos2CameraDecoder::Packet::ConstSharedPtr msg,
+                                               const rclcpp::MessageInfo& info)
+          {
+            if (!CRos2CameraDecoder::Supports(msg->encoding))
+            {
+              CLog::Log(LOGINFO, "ROS2 Video {}: delegating {} to ffmpeg_image_transport", m_topic,
+                        msg->encoding);
+#if defined(HAS_ROS_CAMERA_SURFACE)
+              m_surface.reset();
+#endif
+              m_lastTimestamp.reset();
+              try
+              {
+                subscribeImages();
+              }
+              catch (const std::exception& e)
+              {
+                CLog::Log(LOGERROR, "ROS2 Video {}: cannot start ffmpeg_image_transport: {}",
+                          m_topic, e.what());
+              }
+              m_packetSubscriber.reset();
+              m_decoder.reset();
+              return;
+            }
+            const auto& gid = info.get_rmw_message_info().publisher_gid;
+            if (!m_publisher || std::memcmp(m_publisher->data, gid.data, sizeof(gid.data)) != 0)
+            {
+              m_publisher = gid;
+              m_decoder->Reset();
+#if defined(HAS_ROS_CAMERA_SURFACE)
+              m_trySurface = true;
+              m_logSurface = true;
+#endif
+              m_lastTimestamp.reset();
+            }
+            m_decoder->Decode(*msg,
+                              [this, &signalFrame](const AVFrame& frame)
+                              {
+                                const int result = ReceiveDecodedFrame(frame);
+                                if (result > 0)
+                                {
+                                  if (frame.pts != AV_NOPTS_VALUE)
+                                    m_lastTimestamp.emplace(frame.pts, RCL_ROS_TIME);
+                                  signalFrame();
+                                }
+                                return result;
+                              });
+          },
+          options);
+      return;
+    }
+#endif
+    subscribeImages();
   }
   catch (const std::exception& e)
   {
@@ -102,6 +185,14 @@ void CRos2VideoSubscription::Deinitialize()
 {
   // Deinitialize ROS
   m_imgSubscriber.shutdown();
+#if defined(HAS_ROS_FFMPEG_PACKETS)
+  m_packetSubscriber.reset();
+#if defined(HAS_ROS_CAMERA_SURFACE)
+  m_surface.reset();
+#endif
+  m_decoder.reset();
+  av_frame_free(&m_download);
+#endif
 
   // Deinitialize stream
   if (m_stream)
@@ -173,15 +264,33 @@ bool CRos2VideoSubscription::ReceiveImage(const std::shared_ptr<const sensor_msg
     return false;
   }
 
-  // Create stream if it doesn't exist
-  if (!m_stream)
+  AVFrame frame{};
+  frame.format = format;
+  frame.width = width;
+  frame.height = height;
+  frame.data[0] = const_cast<uint8_t*>(data);
+  frame.linesize[0] = stride;
+  frame.colorspace = AVCOL_SPC_RGB;
+  return WriteFrame(frame) > 0;
+}
+
+int CRos2VideoSubscription::WriteFrame(const AVFrame& frame)
+{
+  const int width = frame.width;
+  const int height = frame.height;
+  const auto format = static_cast<AVPixelFormat>(frame.format);
+  if (!m_stream || width != m_frameWidth || height != m_frameHeight)
   {
+    if (m_stream)
+      m_streamManager->CloseStream(std::move(m_stream));
     m_stream = m_streamManager->OpenStream(format, width, height);
+    m_frameWidth = width;
+    m_frameHeight = height;
     if (!m_stream)
     {
-      CLog::Log(LOGERROR, "ROS2: Failed to create stream of type {} ({}x{})", msg->encoding, width,
+      CLog::Log(LOGERROR, "ROS2 Video {}: could not open framebuffer ({}x{})", m_topic, width,
                 height);
-      return false;
+      return 0;
     }
   }
 
@@ -192,26 +301,26 @@ bool CRos2VideoSubscription::ReceiveImage(const std::shared_ptr<const sensor_msg
       targetData == nullptr)
   {
     // Getting a buffer could fail if the stream has no visible targets
-    return false;
+    return 0;
   }
 
   // Pixel conversion
   const size_t targetStride = targetSize / height;
   const int packedTarget = av_image_get_linesize(targetFormat, width, 0);
-  if (packedTarget <= 0 || targetSize % height || targetStride > maxInt ||
+  if (packedTarget <= 0 || targetSize % height || targetStride > std::numeric_limits<int>::max() ||
       targetStride < static_cast<size_t>(packedTarget))
   {
     m_stream->ReleaseBuffer(targetData);
-    return false;
+    return AVERROR_INVALIDDATA;
   }
 
 #if defined(HAS_CAMERA_OPENCV)
-  if (targetFormat == AV_PIX_FMT_BGR0 &&
+  if (frame.linesize[0] > 0 && targetFormat == AV_PIX_FMT_BGR0 &&
       (format == AV_PIX_FMT_BGR24 || format == AV_PIX_FMT_RGB24))
   {
     try
     {
-      const cv::Mat source(height, width, CV_8UC3, const_cast<uint8_t*>(data), stride);
+      const cv::Mat source(height, width, CV_8UC3, frame.data[0], frame.linesize[0]);
       cv::Mat destination(height, width, CV_8UC4, targetData, targetStride);
       {
         // IPP's channel swap is slow on a write-combining mapping. This switch is thread-local.
@@ -233,7 +342,7 @@ bool CRos2VideoSubscription::ReceiveImage(const std::shared_ptr<const sensor_msg
       {
         m_stream->AddData(width, height, targetData, targetSize);
         m_stream->ReleaseBuffer(targetData);
-        return true;
+        return 1;
       }
     }
     catch (const cv::Exception& e)
@@ -251,18 +360,95 @@ bool CRos2VideoSubscription::ReceiveImage(const std::shared_ptr<const sensor_msg
   {
     CLog::Log(LOGERROR, "ROS2: Failed to create pixel scaler");
     m_stream->ReleaseBuffer(targetData);
-    return false;
+    return AVERROR_INVALIDDATA;
   }
 
-  uint8_t* src[] = {const_cast<uint8_t*>(data), nullptr, nullptr, nullptr};
-  int srcStride[] = {static_cast<int>(stride), 0, 0, 0};
+  if (frame.colorspace != AVCOL_SPC_RGB)
+  {
+    int matrix = frame.colorspace;
+    if (matrix == AVCOL_SPC_UNSPECIFIED)
+      matrix = width > 1024 || height >= 600 ? SWS_CS_ITU709 : SWS_CS_ITU601;
+    else if (matrix == AVCOL_SPC_BT2020_CL)
+      matrix = SWS_CS_BT2020;
+    const int* coefficients = sws_getCoefficients(matrix);
+    sws_setColorspaceDetails(scalerContext, coefficients, frame.color_range == AVCOL_RANGE_JPEG,
+                             coefficients, 1, 0, 1 << 16, 1 << 16);
+  }
   uint8_t* dst[] = {targetData, nullptr, nullptr, nullptr};
   int dstStride[] = {static_cast<int>(targetStride), 0, 0, 0};
-
-  sws_scale(scalerContext, src, srcStride, 0, height, dst, dstStride);
-
-  m_stream->AddData(width, height, targetData, targetSize);
-
+  const int rows = sws_scale(scalerContext, frame.data, frame.linesize, 0, height, dst, dstStride);
+  if (rows == height)
+    m_stream->AddData(width, height, targetData, targetSize);
   m_stream->ReleaseBuffer(targetData);
-  return true;
+  return rows == height ? 1 : AVERROR_INVALIDDATA;
 }
+
+#if defined(HAS_ROS_FFMPEG_PACKETS)
+int CRos2VideoSubscription::ReceiveDecodedFrame(const AVFrame& decoded)
+{
+  if (decoded.pts != AV_NOPTS_VALUE)
+  {
+    const rclcpp::Time stamp{decoded.pts, RCL_ROS_TIME};
+    if (m_lastTimestamp && stamp <= *m_lastTimestamp)
+      return 0;
+  }
+  const int width = decoded.width;
+  const int height = decoded.height;
+  if (width <= 0 || height <= 0)
+    return AVERROR_INVALIDDATA;
+
+#if defined(HAS_ROS_CAMERA_SURFACE)
+  if (decoded.format == AV_PIX_FMT_DRM_PRIME && m_renderer->GetRenderManager() && m_trySurface)
+  {
+    if (m_stream)
+      m_streamManager->CloseStream(std::move(m_stream));
+    if (!m_surface)
+      m_surface = std::make_unique<CRos2CameraSurface>(*m_renderer->GetRenderManager());
+    const int result = m_surface->Draw(decoded);
+    if (result >= 0)
+    {
+      if (result > 0 && m_logSurface)
+      {
+        CLog::Log(LOGINFO, "ROS2 Video {}: DRM PRIME -> EGLImage -> RetroPlayer GPU framebuffer",
+                  m_topic);
+        m_logSurface = false;
+      }
+      return result;
+    }
+    CLog::Log(LOGWARNING,
+              "ROS2 Video {}: EGL import or capture failed ({}), trying hardware download", m_topic,
+              result);
+    m_trySurface = false;
+  }
+  m_surface.reset();
+#endif
+  const AVFrame* frame = &decoded;
+  const auto* descriptor = av_pix_fmt_desc_get(static_cast<AVPixelFormat>(decoded.format));
+  if (!descriptor)
+    return AVERROR_INVALIDDATA;
+  if (descriptor->flags & AV_PIX_FMT_FLAG_HWACCEL)
+  {
+    if (!decoded.hw_frames_ctx)
+      return AVERROR(ENOSYS);
+    if (!m_download)
+      m_download = av_frame_alloc();
+    if (!m_download)
+      return AVERROR(ENOMEM);
+    const auto* frames = reinterpret_cast<const AVHWFramesContext*>(decoded.hw_frames_ctx->data);
+    if (m_download->width != width || m_download->height != height ||
+        m_download->format != frames->sw_format)
+      av_frame_unref(m_download);
+    const int ret = av_hwframe_transfer_data(m_download, &decoded, 0);
+    if (ret < 0)
+      return ret;
+    m_download->colorspace = decoded.colorspace;
+    m_download->color_range = decoded.color_range;
+    frame = m_download;
+  }
+  if (!m_stream || width != m_frameWidth || height != m_frameHeight)
+    CLog::Log(LOGINFO, "ROS2 Video {}: {}{} -> packed RetroPlayer framebuffer", m_topic,
+              frame == &decoded ? "" : "hardware download -> ",
+              av_get_pix_fmt_name(static_cast<AVPixelFormat>(frame->format)));
+  return WriteFrame(*frame);
+}
+#endif
