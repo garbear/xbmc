@@ -7,7 +7,7 @@ DEPS = FFMPEG-VERSION Makefile ../../download-files.include \
                       008-ffmpeg-all-pgssubdec-use-caller-colorspace.patch \
                       009-ffmpeg-all-swscale-yuv2rgb-odd-width.patch
 
-V4L2_PATCHES = 010-ffmpeg-linux-hevc-v4l2-request.patch
+V4L2_PATCHES = 010-ffmpeg-linux-hevc-v4l2-request.patch 011-ffmpeg-linux-v4l2m2m-drm-prime.patch
 DEPS += $(V4L2_PATCHES)
 
 BUILD_TYPE = Release

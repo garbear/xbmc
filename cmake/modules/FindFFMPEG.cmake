@@ -215,6 +215,7 @@ macro(buildFFMPEG)
     if(CORE_SYSTEM_NAME STREQUAL linux)
       list(APPEND PATCH_COMMAND COMMAND ${CMAKE_COMMAND} -E copy
                                 ${CMAKE_SOURCE_DIR}/tools/depends/target/ffmpeg/010-ffmpeg-linux-hevc-v4l2-request.patch
+                                ${CMAKE_SOURCE_DIR}/tools/depends/target/ffmpeg/011-ffmpeg-linux-v4l2m2m-drm-prime.patch
                                 <SOURCE_DIR>)
     endif()
 
