@@ -145,4 +145,5 @@ void CRPRendererDMAOpenGLES::Render(uint8_t alpha)
   }
 
   DrawFrame(alpha, renderBuffer->GetWidth(), renderBuffer->GetHeight());
+  renderBuffer->FinishDraw();
 }

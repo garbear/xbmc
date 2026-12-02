@@ -13,6 +13,56 @@
 
 using namespace KODI::UTILS::EGL;
 
+CEGLDrawFence::CEGLDrawFence(EGLDisplay display) : m_display(display)
+{
+  if (CEGLUtils::HasExtension(display, "EGL_KHR_fence_sync"))
+  {
+    m_create = reinterpret_cast<PFNEGLCREATESYNCKHRPROC>(eglGetProcAddress("eglCreateSyncKHR"));
+    m_wait =
+        reinterpret_cast<PFNEGLCLIENTWAITSYNCKHRPROC>(eglGetProcAddress("eglClientWaitSyncKHR"));
+    if (CEGLUtils::HasExtension(display, "EGL_KHR_wait_sync"))
+      m_serverWait = reinterpret_cast<PFNEGLWAITSYNCKHRPROC>(eglGetProcAddress("eglWaitSyncKHR"));
+    m_destroy = reinterpret_cast<PFNEGLDESTROYSYNCKHRPROC>(eglGetProcAddress("eglDestroySyncKHR"));
+  }
+}
+
+CEGLDrawFence::~CEGLDrawFence()
+{
+  Reset();
+}
+
+void CEGLDrawFence::Reset()
+{
+  if (m_fence != EGL_NO_SYNC_KHR)
+    m_destroy(m_display, m_fence);
+  m_fence = EGL_NO_SYNC_KHR;
+}
+
+bool CEGLDrawFence::Wait()
+{
+  if (m_fence == EGL_NO_SYNC_KHR)
+    return true;
+
+  constexpr EGLTimeKHR timeoutNs = 100'000'000;
+  const bool complete = m_wait(m_display, m_fence, 0, timeoutNs) == EGL_CONDITION_SATISFIED_KHR;
+  Reset();
+  return complete;
+}
+
+bool CEGLDrawFence::Insert()
+{
+  if (!IsSupported() || eglGetCurrentContext() == EGL_NO_CONTEXT ||
+      eglGetCurrentDisplay() != m_display)
+    return false;
+  // A held frame can be drawn again, even from a replacement context. Order
+  // the new fence after both draws before discarding the previous fence.
+  if (m_fence && (m_serverWait ? m_serverWait(m_display, m_fence, 0) != EGL_TRUE : !Wait()))
+    return false;
+  Reset();
+  m_fence = m_create(m_display, EGL_SYNC_FENCE_KHR, nullptr);
+  return m_fence != EGL_NO_SYNC_KHR;
+}
+
 CEGLFence::CEGLFence(EGLDisplay display)
   : m_display(display),
     m_eglCreateSyncKHR(

@@ -19,6 +19,27 @@ namespace UTILS
 namespace EGL
 {
 
+class CEGLDrawFence
+{
+public:
+  explicit CEGLDrawFence(EGLDisplay display);
+  ~CEGLDrawFence();
+  CEGLDrawFence(const CEGLDrawFence&) = delete;
+  CEGLDrawFence& operator=(const CEGLDrawFence&) = delete;
+  bool IsSupported() const { return m_create && m_wait && m_destroy; }
+  bool Insert();
+  bool Wait();
+
+private:
+  void Reset();
+  EGLDisplay m_display;
+  PFNEGLWAITSYNCKHRPROC m_serverWait{nullptr};
+  EGLSyncKHR m_fence{EGL_NO_SYNC_KHR};
+  PFNEGLCREATESYNCKHRPROC m_create{nullptr};
+  PFNEGLCLIENTWAITSYNCKHRPROC m_wait{nullptr};
+  PFNEGLDESTROYSYNCKHRPROC m_destroy{nullptr};
+};
+
 class CEGLFence
 {
 public:

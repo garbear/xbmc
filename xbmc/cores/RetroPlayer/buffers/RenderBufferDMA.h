@@ -8,7 +8,8 @@
 
 #pragma once
 
-#include "cores/RetroPlayer/buffers/BaseRenderBuffer.h"
+#include "cores/RetroPlayer/buffers/video/RenderBufferSysMem.h"
+#include "utils/EGLFence.h"
 
 #include <memory>
 #include <mutex>
@@ -16,6 +17,7 @@
 #include "system_gl.h"
 
 class CEGLImage;
+class CGBMBufferObject;
 class IBufferObject;
 
 namespace KODI
@@ -29,7 +31,7 @@ namespace RETRO
  * currently require the coherency workaround.
  *
  */
-class CRenderBufferDMA : public CBaseRenderBuffer
+class CRenderBufferDMA : public CRenderBufferSysMem
 {
 public:
   explicit CRenderBufferDMA(int fourcc);
@@ -42,6 +44,9 @@ public:
   uint8_t* GetMemory() override;
   void ReleaseMemory() override;
   bool UploadTexture() override;
+
+  void Update() override;
+  void FinishDraw();
 
   GLuint TextureID() const { return m_textureId; }
 
@@ -60,12 +65,20 @@ protected:
 private:
   void CreateTexture();
   void DeleteTexture();
-  bool CreateImage(IBufferObject& bo);
+  bool CreateImage(IBufferObject& bo, CGBMBufferObject* gbm);
+  bool AllocateSystemMemory();
   bool RequiresCoherencyWorkaround() const;
 
   std::unique_ptr<CEGLImage> m_egl;
   std::unique_ptr<IBufferObject> m_bo;
-  bool m_writeOnly{false}; //!< A GBM buffer, mapped for writing only
+  std::unique_ptr<UTILS::EGL::CEGLDrawFence> m_drawFence;
+  CGBMBufferObject* m_gbm{nullptr};
+  bool m_writeOnly{false}; //!< Producer mapping on the promoted GBM allocation
+  bool m_useUpload{false};
+  bool m_imported{false};
+  std::atomic_bool m_writable{true};
+  std::atomic_bool m_retire{false};
+  std::atomic_bool m_invalid{false};
 
   // CPU access to the buffer
   std::mutex m_memoryMutex;
