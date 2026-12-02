@@ -11,7 +11,10 @@
 #include "utils/BufferObject.h"
 
 #include <memory>
+#include <mutex>
 #include <stdint.h>
+
+#include "system_egl.h"
 
 struct gbm_bo;
 struct gbm_device;
@@ -19,8 +22,23 @@ struct gbm_device;
 class CGBMBufferObject : public CBufferObject
 {
 public:
+  struct RenderDevice
+  {
+    std::shared_ptr<gbm_device> gbm;
+    std::mutex transferMutex;
+  };
+  using Device = std::shared_ptr<RenderDevice>;
+
+#if defined(HAVE_GBM)
   CGBMBufferObject();
+#endif
+  explicit CGBMBufferObject(Device device);
+  static Device OpenRenderDevice(EGLDisplay display);
+  uint8_t* Map(uint32_t transfer);
   void AllowReadback() { m_allowReadback = true; }
+  bool IsSinglePlane() const;
+  uint32_t GetExportPitch() const;
+  uint32_t GetOffset() const;
   ~CGBMBufferObject() override;
 
   // Registration
@@ -39,6 +57,7 @@ public:
 
 private:
   bool m_allowReadback{false};
+  Device m_ownedDevice;
   gbm_device* m_device{nullptr};
   gbm_bo* m_bo{nullptr};
 
