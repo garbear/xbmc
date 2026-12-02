@@ -161,6 +161,11 @@ else()
 endif()
 list(APPEND sourceplugin_patch COMMAND patch -p1 -i <SOURCE_DIR>/008-ffmpeg-all-pgssubdec-use-caller-colorspace.patch)
 
+if("--enable-v4l2-request" IN_LIST ffmpeg_conf)
+  list(APPEND sourceplugin_patch
+       COMMAND patch -p1 -i <SOURCE_DIR>/010-ffmpeg-linux-hevc-v4l2-request.patch)
+endif()
+
 include(ExternalProject)
 externalproject_add(ffmpeg
                     SOURCE_DIR ${CMAKE_SOURCE_DIR}

@@ -209,6 +209,12 @@ macro(buildFFMPEG)
                       <SOURCE_DIR>
     )
 
+    if(CORE_SYSTEM_NAME STREQUAL linux)
+      list(APPEND PATCH_COMMAND COMMAND ${CMAKE_COMMAND} -E copy
+                                ${CMAKE_SOURCE_DIR}/tools/depends/target/ffmpeg/010-ffmpeg-linux-hevc-v4l2-request.patch
+                                <SOURCE_DIR>)
+    endif()
+
     if(NOT DISABLE_FFMPEG_SOURCE_PLUGINS)
       list(APPEND PATCH_COMMAND COMMAND ${CMAKE_COMMAND} -E copy
                                 ${CMAKE_SOURCE_DIR}/tools/depends/target/ffmpeg/001-ffmpeg-all-libpostproc-plugin.patch
