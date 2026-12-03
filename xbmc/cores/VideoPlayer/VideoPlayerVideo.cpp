@@ -993,14 +993,16 @@ CVideoPlayerVideo::EOutputState CVideoPlayerVideo::OutputPicture(const VideoPict
   // don't wait when going ff
   if (m_speed > DVD_PLAYSPEED_NORMAL)
     maxWaitTime = std::max(timeToDisplay, 0ms);
+  // Retrying stale pictures when the renderer is full can starve the audio queue.
+  const auto frameDuration = std::chrono::milliseconds(DVD_TIME_TO_MSEC(pPicture->iDuration));
+  const bool dropLate = m_speed == DVD_PLAYSPEED_NORMAL && m_syncState == ESyncState::SYNC_INSYNC &&
+                        timeToDisplay < -frameDuration;
+  if (dropLate)
+    maxWaitTime = 0ms;
   int buffer = m_renderManager.WaitForBuffer(m_bAbortOutput, maxWaitTime);
   if (buffer < 0)
   {
-    // The render buffer pool can fill up in trick-play FF, with more new pictures decoded than
-    // are taken out at the display rate.
-    // Drop the picture to let the renderer naturally drain the pool and make room for next iteration.
-    // It will receive the most current new picture instead of whatever was decoded first (likely stale)
-    if (m_speed > DVD_PLAYSPEED_NORMAL)
+    if (m_speed > DVD_PLAYSPEED_NORMAL || (dropLate && !m_bAbortOutput))
     {
       m_droppingStats.AddOutputDropGain(pPicture->pts, 1);
       return OUTPUT_DROPPED;
