@@ -166,7 +166,8 @@ if("--enable-v4l2-request" IN_LIST ffmpeg_conf)
   list(APPEND sourceplugin_patch
        COMMAND patch -p1 -i <SOURCE_DIR>/010-ffmpeg-linux-hevc-v4l2-request.patch
        COMMAND patch -p1 -i <SOURCE_DIR>/011-ffmpeg-linux-v4l2m2m-drm-prime.patch
-       COMMAND patch -p1 -i <SOURCE_DIR>/012-ffmpeg-linux-bcm2835-initial-capture.patch)
+       COMMAND patch -p1 -i <SOURCE_DIR>/012-ffmpeg-linux-bcm2835-initial-capture.patch
+       COMMAND patch -p1 -i <SOURCE_DIR>/013-ffmpeg-linux-v4l2-recycle-drain-buffer.patch)
 endif()
 
 include(ExternalProject)
