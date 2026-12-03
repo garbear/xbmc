@@ -8,7 +8,8 @@ DEPS = FFMPEG-VERSION Makefile ../../download-files.include \
 
 V4L2_PATCHES = 010-ffmpeg-linux-hevc-v4l2-request.patch \
                011-ffmpeg-linux-v4l2m2m-drm-prime.patch \
-               012-ffmpeg-linux-bcm2835-initial-capture.patch
+               012-ffmpeg-linux-bcm2835-initial-capture.patch \
+               013-ffmpeg-linux-v4l2-recycle-drain-buffer.patch
 DEPS += $(V4L2_PATCHES)
 
 BUILD_TYPE = Release
