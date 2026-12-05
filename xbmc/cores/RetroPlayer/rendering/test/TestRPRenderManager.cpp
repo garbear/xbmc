@@ -39,15 +39,16 @@ namespace
 class CTestBuffer : public CRenderBufferSysMem
 {
 public:
+  // The headless renderer has no texture to bind for presentation.
   bool UploadTexture() override { return false; }
+  int References() const { return m_refCount; }
   uint8_t* GetMemory() override
   {
-    if (auto callback = std::exchange(onGetMemory, {}))
+    if (auto callback = std::exchange(onMap, {}))
       callback();
     return CRenderBufferSysMem::GetMemory();
   }
-  int References() const { return m_refCount; }
-  std::function<void()> onGetMemory;
+  std::function<void()> onMap;
 };
 
 class CWriteOnlyTestBuffer : public CTestBuffer
@@ -67,10 +68,24 @@ public:
   unsigned int reads{0};
 };
 
-class CTestRenderSettings : public IGUIRenderSettings
+class CTestLoanBuffer : public CTestBuffer
 {
 public:
-  CRenderSettings GetSettings() const override { return {}; }
+  void Update() override { writing = true; }
+  DataAccess GetMemoryAccess() const override
+  {
+    return writing || !readable ? DataAccess::WRITE_ONLY : DataAccess::READ_ONLY;
+  }
+  uint8_t* GetMemory() override
+  {
+    if (!writing)
+      ++readMaps;
+    return CTestBuffer::GetMemory();
+  }
+  void ReleaseMemory() override { writing = false; }
+  bool writing{false};
+  bool readable{true};
+  unsigned int readMaps{0};
 };
 
 class CTestControlSettings : public IGUIRenderSettings
@@ -144,8 +159,8 @@ public:
   IRenderBuffer* GetBuffer(unsigned int width, unsigned int height) override
   {
     lastBuffer = static_cast<CTestBuffer*>(CBaseRenderBufferPool::GetBuffer(width, height));
-    if (lastBuffer != nullptr)
-      lastBuffer->onGetMemory = std::exchange(onGetMemory, {});
+    if (lastBuffer)
+      lastBuffer->onMap = std::exchange(onNextMap, {});
     return lastBuffer;
   }
 
@@ -165,10 +180,11 @@ public:
   bool failCapture{false};
   bool hardware{false};
   bool compatible{true};
-  DataAccess access{DataAccess::READ_WRITE};
-  std::function<void()> onGetMemory;
   bool restrictFormat{false};
   CTestBuffer* lastBuffer{nullptr};
+  DataAccess access{DataAccess::READ_WRITE};
+  bool writeLoans{false};
+  std::function<void()> onNextMap;
   HwContextProperties contextProperties;
   AVPixelFormat rendererFormat{AV_PIX_FMT_NONE};
   bool createSucceeds{true};
@@ -196,6 +212,8 @@ protected:
 
   IRenderBuffer* CreateRenderBuffer(void*) override
   {
+    if (writeLoans)
+      return new CTestLoanBuffer;
     if (!hardware)
       return new CTestBuffer;
     auto* buffer = new CHardwareTestBuffer;
@@ -361,6 +379,38 @@ TEST_F(TestRPRenderManager, NewRendererPreservesPausedFrameRotation)
   ASSERT_NE(m_pool->lastBuffer, nullptr);
   EXPECT_EQ(m_pool->lastBuffer->GetRotation(), 90U);
   EXPECT_FLOAT_EQ(m_pool->lastBuffer->GetDisplayAspectRatio(), 1.25f);
+}
+
+TEST_F(TestRPRenderManager, PausedWriteLoanCanBeCapturedAfterReplacement)
+{
+  m_pool->writeLoans = true;
+  Start();
+  auto& manager = m_environment.Renderer();
+  manager.SetSpeed(0);
+  VideoStreamBuffer loan{};
+  ASSERT_TRUE(manager.GetVideoBuffer(160, 144, loan));
+  ASSERT_EQ(loan.access, DataAccess::WRITE_ONLY);
+  auto* buffer = static_cast<CTestLoanBuffer*>(m_pool->lastBuffer);
+  const auto readsBefore = buffer->readMaps;
+  std::fill_n(loan.data, loan.size, 0x23);
+  manager.AddFrame(loan.data, loan.size, 160, 144, 1.25f, 90);
+  EXPECT_EQ(buffer->readMaps, readsBefore + 1);
+  EXPECT_EQ(buffer->GetMemoryAccess(), DataAccess::READ_ONLY);
+  CRPRenderManager::VideoFrame captured;
+  ASSERT_TRUE(manager.TryCaptureVideoFrame(captured));
+  ASSERT_EQ(captured.size(), 1U);
+  ASSERT_TRUE(manager.GetVideoBuffer(176, 112, loan));
+  std::fill_n(loan.data, loan.size, 0xc8);
+  manager.AddFrame(loan.data, loan.size, 176, 112, 1.5f, 0);
+  const auto* saved = captured.front()->GetMemory();
+  ASSERT_NE(saved, nullptr);
+  EXPECT_EQ(saved[0], 0x23);
+  EXPECT_EQ(saved[captured.front()->GetFrameSize() - 1], 0x23);
+  EXPECT_EQ(captured.front()->GetRotation(), 90U);
+  EXPECT_EQ(captured.front()->GetWidth(), 160U);
+  EXPECT_EQ(captured.front()->GetHeight(), 144U);
+  EXPECT_FLOAT_EQ(captured.front()->GetDisplayAspectRatio(), 1.25f);
+  captured.front()->ReleaseMemory();
 }
 
 TEST_F(TestRPRenderManager, ResetWithFlushBeforeRendering)
@@ -998,6 +1048,57 @@ protected:
       std::make_unique<CRPStreamManager>(m_environment.Renderer(), m_environment.ProcessInfo());
 };
 
+TEST_F(TestRPStreamHandoff, UnreadablePausedReplacementInvalidatesOtherPoolsCache)
+{
+  m_hwPool->hardware = false;
+  m_hwPool->compatible = false;
+  auto stream = OpenSoftware();
+  auto& manager = m_environment.Renderer();
+  manager.SetSpeed(0);
+  ASSERT_NE(PublishSoftware(*stream, VideoRotation::ROTATION_90_CCW), nullptr);
+
+  // Seed a readable cache even on implementations that cannot reopen a write loan.
+  m_swPool->writeLoans = true;
+  VideoStreamBuffer loan;
+  ASSERT_TRUE(stream->GetStreamBuffer(160, 144, loan));
+  static_cast<CTestLoanBuffer*>(m_swPool->lastBuffer)->readable = false;
+  std::fill_n(loan.data, loan.size, 0xa7);
+  std::promise<void> copying;
+  auto copyStarted = copying.get_future();
+  std::promise<void> publishing;
+  auto publishStarted = publishing.get_future();
+  auto publish =
+      std::async(std::launch::async,
+                 [&]
+                 {
+                   if (copyStarted.wait_for(std::chrono::seconds{2}) != std::future_status::ready)
+                   {
+                     ADD_FAILURE() << "The new pool did not start copying the paused frame";
+                     return;
+                   }
+                   publishing.set_value();
+                   stream->AddStreamData(VideoStreamPacket{160, 144, 0, VideoRotation::ROTATION_0,
+                                                           loan.data, loan.size});
+                 });
+  m_hwPool->onNextMap = [&]
+  {
+    copying.set_value();
+    ASSERT_EQ(publishStarted.wait_for(std::chrono::seconds{2}), std::future_status::ready);
+    EXPECT_EQ(publish.wait_for(std::chrono::milliseconds{50}), std::future_status::timeout);
+  };
+  m_swPool->compatible = false;
+  m_hwPool->compatible = true;
+  CTestControlSettings settings;
+  manager.RenderControl(false, false, settings.GetDimensions(), &settings);
+  publish.get();
+  manager.RenderControl(false, false, settings.GetDimensions(), &settings);
+  CRPRenderManager::VideoFrame captured;
+  ASSERT_TRUE(manager.TryCaptureVideoFrame(captured));
+  ASSERT_EQ(captured.size(), 1U);
+  EXPECT_EQ(captured.front()->GetPool(), m_swPool.get());
+  EXPECT_EQ(captured.front()->GetMemoryAccess(), DataAccess::WRITE_ONLY);
+}
+
 TEST_F(TestRPStreamHandoff, HardwareClosePreservesReplacementSoftwareFrame)
 {
   auto hardware = OpenHardware();
@@ -1196,7 +1297,7 @@ protected:
 TEST_F(TestRPPausedFrameCache, InvalidationDuringCopyIsNotPublished)
 {
   auto& manager = m_environment.Renderer();
-  const CTestRenderSettings settings;
+  const CTestControlSettings settings;
   manager.Initialize();
   ASSERT_TRUE(manager.Configure(AV_PIX_FMT_BGR0, 160, 144, 0.0f, 256, 224));
   manager.FrameMove();
@@ -1211,7 +1312,7 @@ TEST_F(TestRPPausedFrameCache, InvalidationDuringCopyIsNotPublished)
 
   // A write-only frame arrives while the cached frame is copied for a new renderer
   bool invalidated = false;
-  m_otherPool->onGetMemory = [&]
+  m_otherPool->onNextMap = [&]
   {
     m_gamePool->access = DataAccess::WRITE_ONLY;
     m_otherPool->access = DataAccess::WRITE_ONLY;
