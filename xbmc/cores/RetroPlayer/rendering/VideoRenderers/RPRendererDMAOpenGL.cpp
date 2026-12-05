@@ -8,13 +8,20 @@
 
 #include "RPRendererDMAOpenGL.h"
 
-#include "cores/RetroPlayer/buffers/RenderBufferDMA.h"
+#include "cores/RetroPlayer/buffers/RenderBufferDMAOpenGL.h"
 #include "cores/RetroPlayer/buffers/RenderBufferPoolDMAOpenGL.h"
 #include "cores/RetroPlayer/rendering/RenderContext.h"
 #include "cores/RetroPlayer/shaders/gl/ShaderPresetGL.h"
 #include "cores/RetroPlayer/shaders/gl/ShaderTextureGL.h"
 #include "cores/RetroPlayer/shaders/gl/ShaderTextureGLRef.h"
 #include "utils/BufferObjectFactory.h"
+
+#if defined(HAS_RETROPLAYER_GBM)
+#include "platform/Environment.h"
+#include "utils/EGLUtils.h"
+#include "windowing/WinSystem.h"
+#include "windowing/linux/WinSystemEGL.h"
+#endif
 
 using namespace KODI;
 using namespace RETRO;
@@ -36,6 +43,27 @@ CRPBaseRenderer* CRendererFactoryDMAOpenGL::CreateRenderer(
 
 RenderBufferPoolVector CRendererFactoryDMAOpenGL::CreateBufferPools(CRenderContext& context)
 {
+#if defined(HAS_RETROPLAYER_GBM) && defined(EGL_EXT_image_dma_buf_import_modifiers)
+  if (CEnvironment::getenv("KODI_RETROPLAYER_GBM") == "1" && context.Windowing() &&
+      context.Windowing()->GetName() == "wayland")
+  {
+    auto* window = dynamic_cast<WINDOWING::LINUX::CWinSystemEGL*>(context.Windowing());
+    EGLDisplay display = window ? window->GetEGLDisplay() : EGL_NO_DISPLAY;
+    const char* version =
+        display != EGL_NO_DISPLAY ? eglQueryString(display, EGL_VERSION) : nullptr;
+    if (version && CEGLUtils::HasExtension(display, "EGL_EXT_image_dma_buf_import") &&
+        CEGLUtils::HasExtension(display, "EGL_EXT_image_dma_buf_import_modifiers") &&
+        std::string_view(version).starts_with("1.5") &&
+        CEGLUtils::HasExtension(display, "EGL_KHR_fence_sync") &&
+        eglGetProcAddress("glEGLImageTargetTexture2DOES") &&
+        CEGLImage(display).SupportsFormatAndModifier(DRM_FORMAT_ARGB8888, DRM_FORMAT_MOD_LINEAR,
+                                                     true))
+    {
+      if (auto device = CGBMBufferObject::OpenRenderDevice(display))
+        return {std::make_shared<CRenderBufferPoolDMAOpenGL>(display, std::move(device))};
+    }
+  }
+#endif
   if (!CBufferObjectFactory::CreateBufferObject(false))
     return {};
 
@@ -51,15 +79,23 @@ CRPRendererDMAOpenGL::CRPRendererDMAOpenGL(const CRenderSettings& renderSettings
 
 void CRPRendererDMAOpenGL::FlushInternal()
 {
+#if defined(HAS_RETROPLAYER_GBM)
+  m_gbmTextures.Clear();
+#endif
   m_RBTexturesMap.clear();
   CRPRendererOpenGL::FlushInternal();
 }
 
 void CRPRendererDMAOpenGL::Render(uint8_t alpha)
 {
-  auto renderBuffer = static_cast<CRenderBufferDMA*>(m_renderBuffer);
-  if (renderBuffer == nullptr)
+  auto* renderBuffer = static_cast<CRenderBufferDMAOpenGL*>(m_renderBuffer);
+  if (!renderBuffer)
     return;
+#if defined(HAS_RETROPLAYER_GBM)
+  if (static_cast<CRenderBufferPoolDMAOpenGL*>(GetBufferPool())->UsesGBM() &&
+      !renderBuffer->PrepareDraw(m_gbmTextures))
+    return;
+#endif
 
   UpdateShaders();
 
