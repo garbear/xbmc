@@ -67,6 +67,7 @@ struct VideoStreamBuffer : public StreamBuffer
   AVPixelFormat pixfmt{AV_PIX_FMT_NONE};
   uint8_t* data{nullptr};
   size_t size{0};
+  // On entry a producer may request a write-only loan. On return this describes the mapping.
   DataAccess access{DataAccess::READ_WRITE};
   DataAlignment alignment{DataAlignment::DATA_UNALIGNED};
 };

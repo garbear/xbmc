@@ -8,6 +8,10 @@
 
 #include "RenderBufferDMAOpenGL.h"
 
+#if defined(HAS_RETROPLAYER_GBM)
+#include "GBMTextureCache.h"
+#include "utils/IBufferObject.h"
+#endif
 #include "utils/log.h"
 
 #include <drm_fourcc.h>
@@ -18,6 +22,34 @@ using namespace RETRO;
 CRenderBufferDMAOpenGL::CRenderBufferDMAOpenGL(int fourcc) : CRenderBufferDMA(fourcc)
 {
 }
+
+#if defined(HAS_RETROPLAYER_GBM)
+CRenderBufferDMAOpenGL::CRenderBufferDMAOpenGL(int fourcc,
+                                               EGLDisplay display,
+                                               std::unique_ptr<IBufferObject> renderNodeBuffer)
+  : CRenderBufferDMA(fourcc, display, std::move(renderNodeBuffer))
+{
+}
+
+bool CRenderBufferDMAOpenGL::PrepareDraw(CGBMTextureCache& textures)
+{
+  if (!m_reusableImage)
+    return true;
+  m_importedTexture =
+      !m_retire && eglGetCurrentDisplay() == m_display ? textures.Get(m_reusableImage) : 0;
+  if (m_importedTexture)
+  {
+    m_imported = true;
+    return true;
+  }
+
+  m_retire = true;
+  const bool uploaded = UploadTexture();
+  if (uploaded)
+    m_reusableImage.reset();
+  return uploaded;
+}
+#endif
 
 void CRenderBufferDMAOpenGL::ConfigureTexture()
 {

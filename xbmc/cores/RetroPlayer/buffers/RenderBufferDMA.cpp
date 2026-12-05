@@ -19,7 +19,7 @@
 #include "utils/EGLFence.h"
 #include "utils/EGLImage.h"
 #include "utils/EGLUtils.h"
-#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
+#if (defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)) || defined(HAS_RETROPLAYER_GBM)
 #include "utils/GBMBufferObject.h"
 
 #include <gbm.h>
@@ -40,11 +40,8 @@ using namespace RETRO;
 namespace
 {
 constexpr EGLTimeKHR FENCE_TIMEOUT_NS = 100'000'000; // 100 ms
-} // namespace
 
-CRenderBufferDMA::CRenderBufferDMA(int fourcc)
-  : m_fourcc(fourcc),
-    m_bo(CBufferObject::GetBufferObject(false))
+EGLDisplay GetDisplay()
 {
   auto winSystemEGL =
       dynamic_cast<KODI::WINDOWING::LINUX::CWinSystemEGL*>(CServiceBroker::GetWinSystem());
@@ -54,7 +51,22 @@ CRenderBufferDMA::CRenderBufferDMA(int fourcc)
                              "a build misconfiguration as DMA can only be used with EGL and "
                              "specifically platforms that implement CWinSystemEGL");
 
-  auto display = winSystemEGL->GetEGLDisplay();
+  return winSystemEGL->GetEGLDisplay();
+}
+} // namespace
+
+CRenderBufferDMA::CRenderBufferDMA(int fourcc) : CRenderBufferDMA(fourcc, GetDisplay(), {})
+{
+}
+
+CRenderBufferDMA::CRenderBufferDMA(int fourcc,
+                                   EGLDisplay display,
+                                   std::unique_ptr<IBufferObject> renderNodeBuffer)
+  : m_fourcc(fourcc),
+    m_display(display),
+    m_renderNode(renderNodeBuffer != nullptr),
+    m_bo(renderNodeBuffer ? std::move(renderNodeBuffer) : CBufferObject::GetBufferObject(false))
+{
   if (CEGLUtils::HasExtension(display, "EGL_KHR_fence_sync"))
   {
     try
@@ -92,24 +104,36 @@ bool CRenderBufferDMA::Allocate(AVPixelFormat format, unsigned int width, unsign
     return false;
 
   m_useUpload = !m_egl || RequiresCoherencyWorkaround();
-#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
-  if (m_egl && m_useUpload)
+#if (defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)) || defined(HAS_RETROPLAYER_GBM)
+  if (m_egl && (m_renderNode || m_useUpload))
   {
-    auto bo = CBufferObjectFactory::CreateBufferObjectByName("CGBMBufferObject");
+    std::unique_ptr<IBufferObject> bo =
+        m_renderNode ? std::move(m_bo)
+                     : CBufferObjectFactory::CreateBufferObjectByName("CGBMBufferObject");
     auto* gbm = dynamic_cast<CGBMBufferObject*>(bo.get());
-    if (gbm && gbm->CreateBufferObject(m_fourcc, width, height) && CreateImage(*gbm, gbm))
+    if (gbm && gbm->CreateBufferObject(m_fourcc, width, height) &&
+        (!m_renderNode || gbm->GetModifier() == DRM_FORMAT_MOD_LINEAR) && CreateImage(*gbm, gbm))
     {
-      m_egl->DestroyImage();
+      if (m_renderNode)
+        m_reusableImage = std::shared_ptr<CEGLImage>(m_egl.release(),
+                                                     [](CEGLImage* image)
+                                                     {
+                                                       image->DestroyImage();
+                                                       delete image;
+                                                     });
+      else
+        m_egl->DestroyImage();
       m_bo = std::move(bo);
       m_gbm = gbm;
-      m_writeOnly = true;
+      m_writeOnly = !m_renderNode;
       m_useUpload = false;
       return true;
     }
   }
   m_gbm = dynamic_cast<CGBMBufferObject*>(m_bo.get());
 #endif
-  if (m_bo && m_bo->CreateBufferObject(m_fourcc, width, height) && m_bo->GetFd() >= 0)
+  if (!m_renderNode && m_bo && m_bo->CreateBufferObject(m_fourcc, width, height) &&
+      m_bo->GetFd() >= 0)
     return true;
   return AllocateSystemMemory();
 }
@@ -118,6 +142,8 @@ bool CRenderBufferDMA::AllocateSystemMemory()
 {
   // The driver retains outstanding GPU references to the old storage. Never
   // hand that allocation back to the producer after an unsuccessful fence.
+  m_reusableImage.reset();
+  m_importedTexture = 0;
   m_bo.reset();
   m_gbm = nullptr;
   m_writeOnly = false;
@@ -130,6 +156,8 @@ bool CRenderBufferDMA::AllocateSystemMemory()
 void CRenderBufferDMA::Update()
 {
   m_writable = true;
+  if (m_renderNode)
+    m_writeOnly = false;
 }
 
 DataAccess CRenderBufferDMA::GetMemoryAccess() const
@@ -149,6 +177,13 @@ uint32_t CRenderBufferDMA::GetStride() const
   return m_bo ? m_bo->GetStride() : CRenderBufferSysMem::GetFrameSize() / m_height;
 }
 
+uint8_t* CRenderBufferDMA::GetMemoryForWrite()
+{
+  if (m_renderNode && m_writable)
+    m_writeOnly = m_reusableImage != nullptr;
+  return GetMemory();
+}
+
 uint8_t* CRenderBufferDMA::GetMemory()
 {
   std::unique_lock lock(m_memoryMutex);
@@ -162,7 +197,7 @@ uint8_t* CRenderBufferDMA::GetMemory()
       if (m_renderFence)
       {
         if (!m_renderFence->WaitFence(FENCE_TIMEOUT_NS))
-          m_fenceFailed = true;
+          HandleFenceFailure();
         m_renderFence->DestroyFence();
       }
       if (m_retire)
@@ -176,7 +211,7 @@ uint8_t* CRenderBufferDMA::GetMemory()
           return nullptr;
 
         m_bo = std::move(bo);
-#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
+#if (defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)) || defined(HAS_RETROPLAYER_GBM)
         m_gbm = dynamic_cast<CGBMBufferObject*>(m_bo.get());
 #endif
         m_fenceFailed = false;
@@ -185,7 +220,7 @@ uint8_t* CRenderBufferDMA::GetMemory()
     if (m_invalid)
       return nullptr;
 
-#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
+#if (defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)) || defined(HAS_RETROPLAYER_GBM)
     if (m_gbm)
     {
       const uint32_t transfer = !m_writable   ? GBM_BO_TRANSFER_READ
@@ -303,6 +338,8 @@ bool CRenderBufferDMA::UploadTexture()
 {
   if (m_invalid)
     return false;
+  if (m_reusableImage && !m_retire)
+    return true; // The GUI binds its context-owned texture immediately before drawing.
   if (!glIsTexture(m_textureId))
     CreateTexture();
 
@@ -326,26 +363,52 @@ bool CRenderBufferDMA::UploadTexture()
 
 void CRenderBufferDMA::MarkRendered()
 {
-  if (m_imported)
+  if (!m_imported)
+    return;
+
+  if (!m_renderNode)
+  {
     m_renderPending = true;
+    return;
+  }
+
+  // The Wayland texture can be drawn from a replacement GUI context before
+  // the buffer returns to the pool. Fence each draw in its owning context.
+  const EGLContext context = eglGetCurrentContext();
+  const uint64_t generation = CEGLContextUtils::GetContextGeneration();
+  if ((context != m_drawContext || generation != m_drawGeneration) &&
+      !m_renderFence->WaitFence(FENCE_TIMEOUT_NS))
+    m_retire = true;
+  m_drawContext = context;
+  m_drawGeneration = generation;
+  FenceRendered();
 }
 
 void CRenderBufferDMA::FenceRendered()
 {
   m_renderFence->DestroyFence();
   if (!m_renderFence->TryCreateFence())
-    m_fenceFailed = true;
+    HandleFenceFailure();
   m_renderPending = false;
 
   // The wait can come from a thread without this context, which can't flush it
   glFlush();
 }
 
+void CRenderBufferDMA::HandleFenceFailure()
+{
+  // A Wayland texture stays bound to the EGLImage for its original allocation.
+  if (m_renderNode)
+    m_retire = true;
+  else
+    m_fenceFailed = true;
+}
+
 bool CRenderBufferDMA::CreateImage(IBufferObject& bo, CGBMBufferObject* gbm)
 {
   uint32_t pitch = 0;
   uint32_t offset = 0;
-#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
+#if (defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)) || defined(HAS_RETROPLAYER_GBM)
   if (gbm)
   {
     if (!gbm->IsSinglePlane())
@@ -370,7 +433,7 @@ bool CRenderBufferDMA::CreateImage(IBufferObject& bo, CGBMBufferObject* gbm)
   attribs.format = m_fourcc;
   attribs.planes = planes;
 
-  return m_egl->CreateImage(attribs);
+  return m_egl->CreateImage(attribs, m_renderNode);
 }
 
 void CRenderBufferDMA::DeleteTexture()

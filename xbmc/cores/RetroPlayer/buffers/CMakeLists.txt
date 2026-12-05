@@ -35,6 +35,11 @@ if(("gbm" IN_LIST CORE_PLATFORM_NAME_LC OR "wayland" IN_LIST CORE_PLATFORM_NAME_
                         RenderBufferPoolDMAOpenGL.cpp)
     list(APPEND HEADERS RenderBufferDMAOpenGL.h
                         RenderBufferPoolDMAOpenGL.h)
+    if(TARGET ${APP_NAME_LC}::GBM AND GBM_HAS_BO_MAP AND GBM_HAS_MODIFIERS AND
+       CMAKE_SYSTEM_NAME STREQUAL "Linux")
+      list(APPEND SOURCES GBMTextureCache.cpp)
+      list(APPEND HEADERS GBMTextureCache.h)
+    endif()
   endif()
 
   if(TARGET ${APP_NAME_LC}::OpenGLES)

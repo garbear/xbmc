@@ -12,6 +12,10 @@
 
 #include <memory>
 
+#if defined(HAS_RETROPLAYER_GBM)
+#include "cores/RetroPlayer/buffers/GBMTextureCache.h"
+#endif
+
 namespace KODI
 {
 namespace RETRO
@@ -51,6 +55,9 @@ protected:
   void FlushInternal() override;
   void Render(uint8_t alpha) override;
 
+#if defined(HAS_RETROPLAYER_GBM)
+  CGBMTextureCache m_gbmTextures;
+#endif
   std::map<CRenderBufferDMA*, std::unique_ptr<RenderBufferTextures>> m_RBTexturesMap;
 };
 } // namespace RETRO
