@@ -15,10 +15,15 @@
     </include>
     <include name="OasisDoorNodeLabel">
         <definition>
+            <include content="OasisDoorNodeLabelWidth">
+                <param name="width" value="82%" />
+                <param name="visible" value="!String.IsEmpty(ListItem.Property(smarthome.process))" />
+                <param name="scroll" value="true" />
+            </include>
             <!-- Reserve space for the digits in the right-aligned CPU percentage. -->
             <include content="OasisDoorNodeLabelWidth">
                 <param name="width" value="61.44%" />
-                <param name="visible" value="!Integer.IsGreater(ListItem.Property(smarthome.utilizationdisplay),9)" />
+                <param name="visible" value="String.IsEmpty(ListItem.Property(smarthome.process)) + !Integer.IsGreater(ListItem.Property(smarthome.utilizationdisplay),9)" />
             </include>
             <include content="OasisDoorNodeLabelWidth">
                 <param name="width" value="58.82%" />
@@ -31,6 +36,7 @@
         </definition>
     </include>
     <include name="OasisDoorNodeLabelWidth">
+        <param name="scroll" default="false" />
         <definition>
             <control type="label">
                 <label>$INFO[ListItem.Label]$INFO[ListItem.Property(smarthome.agentmarks), ]</label>
@@ -40,6 +46,7 @@
                 <align>left</align>
                 <aligny>center</aligny>
                 <visible>$PARAM[visible]</visible>
+                <scroll>$PARAM[scroll]</scroll>
             </control>
         </definition>
     </include>

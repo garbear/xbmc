@@ -50,27 +50,27 @@
 				<itemgap>15</itemgap>
 				<control type="group">
 					<description>Air quality panel</description>
-					<height>158</height>
+					<height>152</height>
 					<include content="OasisHUDPanelBackground" file="resource://service.oasis/skins/default/1080i/Includes_SmartHome.xml" />
 					<include content="OasisAirQualityBox" file="resource://service.oasis/skins/default/1080i/Includes_AirQuality.xml">
-						<param name="row_height" value="38.25" />
+						<param name="row_height" value="36.75" />
 						<param name="side_inset" value="9" />
 						<param name="top_inset" value="2.5" />
 					</include>
 				</control>
 				<control type="group">
 					<description>Machine panel</description>
-					<height>540.5</height>
+					<height>556.25</height>
 					<include content="OasisHUDPanelBackground" />
 					<include content="OasisDoorRowSeparator">
-						<param name="top" value="40.25" />
+						<param name="top" value="38.75" />
 					</include>
 					<control type="label">
 						<label>Node</label>
 						<left>9</left>
 						<width>55.4%</width>
 						<top>2.5</top>
-						<height>38.25</height>
+						<height>36.75</height>
 						<font>font30_title</font>
 						<shadowcolor>text_shadow</shadowcolor>
 						<align>left</align>
@@ -81,7 +81,7 @@
 						<right>18.4%</right>
 						<width>24.4%</width>
 						<top>2.5</top>
-						<height>38.25</height>
+						<height>36.75</height>
 						<font>font30_title</font>
 						<shadowcolor>text_shadow</shadowcolor>
 						<align>center</align>
@@ -92,7 +92,7 @@
 						<right>9</right>
 						<width>17%</width>
 						<top>2.5</top>
-						<height>38.25</height>
+						<height>36.75</height>
 						<font>font30_title</font>
 						<shadowcolor>text_shadow</shadowcolor>
 						<align>center</align>
@@ -102,11 +102,11 @@
 						<description>Node list</description>
 						<left>9</left>
 						<right>9</right>
-						<top>40.75</top>
-						<!-- Room for 13 system rows at 38.25 px each -->
-						<height>497.25</height>
+						<top>39.25</top>
+						<!-- Room for 14 system rows at 36.75 px each -->
+						<height>514.5</height>
 						<orientation>vertical</orientation>
-						<itemlayout height="38.25">
+						<itemlayout height="36.75">
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
@@ -142,7 +142,7 @@
 								<animation effect="fade" time="1500">VisibleChange</animation>
 							</control>
 						</itemlayout>
-						<focusedlayout height="38.25">
+						<focusedlayout height="36.75">
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
@@ -244,18 +244,26 @@
 								<param name="system" value="macbook_vm" />
 								<param name="active" value="$VAR[SmartHomeSystemMacBookVMIsActive]" />
 							</include>
+							<item>
+								<label>Codex</label>
+								<property name="smarthome.process">true</property>
+								<property name="smarthome.agentmarks">$INFO[Window.Property(Machine.codex.AgentMarks)]</property>
+								<property name="smarthome.ramdisplay">$INFO[Window.Property(Machine.codex.RAMDisplay)]</property>
+								<property name="smarthome.isactive">true</property>
+								<property name="smarthome.ramusedactive">true</property>
+							</item>
 						</content>
 					</control>
 				</control>
 				<control type="group">
 					<description>Battery panel</description>
-					<height>234.5</height>
+					<height>225.5</height>
 					<include content="OasisHUDPanelBackground" />
 					<include content="OasisDoorRowSeparator">
-						<param name="top" value="40.25" />
+						<param name="top" value="38.75" />
 					</include>
 					<include content="OasisDoorRowSeparator">
-						<param name="top" value="193.25" />
+						<param name="top" value="185.75" />
 					</include>
 					<control type="grouplist">
 						<description>Battery charge and load</description>
@@ -264,8 +272,8 @@
 						<top>2.5</top>
 						<orientation>vertical</orientation>
 						<include content="OasisBatteryRows" file="resource://service.oasis/skins/default/1080i/Includes_Battery.xml">
-							<param name="row_height" value="38.25" />
-							<param name="heading_height" value="38.25" />
+							<param name="row_height" value="36.75" />
+							<param name="heading_height" value="36.75" />
 							<param name="heading_label" value="" />
 							<param name="charge_label" value="Battery" />
 							<param name="show_computers" value="false" />

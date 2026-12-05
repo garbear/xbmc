@@ -52,6 +52,21 @@ def format_marks(raw: str) -> str:
     return " ".join(marks)
 
 
+def codex_readings(raw: str) -> tuple[str, str]:
+    try:
+        codex = json.loads(raw)["codex"]
+        kib, turns = codex["rss_kib"], codex["thinking"]
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return "", ""
+    if type(kib) is not int or type(turns) is not int or min(kib, turns) < 0:
+        return "", ""
+    if kib >= 1024**2:
+        ram = format_ram(f"{kib / 1024**2:.2f} GB")
+    else:
+        ram = format_ram(f"{kib / 1024:.2f} MB")
+    return " ".join(["🤔"] * turns), ram
+
+
 def run() -> None:
     window = xbmcgui.Window(xbmcgui.getCurrentWindowId())
     if not window.getProperty("xmlfile").endswith(("DoorHUD.xml", "DemoHUD.xml")):
@@ -68,6 +83,10 @@ def run() -> None:
             system = xbmc.getInfoLabel(f"{item}.Property(smarthome.system)")
             if system:
                 raw = xbmc.getInfoLabel(f"{item}.Property(smarthome.agents.activity)")
+                if system == "macbook":
+                    thinking, memory = codex_readings(raw)
+                    window.setProperty("Machine.codex.AgentMarks", thinking)
+                    window.setProperty("Machine.codex.RAMDisplay", memory)
                 marks = format_marks(raw)
                 marks_key = f"Machine.{system}.AgentMarks"
                 if window.getProperty(marks_key) != marks:
