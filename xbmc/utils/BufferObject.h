@@ -35,8 +35,8 @@ public:
   uint32_t GetStride() override;
   uint64_t GetModifier() override;
 
-  void SyncStart() override;
-  void SyncEnd() override;
+  bool SyncStart(bool readOnly = false) override;
+  bool SyncEnd(bool readOnly = false) override;
 
 protected:
   int m_fd{-1};

@@ -114,13 +114,13 @@ public:
    * @brief Must be called before reading/writing data to the BufferObject.
    *
    */
-  virtual void SyncStart() = 0;
+  virtual bool SyncStart(bool readOnly = false) = 0;
 
   /**
    * @brief Must be called after reading/writing data to the BufferObject.
    *
    */
-  virtual void SyncEnd() = 0;
+  virtual bool SyncEnd(bool readOnly = false) = 0;
 
   /**
    * @brief Get the Name of the BufferObject type in use
