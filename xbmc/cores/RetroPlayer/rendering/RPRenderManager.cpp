@@ -236,7 +236,9 @@ bool CRPRenderManager::GetVideoBuffer(unsigned int width,
     return false;
 
   // Starts CPU access, which lasts until the client hands the frame back
-  uint8_t* const memory = renderBuffer->GetMemory();
+  uint8_t* const memory = buffer.access == DataAccess::WRITE_ONLY
+                              ? renderBuffer->GetMemoryForWrite()
+                              : renderBuffer->GetMemory();
   if (memory == nullptr)
   {
     renderBuffer->Release();
