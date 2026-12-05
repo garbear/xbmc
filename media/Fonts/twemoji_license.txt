@@ -1,6 +1,12 @@
 TwemojiMozilla.ttf is Twemoji Mozilla v0.7.0 from https://github.com/mozilla/twemoji-colr
 Emoji art: Copyright 2019 Twitter, Inc and other contributors, https://github.com/twitter/twemoji
 
+The bundled font adds the Kodi logo at U+F0314 from
+tools/Linux/packaging/media/iconScalable.svg. The white diamond uses the
+Border path. The blue Kodi path is scaled to 85.3% about the icon center
+to match the outer rim to the gaps inside the K. The glyph is drawn
+at 1.25 em in white and Kodi blue (#148FBF) for small HUD labels.
+
 ## License for the Code
 
 Copyright 2016-2018, Mozilla Foundation
