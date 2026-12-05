@@ -34,7 +34,7 @@
 				<control type="image">
 					<description>Spinning Aclima wordmark</description>
 					<texture>Aclima.png</texture>
-					<animation effect="rotatey" start="0" end="360" center="auto" time="2600" loop="true" condition="true">Conditional</animation>
+					<animation effect="zoom" start="100,100" end="-100,100" center="auto" time="1300" tween="sine" easing="inout" pulse="true" condition="true">Conditional</animation>
 					<aspectratio aligny="center">keep</aspectratio>
 				</control>
 			</control>
