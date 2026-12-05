@@ -72,7 +72,7 @@
             </control>
             <control type="grouplist">
                 <right>$PARAM[side_inset]</right>
-                <width>39.1%</width>
+                <width>44%</width>
                 <top>$PARAM[top_inset]</top>
                 <orientation>vertical</orientation>
                 <include content="OasisAirQualityReading">
@@ -92,8 +92,9 @@
                 </include>
                 <include content="OasisAirQualityReading">
                     <param name="row_height" value="$PARAM[row_height]" />
-                    <param name="name" value="Clock" />
-                    <param name="property" value="AirLabClockVoltage" />
+                    <param name="name" value="Perseus RAM %" />
+                    <param name="value_width" value="27%" />
+                    <param name="property" value="PerseusRAM" />
                 </include>
             </control>
         </definition>

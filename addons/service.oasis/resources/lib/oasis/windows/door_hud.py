@@ -31,7 +31,6 @@ AIR_QUALITY_READINGS: tuple[tuple[str, str, AirQualityFormatter], ...] = (
 AIRLAB_LABELS: tuple[tuple[str, str, str], ...] = (
     ("AirLabHumidity", "relative_humidity_percent", "{:.0f} %"),
     ("AirLabIRVoltage", "ir_volts", "{:.2f} V"),
-    ("AirLabClockVoltage", "rtc_volts", "{:.2f} V"),
 )
 
 
@@ -72,6 +71,13 @@ class DoorHUD(BatteryHUD):
         # One kilopascal equals 1,000 pascals
         pressure: str = "" if pressure_pa is None else f"{pressure_pa / 1000:.1f} kPa"
         self._set_reading("AirLabPressure", pressure)
+
+        allocated: Optional[float] = self._airlab_reading("mem_alloc_bytes")
+        total: Optional[float] = self._airlab_reading("mem_total_bytes")
+        ram: str = ""
+        if total and allocated is not None and allocated <= total:
+            ram = f"{100 * allocated / total:.0f} %"
+        self._set_reading("PerseusRAM", ram)
 
     def _airlab_reading(self, topic: str) -> Optional[float]:
         return self._read_nonnegative(self._airlab_label(topic))
