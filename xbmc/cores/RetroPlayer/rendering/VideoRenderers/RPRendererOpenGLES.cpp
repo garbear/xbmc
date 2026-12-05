@@ -193,6 +193,11 @@ void CRPRendererOpenGLES::Render(uint8_t alpha)
     glTexParameteri(m_textureTarget, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
   }
 
+  DrawFrame(alpha, renderBuffer->GetWidth(), renderBuffer->GetHeight());
+}
+
+void CRPRendererOpenGLES::DrawFrame(uint8_t alpha, float width, float height)
+{
   if (alpha < 255)
   {
     glEnable(GL_BLEND);
@@ -225,10 +230,10 @@ void CRPRendererOpenGLES::Render(uint8_t alpha)
 
   // Setup destination rectangle
   CRect rect = m_sourceRect;
-  rect.x1 /= renderBuffer->GetWidth();
-  rect.x2 /= renderBuffer->GetWidth();
-  rect.y1 /= renderBuffer->GetHeight();
-  rect.y2 /= renderBuffer->GetHeight();
+  rect.x1 /= width;
+  rect.x2 /= width;
+  rect.y1 /= height;
+  rect.y2 /= height;
 
   PackedVertex vertex[4];
 
