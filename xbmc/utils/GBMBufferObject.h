@@ -13,18 +13,25 @@
 #include <memory>
 #include <stdint.h>
 
+#include "system_egl.h"
+
 struct gbm_bo;
 struct gbm_device;
 
 class CGBMBufferObject : public CBufferObject
 {
 public:
+  using Device = std::shared_ptr<gbm_device>;
+  static Device OpenRenderDevice(EGLDisplay display);
+  explicit CGBMBufferObject(Device device);
+#if defined(HAVE_GBM)
   CGBMBufferObject();
-  ~CGBMBufferObject() override;
 
   // Registration
   static std::unique_ptr<CBufferObject> Create();
   static void Register();
+#endif
+  ~CGBMBufferObject() override;
 
   // IBufferObject overrides via CBufferObject
   bool CreateBufferObject(uint32_t format, uint32_t width, uint32_t height) override;
@@ -41,6 +48,7 @@ public:
   uint64_t GetModifier() override;
 
 private:
+  Device m_ownedDevice;
   gbm_device* m_device{nullptr};
   gbm_bo* m_bo{nullptr};
 

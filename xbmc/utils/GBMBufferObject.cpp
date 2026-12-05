@@ -9,21 +9,27 @@
 #include "GBMBufferObject.h"
 
 #include "BufferObjectFactory.h"
+#if defined(HAVE_GBM)
 #include "ServiceBroker.h"
 #include "windowing/gbm/WinSystemGbmEGLContext.h"
+#endif
 
 #include <mutex>
 
+#include <fcntl.h>
 #include <gbm.h>
 #include <unistd.h>
 
-using namespace KODI::WINDOWING::GBM;
+#include <EGL/eglext.h>
 
 namespace
 {
 // GBM may use a shared driver transfer context to map different BOs.
 std::mutex transferMutex;
 } // namespace
+
+#if defined(HAVE_GBM)
+using namespace KODI::WINDOWING::GBM;
 
 std::unique_ptr<CBufferObject> CGBMBufferObject::Create()
 {
@@ -39,6 +45,44 @@ CGBMBufferObject::CGBMBufferObject()
 {
   m_device =
       static_cast<CWinSystemGbmEGLContext*>(CServiceBroker::GetWinSystem())->GetGBMDevice().Get();
+}
+
+#endif
+
+CGBMBufferObject::CGBMBufferObject(Device device)
+  : m_ownedDevice(std::move(device)),
+    m_device(m_ownedDevice.get())
+{
+}
+
+CGBMBufferObject::Device CGBMBufferObject::OpenRenderDevice(EGLDisplay display)
+{
+#if defined(EGL_EXT_device_drm_render_node)
+  const auto queryDisplay = reinterpret_cast<PFNEGLQUERYDISPLAYATTRIBEXTPROC>(
+      eglGetProcAddress("eglQueryDisplayAttribEXT"));
+  const auto queryDevice = reinterpret_cast<PFNEGLQUERYDEVICESTRINGEXTPROC>(
+      eglGetProcAddress("eglQueryDeviceStringEXT"));
+  EGLAttrib device{};
+  if (!queryDisplay || !queryDevice || !queryDisplay(display, EGL_DEVICE_EXT, &device))
+    return {};
+  const char* path =
+      queryDevice(reinterpret_cast<EGLDeviceEXT>(device), EGL_DRM_RENDER_NODE_FILE_EXT);
+  const int fd = path ? open(path, O_RDWR | O_CLOEXEC) : -1;
+  if (fd >= 0)
+  {
+    if (auto* gbm = gbm_create_device(fd))
+    {
+      return Device(gbm,
+                    [fd](gbm_device* device)
+                    {
+                      gbm_device_destroy(device);
+                      close(fd);
+                    });
+    }
+    close(fd);
+  }
+#endif
+  return {};
 }
 
 CGBMBufferObject::~CGBMBufferObject()
@@ -58,7 +102,8 @@ bool CGBMBufferObject::CreateBufferObject(uint32_t format, uint32_t width, uint3
   if (!m_device)
     return false;
 
-  m_bo = gbm_bo_create(m_device, m_width, m_height, format, GBM_BO_USE_LINEAR);
+  m_bo = gbm_bo_create(m_device, m_width, m_height, format,
+                       GBM_BO_USE_LINEAR | (m_ownedDevice ? GBM_BO_USE_RENDERING : 0));
 
   if (!m_bo)
     return false;
