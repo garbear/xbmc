@@ -57,12 +57,19 @@ CRenderBufferDMA::CRenderBufferDMA(int fourcc)
                              "a build misconfiguration as DMA can only be used with EGL and "
                              "specifically platforms that implement CWinSystemEGL");
 
-  m_egl = std::make_unique<CEGLImage>(winSystemEGL->GetEGLDisplay());
-
-  if (CEGLUtils::HasExtension(winSystemEGL->GetEGLDisplay(), "EGL_KHR_fence_sync"))
-    m_renderFence = std::make_unique<UTILS::EGL::CEGLFence>(winSystemEGL->GetEGLDisplay());
-
-  CLog::Log(LOGDEBUG, "CRenderBufferDMA: using BufferObject type: {}", m_bo->GetName());
+  auto display = winSystemEGL->GetEGLDisplay();
+  if (CEGLUtils::HasExtension(display, "EGL_KHR_fence_sync"))
+  {
+    try
+    {
+      m_renderFence = std::make_unique<UTILS::EGL::CEGLFence>(display);
+      m_egl = std::make_unique<CEGLImage>(display);
+    }
+    catch (const std::runtime_error& e)
+    {
+      CLog::LogF(LOGDEBUG, "Using texture uploads: {}", e.what());
+    }
+  }
 }
 
 CRenderBufferDMA::~CRenderBufferDMA()
@@ -80,62 +87,89 @@ bool CRenderBufferDMA::Allocate(AVPixelFormat format, unsigned int width, unsign
   m_width = width;
   m_height = height;
 
-  if (m_renderFence && RequiresCoherencyWorkaround() &&
-      m_width * m_height >= DIRECT_IMPORT_MIN_PIXELS)
+  const uint64_t rowBytes =
+      static_cast<uint64_t>(width) * CRenderTranslator::TranslateWidthToBytes(1, format);
+  if (!height || !rowBytes || rowBytes > std::numeric_limits<int>::max() ||
+      height > std::numeric_limits<int>::max() ||
+      rowBytes > std::numeric_limits<size_t>::max() / height)
+    return false;
+
+  m_useUpload = !m_egl || RequiresCoherencyWorkaround();
+#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
+  if (m_egl && m_useUpload && static_cast<uint64_t>(width) * height >= DIRECT_IMPORT_MIN_PIXELS)
   {
     auto bo = CBufferObjectFactory::CreateBufferObjectByName("CGBMBufferObject");
-    if (bo != nullptr && bo->CreateBufferObject(m_fourcc, m_width, m_height))
+    auto* gbm = dynamic_cast<CGBMBufferObject*>(bo.get());
+    if (gbm && gbm->CreateBufferObject(m_fourcc, width, height) && CreateImage(*gbm, gbm))
     {
-      const bool imported = CreateImage(*bo);
       m_egl->DestroyImage();
-      if (imported)
-      {
-        m_bo = std::move(bo);
-        m_writeOnly = true;
-        return true;
-      }
+      m_bo = std::move(bo);
+      m_gbm = gbm;
+      m_writeOnly = true;
+      m_useUpload = false;
+      return true;
     }
   }
+  m_gbm = dynamic_cast<CGBMBufferObject*>(m_bo.get());
+#endif
+  if (m_bo && m_bo->CreateBufferObject(m_fourcc, width, height) && m_bo->GetFd() >= 0)
+    return true;
+  return AllocateSystemMemory();
+}
 
-  m_bo->CreateBufferObject(m_fourcc, m_width, m_height);
+bool CRenderBufferDMA::AllocateSystemMemory()
+{
+  // The driver retains outstanding GPU references to the old storage. Never
+  // hand that allocation back to the producer after an unsuccessful fence.
+  m_bo.reset();
+  m_gbm = nullptr;
+  m_writeOnly = false;
+  m_useUpload = true;
+  m_retire = false;
+  m_invalid = false;
+  return CRenderBufferSysMem::Allocate(m_format, m_width, m_height);
+}
 
-  return true;
+void CRenderBufferDMA::Update()
+{
+  m_writable = true;
 }
 
 DataAccess CRenderBufferDMA::GetMemoryAccess() const
 {
+  if (!m_writable)
+    return DataAccess::READ_ONLY;
   return m_writeOnly ? DataAccess::WRITE_ONLY : CBaseRenderBuffer::GetMemoryAccess();
 }
 
 size_t CRenderBufferDMA::GetFrameSize() const
 {
-  return m_bo->GetStride() * m_height;
+  return static_cast<size_t>(GetStride()) * m_height;
 }
 
 uint32_t CRenderBufferDMA::GetStride() const
 {
-  return m_bo->GetStride();
+  return m_bo ? m_bo->GetStride() : CRenderBufferSysMem::GetFrameSize() / m_height;
 }
 
 uint8_t* CRenderBufferDMA::GetMemory()
 {
-  return MapMemory(false);
-}
-
-uint8_t* CRenderBufferDMA::MapMemory(bool readOnly)
-{
   std::unique_lock lock(m_memoryMutex);
+  if (!m_bo)
+    return CRenderBufferSysMem::GetMemory();
 
-  // A frame being uploaded can be read at the same time to save it, so they
-  // share one mapping, and it lasts until the last of them is done
   if (m_memoryUsers == 0)
   {
-    // Draws that sample the buffer in place must finish before it is written
-    if (!readOnly && m_renderFence)
+    if (m_writable)
     {
-      if (!m_renderFence->WaitFence(FENCE_TIMEOUT_NS))
-        m_fenceFailed = true;
-      m_renderFence->DestroyFence();
+      if (m_renderFence)
+      {
+        if (!m_renderFence->WaitFence(FENCE_TIMEOUT_NS))
+          m_fenceFailed = true;
+        m_renderFence->DestroyFence();
+      }
+      if (m_retire)
+        return AllocateSystemMemory() ? CRenderBufferSysMem::GetMemory() : nullptr;
 
       // The GPU may still be sampling the old allocation. Give the writer a fresh one.
       if (m_fenceFailed)
@@ -145,54 +179,75 @@ uint8_t* CRenderBufferDMA::MapMemory(bool readOnly)
           return nullptr;
 
         m_bo = std::move(bo);
+#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
+        m_gbm = dynamic_cast<CGBMBufferObject*>(m_bo.get());
+#endif
         m_fenceFailed = false;
       }
     }
-
-    uint8_t* memory;
-#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
-    if (auto* gbm = dynamic_cast<CGBMBufferObject*>(m_bo.get()); gbm && readOnly)
-      memory = gbm->Map(GBM_BO_TRANSFER_READ);
-    else
-#endif
-      memory = m_bo->GetMemory();
-    if (memory == nullptr)
+    if (m_invalid)
       return nullptr;
 
-    m_bo->SyncStart();
+#if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
+    if (m_gbm)
+    {
+      const uint32_t transfer = !m_writable   ? GBM_BO_TRANSFER_READ
+                                : m_writeOnly ? GBM_BO_TRANSFER_WRITE
+                                              : GBM_BO_TRANSFER_READ_WRITE;
+      m_memory = m_gbm->Map(transfer);
+    }
+    else
+#endif
+      m_memory = m_bo->GetMemory();
 
-    m_memory = memory;
+    if (!m_memory || GetStride() < CRenderTranslator::TranslateWidthToBytes(m_width, m_format) ||
+        !m_bo->SyncStart(!m_writable))
+    {
+      if (m_memory)
+        m_bo->ReleaseMemory();
+      m_memory = nullptr;
+      if (m_writable && AllocateSystemMemory())
+        return CRenderBufferSysMem::GetMemory();
+      return nullptr;
+    }
   }
 
   ++m_memoryUsers;
-
   return m_memory;
 }
 
 void CRenderBufferDMA::ReleaseMemory()
 {
   std::unique_lock lock(m_memoryMutex);
-
+  if (!m_bo)
+  {
+    m_writable = false;
+    return;
+  }
   if (m_memoryUsers == 0 || --m_memoryUsers > 0)
     return;
-
-  // Close CPU access while the mapping is still there, then drop it. Ending it
-  // after the unmap leaves the writes outside the bracket the GPU relies on.
-  m_bo->SyncEnd();
+  if (!m_bo->SyncEnd(!m_writable))
+  {
+    m_retire = true;
+    m_invalid = true;
+  }
   m_bo->ReleaseMemory();
-
   m_memory = nullptr;
+  m_writable = false;
 }
 
 bool CRenderBufferDMA::ReadFrame(RENDERING::CAPTURE::ReadbackBuffer& pixels)
 {
+  if (m_writable || !m_height)
+    return false;
+
   const size_t widthBytes = CRenderTranslator::TranslateWidthToBytes(m_width, m_format);
   if (!widthBytes || !m_height || widthBytes > std::numeric_limits<int>::max() ||
       widthBytes > std::numeric_limits<size_t>::max() / m_height)
     return false;
 
   auto copy = std::make_unique<uint8_t[]>(widthBytes * m_height);
-  const uint8_t* source = MapMemory(true);
+  const uint8_t* source = GetMemory();
   if (!source)
     return false;
 
@@ -207,30 +262,15 @@ bool CRenderBufferDMA::ReadFrame(RENDERING::CAPTURE::ReadbackBuffer& pixels)
     std::memcpy(copy.get() + widthBytes * row, source + stride * row, widthBytes);
   ReleaseMemory();
 
+  if (m_invalid)
+    return false;
+
   pixels.pixels = std::move(copy);
   pixels.width = m_width;
   pixels.height = m_height;
   pixels.stride = static_cast<int>(widthBytes);
   pixels.format = m_format;
-
   return true;
-}
-
-void CRenderBufferDMA::MarkRendered()
-{
-  if (m_renderFence && !RequiresCoherencyWorkaround())
-    m_renderPending = true;
-}
-
-void CRenderBufferDMA::FenceRendered()
-{
-  m_renderFence->DestroyFence();
-  if (!m_renderFence->TryCreateFence())
-    m_fenceFailed = true;
-  m_renderPending = false;
-
-  // The wait can come from a thread without this context, which can't flush it
-  glFlush();
 }
 
 void CRenderBufferDMA::CreateTexture()
@@ -264,43 +304,52 @@ bool CRenderBufferDMA::RequiresCoherencyWorkaround() const
 
 bool CRenderBufferDMA::UploadTexture()
 {
-  if (m_bo->GetFd() < 0)
+  if (m_invalid)
     return false;
-
   if (!glIsTexture(m_textureId))
     CreateTexture();
 
   glBindTexture(m_textureTarget, m_textureId);
-
-  // Directly sampling CPU-written DMAHeap and UDMABuf buffers has demonstrated
-  // stale/torn data on tested systems, so currently upload those two backends
-  // as a coherency workaround.
-  if (RequiresCoherencyWorkaround())
+  m_imported = false;
+  if (!m_useUpload && !m_retire && CreateImage(*m_bo, m_gbm))
   {
-    const bool bUploaded = UploadFromMemory();
-
-    glBindTexture(m_textureTarget, 0);
-
-    return bUploaded;
+    m_egl->UploadImage(m_textureTarget);
+    m_imported = glGetError() == GL_NO_ERROR;
+    m_egl->DestroyImage();
   }
 
-  const bool imported = CreateImage(*m_bo);
-  if (imported)
-    m_egl->UploadImage(m_textureTarget);
-
-  m_egl->DestroyImage();
-
+  if (!m_imported && !m_useUpload)
+    m_retire = true;
+  // glTexImage2D replaces the texture storage. A failed import can still
+  // present the submitted frame from a readable mapping of the same BO.
+  const bool uploaded = m_imported || (UploadFromMemory() && glGetError() == GL_NO_ERROR);
   glBindTexture(m_textureTarget, 0);
-
-  return imported;
+  return uploaded && !m_invalid;
 }
 
-bool CRenderBufferDMA::CreateImage(IBufferObject& bo)
+void CRenderBufferDMA::MarkRendered()
+{
+  if (m_imported)
+    m_renderPending = true;
+}
+
+void CRenderBufferDMA::FenceRendered()
+{
+  m_renderFence->DestroyFence();
+  if (!m_renderFence->TryCreateFence())
+    m_fenceFailed = true;
+  m_renderPending = false;
+
+  // The wait can come from a thread without this context, which can't flush it
+  glFlush();
+}
+
+bool CRenderBufferDMA::CreateImage(IBufferObject& bo, CGBMBufferObject* gbm)
 {
   uint32_t pitch = 0;
   uint32_t offset = 0;
 #if defined(HAVE_GBM) && defined(HAS_GBM_BO_MAP)
-  if (auto* gbm = dynamic_cast<CGBMBufferObject*>(&bo))
+  if (gbm)
   {
     if (!gbm->IsSinglePlane())
       return false;
