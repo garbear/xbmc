@@ -252,3 +252,44 @@ TEST(TestImuImageAnimation, LossDuringFlatReturnFinishesWithoutJump)
   EXPECT_EQ(animation.Orientation(), CImuImageAnimation::LEVEL);
 }
 } // namespace
+
+TEST(TestImuImageAnimation, IdleSpinTracksRelativeToTheRestingGrip)
+{
+  CImuImageAnimation animation;
+  constexpr unsigned int period = 7000;
+  const auto grip = Yaw(80);
+  animation.Update(1000, grip, period);
+  animation.Update(2750, grip, period);
+  EXPECT_NEAR(Agreement(animation.Orientation(), Yaw(-90)), 1.0, 1e-8);
+
+  // A small movement from a turned controller starts near the flat pose.
+  animation.Update(2760, Yaw(85), period);
+  animation.Update(3010, Yaw(85), period);
+  EXPECT_NEAR(Agreement(animation.Orientation(), Yaw(5)), 1.0, 1e-8);
+  animation.Update(3050, Yaw(120), period);
+  EXPECT_NEAR(Agreement(animation.Orientation(), Yaw(40)), 1.0, 1e-8);
+
+  animation.Update(5050, Yaw(120), period);
+  animation.Update(5950, Yaw(120), period);
+  animation.Update(5960, Yaw(120), period);
+  animation.Update(7710, Yaw(120), period);
+  EXPECT_NEAR(Agreement(animation.Orientation(), Yaw(-90)), 1.0, 1e-8);
+}
+
+TEST(TestImuImageAnimation, LostControllerResumesIdleSpin)
+{
+  CImuImageAnimation animation;
+  constexpr unsigned int period = 7000;
+  animation.Update(0, std::nullopt, period);
+  animation.Update(1750, std::nullopt, period);
+  EXPECT_NEAR(Agreement(animation.Orientation(), Yaw(-90)), 1.0, 1e-8);
+  animation.Update(1800, Yaw(70), period);
+  animation.Update(1810, Yaw(100), period);
+  animation.Update(2060, Yaw(100), period);
+  EXPECT_NEAR(Agreement(animation.Orientation(), Yaw(30)), 1.0, 1e-8);
+  animation.Update(2200, std::nullopt, period);
+  animation.Update(3100, std::nullopt, period);
+  animation.Update(3110, std::nullopt, period);
+  animation.Update(4860, std::nullopt, period);
+  EXPECT_NEAR(Agreement(animation.Orientation(), Yaw(-90)), 1.0, 1e-8);
+}

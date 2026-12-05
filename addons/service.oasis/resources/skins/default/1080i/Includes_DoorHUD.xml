@@ -35,7 +35,9 @@
 					<description>Spinning Aclima wordmark</description>
 					<texture>Aclima.png</texture>
 					<camera x="50%" y="50%" />
-					<animation effect="rotatey" start="0" end="360" center="auto" time="7000" loop="true" condition="true">Conditional</animation>
+					<orientationtopic>/oasis/macbook/input/imu</orientationtopic>
+					<orientationfit>true</orientationfit>
+					<orientationidlespin>7000</orientationidlespin>
 					<aspectratio aligny="center">keep</aspectratio>
 				</control>
 			</control>

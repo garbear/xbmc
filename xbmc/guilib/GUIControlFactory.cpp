@@ -1545,10 +1545,13 @@ CGUIControl* CGUIControlFactory::Create(int parentID,
       if (XMLUtils::GetString(pControlNode, "orientationtopic", orientationTopic) &&
           !orientationTopic.empty())
       {
+        unsigned int idleSpinPeriod = 0;
+        XMLUtils::GetUInt(pControlNode, "orientationidlespin", idleSpinPeriod);
         bool fit = false;
         XMLUtils::GetBoolean(pControlNode, "orientationfit", fit);
         control = new SMART_HOME::CGUIOrientedImage(parentID, id, posX, posY, width, height,
-                                                    texture, std::move(orientationTopic), fit);
+                                                    texture, std::move(orientationTopic), fit,
+                                                    idleSpinPeriod);
       }
       else if (borderTexture.filename.empty() && borderStr.empty())
         control = new CGUIImage(parentID, id, posX, posY, width, height, texture);
