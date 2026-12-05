@@ -81,6 +81,7 @@ protected:
   void FlushInternal() override;
 
   virtual void Render(uint8_t alpha);
+  void DrawFrame(uint8_t alpha, float width, float height);
 
   std::map<CRenderBufferOpenGLES*, std::unique_ptr<RenderBufferTextures>> m_RBTexturesMap;
 
