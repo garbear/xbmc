@@ -34,9 +34,7 @@
 				<control type="image">
 					<description>Spinning Aclima wordmark</description>
 					<texture>Aclima.png</texture>
-					<camera x="50%" y="50%" />
 					<orientationtopic>/oasis/macbook/input/imu</orientationtopic>
-					<orientationfit>true</orientationfit>
 					<orientationidlespin>7000</orientationidlespin>
 					<aspectratio aligny="center">keep</aspectratio>
 				</control>
