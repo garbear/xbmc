@@ -8,9 +8,8 @@
 #
 ################################################################################
 
-import os
 import random
-from typing import List
+from pathlib import Path
 
 import xbmc  # pylint: disable=import-error
 import xbmcgui  # pylint: disable=import-error
@@ -18,12 +17,9 @@ import xbmcgui  # pylint: disable=import-error
 from oasis.utils.playlist_player import PlaylistPlayer
 
 
-# Get the current user's home directory and set the asset directory
-HOME_DIR = os.path.expanduser("~")
-ASSET_DIR = os.path.join(HOME_DIR, "Videos", "SwellPatrol")
-
-
 class SwellPatrolHUD(xbmcgui.WindowXML):
+    asset_dir = Path.home() / "Videos" / "SwellPatrol"
+    asset_glob = "*"
     view_mode = "zoom"
 
     def onInit(self) -> None:
@@ -33,22 +29,20 @@ class SwellPatrolHUD(xbmcgui.WindowXML):
     @classmethod
     def _play(cls) -> None:
         # Check if the asset directory exists
-        if not os.path.exists(ASSET_DIR):
+        if not cls.asset_dir.is_dir():
             xbmc.log(
-                f"Asset directory does not exist: {ASSET_DIR}", level=xbmc.LOGERROR
+                f"Asset directory does not exist: {cls.asset_dir}", level=xbmc.LOGERROR
             )
             return
 
         # Get assets
-        assets: List[str] = []
         extensions: set[str] = set(xbmc.getSupportedMedia("video").lower().split("|"))
-        for filename in os.listdir(ASSET_DIR):
-            path: str = os.path.join(ASSET_DIR, filename)
-            if (
-                os.path.splitext(filename)[1].lower() in extensions
-                and os.path.isfile(path)
-            ):
-                assets.append(path)
+        extensions.discard("")
+        assets = [
+            path
+            for path in cls.asset_dir.glob(cls.asset_glob)
+            if path.suffix.lower() in extensions and path.is_file()
+        ]
         if not assets:
             return
 
@@ -57,10 +51,10 @@ class SwellPatrolHUD(xbmcgui.WindowXML):
 
         # Add assets to playlist
         for asset in assets:
-            list_item: xbmcgui.ListItem = xbmcgui.ListItem(os.path.basename(asset))
+            list_item: xbmcgui.ListItem = xbmcgui.ListItem(asset.name)
             video_info_tag = list_item.getVideoInfoTag()
-            video_info_tag.setTitle(os.path.basename(asset))
-            playlist.add(url=asset, listitem=list_item)
+            video_info_tag.setTitle(asset.name)
+            playlist.add(url=str(asset), listitem=list_item)
 
         playlist.shuffle()
 

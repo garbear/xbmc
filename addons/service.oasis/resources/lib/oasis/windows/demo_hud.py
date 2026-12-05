@@ -8,14 +8,13 @@
 #
 ################################################################################
 
-import os
+from pathlib import Path
 from time import monotonic_ns
 
 import xbmc  # pylint: disable=import-error
 import xbmcgui  # pylint: disable=import-error
 
 from oasis.windows.door_hud import DoorHUD
-from oasis.windows.swellpatrol_hud import ASSET_DIR
 
 
 SINGLE_PANEL = 5600
@@ -33,6 +32,9 @@ SLAM_OVERLAY = "/oasis/falcon/hd/slam_map_image"
 
 
 class DemoHUD(DoorHUD):
+    asset_dir = Path.home() / "Desktop" / "_PUBLISH" / "cinematic.earth" / "Meditation"
+    asset_glob = "**/*"
+
     def __init__(self, *args: object, airlab_system: str) -> None:
         """Start each window with a fresh selection from the local input paths."""
         super().__init__(*args, airlab_system=airlab_system)
@@ -45,7 +47,7 @@ class DemoHUD(DoorHUD):
         player = xbmc.Player()
         if (
             not player.isPlayingVideo()
-            or os.path.dirname(player.getPlayingFile()) != ASSET_DIR
+            or not Path(player.getPlayingFile()).is_relative_to(self.asset_dir)
         ):
             xbmc.PlayList(xbmc.PLAYLIST_VIDEO).clear()
             super().onInit()

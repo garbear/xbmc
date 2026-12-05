@@ -4,7 +4,7 @@
 	<onunload>ClearProperty(Oasis.AgentReader)</onunload>
 	<controls>
 		<control type="group">
-			<description>Swell Patrol background</description>
+			<description>Background video</description>
 			<visible>Integer.IsEqual(Container(5600).NumItems,0) + Integer.IsEqual(Container(5601).NumItems,0)</visible>
 			<include content="UnclickableVideoWindow" file="resource://service.oasis/skins/default/1080i/Includes_Video.xml" />
 		</control>
