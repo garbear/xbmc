@@ -60,10 +60,11 @@ def codex_readings(raw: str) -> tuple[str, str]:
         return "", ""
     if type(kib) is not int or type(turns) is not int or min(kib, turns) < 0:
         return "", ""
-    if kib >= 1024**2:
-        ram = format_ram(f"{kib / 1024**2:.2f} GB")
+    mib = kib / 1024
+    if mib >= 999.5:
+        ram = format_ram(f"{mib / 1024:.2f} GB")
     else:
-        ram = format_ram(f"{kib / 1024:.2f} MB")
+        ram = f"{mib:.0f} MB"
     return " ".join(["🤔"] * turns), ram
 
 

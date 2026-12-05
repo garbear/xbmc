@@ -39,6 +39,8 @@ class ActivityTest(unittest.TestCase):
     def test_codex_row_shows_all_turns_and_aggregate_ram(self):
         raw = json.dumps({"codex": {"rss_kib": 1536 * 1024, "thinking": 3}})
         self.assertEqual(hud.codex_readings(raw), ("🤔 🤔 🤔", "1.5 GB"))
+        mb = json.dumps({"codex": {"rss_kib": 544870, "thinking": 1}})
+        self.assertEqual(hud.codex_readings(mb), ("🤔", "532 MB"))
         idle = json.dumps({"codex": {"rss_kib": 0, "thinking": 0}})
         self.assertEqual(hud.codex_readings(idle), ("", "0 MB"))
         self.assertEqual(hud.codex_readings("{}"), ("", ""))
