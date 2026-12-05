@@ -34,7 +34,8 @@ public:
   bool OnHatMotion(unsigned int, JOYSTICK::HAT_STATE) override { return false; }
   bool OnAxisMotion(unsigned int, float, int, unsigned int) override { return false; }
   void OnInputFrame() override {}
-  void OnMotion(const JOYSTICK::MotionState& state) override;
+  bool WantsBackgroundMotion() const override;
+  void OnMotion(const SPATIAL::MotionState& state) override;
 
 private:
   const PERIPHERALS::PeripheralPtr m_peripheral;

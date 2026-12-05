@@ -9,6 +9,7 @@
 #include "Ros2ControllerImu.h"
 
 #include "peripherals/devices/Peripheral.h"
+#include "spatial/MotionSample.h"
 
 #include <array>
 #include <chrono>
@@ -45,7 +46,16 @@ CRos2ControllerImu::~CRos2ControllerImu()
   m_peripheral->UnregisterJoystickDriverHandler(this);
 }
 
-void CRos2ControllerImu::OnMotion(const JOYSTICK::MotionState& state)
+bool CRos2ControllerImu::WantsBackgroundMotion() const
+{
+#if defined(TARGET_DARWIN_OSX)
+  return m_peripheral->GetBusType() == PERIPHERALS::PERIPHERAL_BUS_GCCONTROLLER;
+#else
+  return false;
+#endif
+}
+
+void CRos2ControllerImu::OnMotion(const SPATIAL::MotionState& state)
 {
   sensor_msgs::msg::Imu message;
   message.header.stamp = m_clock->now();

@@ -230,10 +230,6 @@ void CPeripheralJoystick::RegisterJoystickDriverHandler(IDriverHandler* handler,
 
   DriverHandler driverHandler = {handler, bPromiscuous};
   m_driverHandlers.insert(m_driverHandlers.begin(), driverHandler);
-
-  // A new handler gets the live motion state with the next frame
-  if (!m_motionNeutral)
-    m_motionChanged = true;
 }
 
 void CPeripheralJoystick::UnregisterJoystickDriverHandler(IDriverHandler* handler)
@@ -485,21 +481,18 @@ void CPeripheralJoystick::OnInputFrame(std::span<const MotionSample> samples)
   if (!m_connected)
     return;
 
-  // Neutral while controllers are disabled or Kodi is in the background, as
-  // the other input is centred or held back then
   const auto focused = g_application.FocusedSince();
   const auto enabled = m_manager.GetInputManager().ControllerEnabledSince();
   const auto activeSince = focused && enabled ? std::max(focused, enabled) : std::nullopt;
-  const bool live = activeSince.has_value();
 
   if (!samples.empty())
   {
     m_motion = samples.back().state;
-    m_motionChanged = true;
+    m_hasMotion = true;
   }
 
   bool calibrationAvailable = false;
-  if (activeSince != m_poseActiveSince || (live && !samples.empty()))
+  if (activeSince != m_poseActiveSince || (activeSince && !samples.empty()))
   {
     std::unique_lock poseLock(m_poseMutex);
     if (activeSince != m_poseActiveSince)
@@ -532,20 +525,21 @@ void CPeripheralJoystick::OnInputFrame(std::span<const MotionSample> samples)
     }
   }
 
-  if (live && m_motionChanged)
+  for (auto& it : m_driverHandlers)
   {
-    m_motionChanged = false;
-    m_motionNeutral = false;
-    for (auto& it : m_driverHandlers)
-      it.handler->OnMotion(m_motion);
-  }
-  else if (!live && !m_motionNeutral)
-  {
-    m_motionNeutral = true;
-    // So the live state goes out again once input is back, moved or not
-    m_motionChanged = true;
-    for (auto& it : m_driverHandlers)
+    if (enabled && (focused || it.handler->WantsBackgroundMotion()))
+    {
+      if (m_hasMotion && (!samples.empty() || it.motionNeutral))
+      {
+        it.handler->OnMotion(m_motion);
+        it.motionNeutral = false;
+      }
+    }
+    else if (!it.motionNeutral)
+    {
       it.handler->OnMotion(MotionState{});
+      it.motionNeutral = true;
+    }
   }
 
   for (auto& it : m_driverHandlers)

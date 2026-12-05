@@ -107,6 +107,9 @@ public:
 
   //! Called once per new hardware sample, even when the control values are unchanged.
   virtual void OnInputReport(const JoystickInputReport& report) {}
+
+  //! Observe sensor motion while Kodi is in the background.
+  virtual bool WantsBackgroundMotion() const { return false; }
 };
 } // namespace JOYSTICK
 } // namespace KODI

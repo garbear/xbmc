@@ -161,6 +161,7 @@ protected:
   {
     KODI::JOYSTICK::IDriverHandler* handler;
     bool bPromiscuous;
+    bool motionNeutral{true};
   };
 
   // State parameters
@@ -180,8 +181,7 @@ protected:
   KODI::SPATIAL::MotionState m_motion;
   std::optional<std::chrono::steady_clock::time_point> m_poseActiveSince;
   bool m_connected{true};
-  bool m_motionChanged = false;
-  bool m_motionNeutral = true; // Whether handlers last got neutral motion, or none
+  bool m_hasMotion = false;
   CDateTime m_lastActive;
   PeripheralBattery m_battery;
 

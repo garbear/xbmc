@@ -745,6 +745,11 @@ struct PlayerControllerState
 
   cbmanager = callbackManager;
 
+#if defined(TARGET_DARWIN_OSX)
+  if (@available(macOS 11.3, *))
+    GCController.shouldMonitorBackgroundEvents = YES;
+#endif
+
   [self addModeSwitchObserver];
 
   controllerArray = [[NSMutableArray alloc] initWithCapacity:4];
