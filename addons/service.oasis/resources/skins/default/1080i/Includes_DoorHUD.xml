@@ -33,6 +33,12 @@
 				-->
 				<control type="image">
 					<description>Spinning Aclima wordmark</description>
+					<!-- Rotate at four times the size. Kodi's 2D zoom restores the face size while preserving depth. -->
+					<centerleft>50%</centerleft>
+					<centertop>50%</centertop>
+					<width>400%</width>
+					<height>400%</height>
+					<animation effect="zoom" start="25" end="25" center="auto" condition="true">Conditional</animation>
 					<texture>Aclima.png</texture>
 					<orientationtopic>/oasis/macbook/input/imu</orientationtopic>
 					<orientationidlespin>7000</orientationidlespin>
