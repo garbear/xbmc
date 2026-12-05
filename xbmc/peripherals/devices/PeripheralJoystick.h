@@ -130,6 +130,7 @@ protected:
   {
     KODI::JOYSTICK::IDriverHandler* handler;
     bool bPromiscuous;
+    bool motionNeutral{true};
   };
 
   // State parameters
@@ -142,7 +143,7 @@ protected:
   bool m_supportsPowerOff = false;
   KODI::JOYSTICK::MotionState m_motion;
   bool m_motionChanged = false;
-  bool m_motionNeutral = true; // Whether handlers last got neutral motion, or none
+  bool m_hasMotion = false;
   CDateTime m_lastActive;
   PeripheralBattery m_battery;
 

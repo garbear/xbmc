@@ -44,6 +44,15 @@ CRos2ControllerImu::~CRos2ControllerImu()
   m_peripheral->UnregisterJoystickDriverHandler(this);
 }
 
+bool CRos2ControllerImu::WantsBackgroundMotion() const
+{
+#if defined(TARGET_DARWIN_OSX)
+  return m_peripheral->GetBusType() == PERIPHERALS::PERIPHERAL_BUS_GCCONTROLLER;
+#else
+  return false;
+#endif
+}
+
 void CRos2ControllerImu::OnMotion(const JOYSTICK::MotionState& state)
 {
   sensor_msgs::msg::Imu message;

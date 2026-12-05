@@ -217,10 +217,6 @@ void CPeripheralJoystick::RegisterJoystickDriverHandler(IDriverHandler* handler,
 
   DriverHandler driverHandler = {handler, bPromiscuous};
   m_driverHandlers.insert(m_driverHandlers.begin(), driverHandler);
-
-  // A new handler gets the live motion state with the next frame
-  if (!m_motionNeutral)
-    m_motionChanged = true;
 }
 
 void CPeripheralJoystick::UnregisterJoystickDriverHandler(IDriverHandler* handler)
@@ -476,6 +472,7 @@ void CPeripheralJoystick::OnMotion(unsigned int motionAxis, float value)
   else
     return;
 
+  m_hasMotion = true;
   m_motionChanged = true;
 }
 
@@ -483,25 +480,25 @@ void CPeripheralJoystick::OnInputFrame(void)
 {
   std::unique_lock lock(m_handlerMutex);
 
-  // Neutral while controllers are disabled or Kodi is in the background, as
-  // the other input is centred or held back then
-  const bool live =
-      m_manager.GetInputManager().IsControllerEnabled() && g_application.IsAppFocused();
-  if (live && m_motionChanged)
+  const bool enabled = m_manager.GetInputManager().IsControllerEnabled();
+  const bool focused = g_application.IsAppFocused();
+  for (auto& it : m_driverHandlers)
   {
-    m_motionChanged = false;
-    m_motionNeutral = false;
-    for (auto& it : m_driverHandlers)
-      it.handler->OnMotion(m_motion);
-  }
-  else if (!live && !m_motionNeutral)
-  {
-    m_motionNeutral = true;
-    // So the live state goes out again once input is back, moved or not
-    m_motionChanged = true;
-    for (auto& it : m_driverHandlers)
+    if (enabled && (focused || it.handler->WantsBackgroundMotion()))
+    {
+      if (m_hasMotion && (m_motionChanged || it.motionNeutral))
+      {
+        it.handler->OnMotion(m_motion);
+        it.motionNeutral = false;
+      }
+    }
+    else if (!it.motionNeutral)
+    {
       it.handler->OnMotion(MotionState{});
+      it.motionNeutral = true;
+    }
   }
+  m_motionChanged = false;
 
   for (auto& it : m_driverHandlers)
     it.handler->OnInputFrame();
