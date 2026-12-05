@@ -14,10 +14,18 @@ namespace KODI
 {
 namespace RETRO
 {
+class CGBMTextureCache;
+
 class CRenderBufferDMAOpenGL : public CRenderBufferDMA
 {
 public:
   explicit CRenderBufferDMAOpenGL(int fourcc);
+#if defined(HAS_RETROPLAYER_GBM)
+  CRenderBufferDMAOpenGL(int fourcc,
+                         EGLDisplay display,
+                         std::unique_ptr<IBufferObject> renderNodeBuffer);
+  bool PrepareDraw(CGBMTextureCache& textures);
+#endif
   ~CRenderBufferDMAOpenGL() override = default;
 
 protected:

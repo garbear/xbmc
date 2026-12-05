@@ -47,6 +47,7 @@ public:
   virtual void Update() {} //! @todo Remove me
   virtual size_t GetFrameSize() const = 0;
   virtual uint8_t* GetMemory() = 0;
+  virtual uint8_t* GetMemoryForWrite() { return GetMemory(); }
   virtual void ReleaseMemory() {}
   /*!
    * \brief Copy a frame that GetMemory() can't read back into system memory
