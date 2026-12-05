@@ -3,9 +3,10 @@
 	<onload>RunScript(special://xbmc/addons/service.oasis/resources/lib/door_agents.py)</onload>
 	<onunload>ClearProperty(Oasis.AgentReader)</onunload>
 	<controls>
-		<control type="videowindow">
+		<control type="group">
 			<description>Swell Patrol background</description>
 			<visible>Integer.IsEqual(Container(5600).NumItems,0) + Integer.IsEqual(Container(5601).NumItems,0)</visible>
+			<include content="UnclickableVideoWindow" file="resource://service.oasis/skins/default/1080i/Includes_Video.xml" />
 		</control>
 		<include content="DemoCameraPanel" file="resource://service.oasis/skins/default/1080i/Includes_DemoCamera.xml">
 			<param name="id" value="5600" />
