@@ -92,7 +92,7 @@
                 </include>
                 <include content="OasisAirQualityReading">
                     <param name="row_height" value="$PARAM[row_height]" />
-                    <param name="name" value="Perseus RAM %" />
+                    <param name="name" value="Perseus RAM" />
                     <param name="value_width" value="27%" />
                     <param name="property" value="PerseusRAM" />
                 </include>
