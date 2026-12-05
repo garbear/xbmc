@@ -46,11 +46,13 @@ public:
   CEGLImage& operator=(CEGLImage const& other) = delete;
 
   bool CreateImage(EglAttrs imageAttrs);
+  bool CreateImage(EglAttrs imageAttrs, bool explicitLinearModifier);
   void UploadImage(GLenum textureTarget);
   void DestroyImage();
 
 #if defined(EGL_EXT_image_dma_buf_import_modifiers)
   bool SupportsFormatAndModifier(uint32_t format, uint64_t modifier);
+  bool SupportsFormatAndModifier(uint32_t format, uint64_t modifier, bool requireTexture2D);
 
 private:
   bool SupportsFormat(uint32_t format);
