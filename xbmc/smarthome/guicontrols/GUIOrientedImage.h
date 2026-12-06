@@ -28,7 +28,8 @@ public:
                     float height,
                     const CTextureInfo& texture,
                     std::string topic,
-                    bool fit);
+                    bool fit,
+                    unsigned int idleSpinPeriod);
 
   CGUIOrientedImage* Clone() const override { return new CGUIOrientedImage(*this); }
   void SetCamera(const CPoint& camera) override;
@@ -41,6 +42,7 @@ protected:
 private:
   std::string m_topic;
   bool m_fit;
+  unsigned int m_idleSpinPeriod;
   bool m_useCenteredCamera{true};
   std::shared_ptr<IImuOrientation> m_subscription;
   CImuImageAnimation m_animation;

@@ -28,10 +28,12 @@ CGUIOrientedImage::CGUIOrientedImage(int parentID,
                                      float height,
                                      const CTextureInfo& texture,
                                      std::string topic,
-                                     bool fit)
+                                     bool fit,
+                                     unsigned int idleSpinPeriod)
   : CGUIImage(parentID, controlID, posX, posY, width, height, texture),
     m_topic(std::move(topic)),
-    m_fit(fit)
+    m_fit(fit),
+    m_idleSpinPeriod(idleSpinPeriod)
 {
 }
 
@@ -64,7 +66,7 @@ bool CGUIOrientedImage::Animate(unsigned int currentTime)
 {
   const bool animated = CGUIImage::Animate(currentTime);
   auto reading = m_subscription ? m_subscription->GetOrientation() : std::nullopt;
-  const bool changed = m_animation.Update(currentTime, reading);
+  const bool changed = m_animation.Update(currentTime, reading, m_idleSpinPeriod);
   const float cx = GetXPosition() + GetWidth() * 0.5f;
   const float cy = GetYPosition() + GetHeight() * 0.5f;
   if (m_useCenteredCamera)

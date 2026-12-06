@@ -101,7 +101,7 @@ Quaternion ReturnToLevel(const Quaternion& from, double progress)
 }
 } // namespace
 
-void CImuImageAnimation::Observe(unsigned int now, const Quaternion& reading)
+void CImuImageAnimation::Observe(unsigned int now, const Quaternion& reading, bool spinWhenIdle)
 {
   const bool wasFaceUp = m_faceUp;
   // Z component of the rotated unit up vector, independent of compass heading
@@ -111,18 +111,22 @@ void CImuImageAnimation::Observe(unsigned int now, const Quaternion& reading)
   const bool reacquired = !m_motionReference;
   const bool moved =
       reacquired || std::abs(Dot(reading, *m_motionReference)) < MOTION_DOT_THRESHOLD;
+  if (spinWhenIdle && (m_phase == Phase::RESTING || m_phase == Phase::CENTERING) &&
+      m_motionReference && moved)
+    SetNeutral(*m_motionReference);
   if (moved || now - m_referenceTime >= MOTION_WINDOW_MS)
   {
     m_motionReference = reading;
     m_referenceTime = now;
   }
-  if (!moved && m_faceUp == wasFaceUp)
+  if ((spinWhenIdle && reacquired) || (!moved && (spinWhenIdle || m_faceUp == wasFaceUp)))
     return;
 
   m_lastMotion = now;
   if (reacquired || m_phase == Phase::RESTING || m_phase == Phase::CENTERING ||
       m_phase == Phase::RETURNING)
   {
+    m_spinStart.reset();
     m_phase = Phase::REJOINING;
     m_from = m_displayed;
     m_transitionStart = now;
@@ -136,23 +140,34 @@ void CImuImageAnimation::SetNeutral(const Quaternion& reading)
   m_gripTrim = Compose(Inverse(reading), heading);
 }
 
-bool CImuImageAnimation::Update(unsigned int now, const std::optional<Quaternion>& reading)
+bool CImuImageAnimation::Update(unsigned int now,
+                                const std::optional<Quaternion>& reading,
+                                unsigned int idleSpinPeriod)
 {
   const Quaternion previous = m_displayed;
   if (reading)
-    Observe(now, *reading);
+    Observe(now, *reading, idleSpinPeriod != 0);
   else
   {
+    if (idleSpinPeriod && m_motionReference &&
+        (m_phase == Phase::TRACKING || m_phase == Phase::REJOINING))
+    {
+      m_phase = Phase::CENTERING;
+      m_transitionStart = now;
+      m_from = previous;
+    }
     m_motionReference.reset();
     m_faceUp = false;
   }
 
-  const unsigned int hold = m_faceUp ? FLAT_HOLD_MS : STILL_TIME_MS;
+  const unsigned int hold = m_faceUp && !idleSpinPeriod ? FLAT_HOLD_MS : STILL_TIME_MS;
   if ((m_phase == Phase::TRACKING || m_phase == Phase::REJOINING) && now - m_lastMotion >= hold)
   {
     m_from = previous;
     m_transitionStart = m_lastMotion + hold;
-    if (m_faceUp && reading)
+    if (idleSpinPeriod)
+      m_phase = Phase::CENTERING;
+    else if (m_faceUp && reading)
     {
       m_phase = Phase::CENTERING;
       m_centerTarget = *reading;
@@ -184,10 +199,12 @@ bool CImuImageAnimation::Update(unsigned int now, const std::optional<Quaternion
         m_displayed = Blend(m_from, LEVEL, Ease(elapsed, FLAT_RETURN_MS));
         // Solve for the grip trim that reproduces the displayed pose. An
         // interrupted return then resumes from the correction already shown.
-        m_gripTrim = Compose(Inverse(Compose(m_worldToHeading, m_centerTarget)), m_displayed);
+        if (!idleSpinPeriod)
+          m_gripTrim = Compose(Inverse(Compose(m_worldToHeading, m_centerTarget)), m_displayed);
         break;
       }
-      SetNeutral(m_centerTarget);
+      if (!idleSpinPeriod)
+        SetNeutral(m_centerTarget);
       m_phase = Phase::RESTING;
       m_displayed = LEVEL;
       break;
@@ -201,7 +218,15 @@ bool CImuImageAnimation::Update(unsigned int now, const std::optional<Quaternion
       [[fallthrough]];
     case Phase::RESTING:
       m_displayed = LEVEL;
-      if (m_faceUp && reading)
+      if (idleSpinPeriod)
+      {
+        if (!m_spinStart)
+          m_spinStart = now;
+        const double halfAngle =
+            std::numbers::pi * ((now - *m_spinStart) % idleSpinPeriod) / idleSpinPeriod;
+        m_displayed = {0.0, 0.0, -std::sin(halfAngle), std::cos(halfAngle)};
+      }
+      else if (m_faceUp && reading)
         SetNeutral(*reading);
       break;
   }
