@@ -228,6 +228,8 @@ public:
   {
     Lazy,
     Restore,
+    // Asks again if the client's size can change, for a savestate of its own size
+    Fresh,
   };
   size_t GetSerializeSize(SerializeSizeMode mode = SerializeSizeMode::Lazy) const;
 
@@ -337,6 +339,7 @@ private:
   static void cb_report_missing_file(KODI_HANDLE kodiInstance, const char* path);
   static double cb_get_playback_speed(KODI_HANDLE kodiInstance);
   static void cb_set_fast_forwarding(KODI_HANDLE kodiInstance, bool fastForward, double ratio);
+  static void cb_set_serialization_quirks(KODI_HANDLE kodiInstance, uint64_t quirks);
   static void cb_set_game_timing(KODI_HANDLE kodiInstance, const game_system_timing* timingInfo);
   static bool cb_start_stream(KODI_HANDLE kodiInstance, KODI_GAME_STREAM_HANDLE stream);
   static KODI_GAME_STREAM_HANDLE cb_open_stream(KODI_HANDLE kodiInstance,
@@ -450,6 +453,7 @@ private:
   bool m_bRequiresGameLoop = false;
   mutable size_t m_serializeSize = 0;
   mutable std::atomic_bool m_noSerializeSize{false};
+  std::atomic_bool m_serializeSizeVariable{false}; // Set by the client for the instance's life
   IGameInputCallback* m_input = nullptr; // The input callback passed to OpenFile()
   std::atomic<double> m_framerate{0.0}; // Video frame rate (fps)
   std::atomic<double> m_samplerate{0.0}; // Audio sample rate (Hz)
