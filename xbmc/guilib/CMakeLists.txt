@@ -109,6 +109,7 @@ set(HEADERS AspectRatio.h
             GUIFontManager.h
             GUIFontTTF.h
             GUIImage.h
+            GUIImageTransform.h
             GUIIncludes.h
             GUIKeyboard.h
             GUIKeyboardFactory.h

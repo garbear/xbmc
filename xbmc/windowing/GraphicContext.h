@@ -15,6 +15,7 @@
 #include "utils/Geometry.h" // for CRect/CPoint
 #include "utils/TransformMatrix.h" // for the members m_guiTransform etc.
 
+#include <functional>
 #include <stack>
 #include <string>
 #include <vector>
@@ -219,6 +220,8 @@ public:
   KODI::UTILS::COLOR::Color MergeColor(KODI::UTILS::COLOR::Color color) const;
   void SetOrigin(float x, float y);
   void RestoreOrigin();
+  bool HasCustomCamera() const { return m_cameras.size() > 1; }
+  CPoint GetCameraForPoint(CPoint point, const TransformMatrix& controlTransform) const;
   void SetCameraPosition(const CPoint &camera);
   void SetStereoView(RenderStereoView view);
   RenderStereoView GetStereoView() { return m_stereoView; }
@@ -266,6 +269,7 @@ public:
   void RestoreClipRegion();
   void ClipRect(CRect &vertex, CRect &texture, CRect *diffuse = NULL);
   CRect GetClipRegion();
+  void DrawWithClipScissors(const std::function<void()>& draw);
   bool HasClipRegion() const { return !m_clipRegions.empty(); }
   void AddGUITransform();
   TransformMatrix AddTransform(const TransformMatrix &matrix);
