@@ -31,6 +31,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <cmath>
 #include <mutex>
 
 using namespace KODI;
@@ -101,6 +102,7 @@ bool CPeripheralJoystick::InitialiseFeature(const PeripheralFeature feature)
       {
         m_buttonMap =
             std::make_unique<CAddonButtonMap>(this, addon, GAME::DEFAULT_CONTROLLER_ID, m_manager);
+        InitializeMotionCalibration();
         if (m_buttonMap->Load())
         {
           InitializeDeadzoneFiltering(*m_buttonMap);
@@ -110,7 +112,8 @@ bool CPeripheralJoystick::InitialiseFeature(const PeripheralFeature feature)
         {
           CLog::Log(LOGERROR, "CPeripheralJoystick: Failed to load button map for {}",
                     m_strLocation);
-          m_buttonMap.reset();
+          if (!m_calibrationStorage)
+            m_buttonMap.reset();
         }
 
         // Give joystick monitor priority over default controller
@@ -477,12 +480,33 @@ void CPeripheralJoystick::OnInputFrame(std::span<const MotionSample> samples)
 
   // Neutral while controllers are disabled or Kodi is in the background, as
   // the other input is centred or held back then
-  const bool live =
-      m_manager.GetInputManager().IsControllerEnabled() && g_application.IsAppFocused();
+  const auto focused = g_application.FocusedSince();
+  const auto enabled = m_manager.GetInputManager().ControllerEnabledSince();
+  const auto activeSince = focused && enabled ? std::max(focused, enabled) : std::nullopt;
+  const bool live = activeSince.has_value();
+
   if (!samples.empty())
   {
     m_motion = samples.back().state;
     m_motionChanged = true;
+  }
+
+  if (activeSince != m_poseActiveSince || (live && !samples.empty()))
+  {
+    std::unique_lock poseLock(m_poseMutex);
+    if (activeSince != m_poseActiveSince)
+    {
+      m_pose.Reset();
+      m_poseActiveSince = activeSince;
+    }
+    for (const auto& sample : samples)
+    {
+      if (!activeSince || sample.time < *activeSince)
+        continue;
+
+      m_hasImu |= sample.hasSpecificForce && sample.hasRotationRate;
+      m_pose.Update(sample);
+    }
   }
 
   if (live && m_motionChanged)
@@ -509,9 +533,107 @@ void CPeripheralJoystick::OnDeviceRemoved()
 {
   {
     std::unique_lock lock(m_handlerMutex);
+    std::unique_lock poseLock(m_poseMutex);
     m_connected = false;
+    m_pose.Reset();
   }
   CPeripheral::OnDeviceRemoved();
+}
+
+std::optional<SPATIAL::WorldRestTilt> CPeripheralJoystick::GetWorldRestTilt() const
+{
+  std::unique_lock lock(m_poseMutex);
+  return m_pose.GetWorldRestTilt();
+}
+
+std::optional<SPATIAL::AttitudeObservation> CPeripheralJoystick::GetPose() const
+{
+  std::unique_lock lock(m_poseMutex);
+  return m_pose.GetPose();
+}
+
+void CPeripheralJoystick::InitializeMotionCalibration()
+{
+  std::optional<SPATIAL::MotionCalibration> calibration;
+  if (m_buttonMap->GetMotionCalibration(calibration))
+  {
+    std::unique_lock lock(m_poseMutex);
+    m_calibrationStorage = true;
+    ApplyMotionCalibration(calibration);
+  }
+}
+
+bool CPeripheralJoystick::CanCalibrateMotion() const
+{
+  std::unique_lock lock(m_poseMutex);
+  return m_connected && m_calibrationStorage && m_hasImu;
+}
+
+bool CPeripheralJoystick::BeginMotionCalibration()
+{
+  std::unique_lock lock(m_poseMutex);
+  if (!m_connected || !m_calibrationStorage || !m_hasImu)
+    return false;
+
+  m_pose.BeginCalibration(CControllerPose::Clock::now());
+  return true;
+}
+
+std::optional<CPeripheralJoystick::CalibrationProgress> CPeripheralJoystick::
+    MotionCalibrationProgress() const
+{
+  std::unique_lock lock(m_poseMutex);
+  const auto& window = m_pose.CalibrationWindow();
+  if (!window)
+    return {};
+
+  return CalibrationProgress{window->Progress(), window->IsStable(), window->Result().has_value()};
+}
+
+void CPeripheralJoystick::CancelMotionCalibration()
+{
+  std::unique_lock lock(m_poseMutex);
+  m_pose.CancelCalibration();
+}
+
+bool CPeripheralJoystick::AcceptMotionCalibration()
+{
+  std::optional<SPATIAL::MotionCalibration> calibration;
+  {
+    std::unique_lock lock(m_poseMutex);
+    const auto& window = m_pose.CalibrationWindow();
+    if (!window || !window->Result())
+      return false;
+    calibration = window->Result();
+  }
+  return StoreMotionCalibration(calibration);
+}
+
+bool CPeripheralJoystick::ResetMotionCalibration()
+{
+  return StoreMotionCalibration(std::nullopt);
+}
+
+bool CPeripheralJoystick::StoreMotionCalibration(
+    const std::optional<SPATIAL::MotionCalibration>& calibration)
+{
+  if (!CanCalibrateMotion() || !m_buttonMap->SetMotionCalibration(calibration))
+    return false;
+
+  auto effective = calibration;
+  if (!calibration)
+    m_buttonMap->GetMotionCalibration(effective);
+
+  std::unique_lock lock(m_poseMutex);
+  m_pose.CancelCalibration();
+  ApplyMotionCalibration(effective, calibration.has_value());
+  return true;
+}
+
+void CPeripheralJoystick::ApplyMotionCalibration(
+    const std::optional<SPATIAL::MotionCalibration>& calibration, bool measuredOnConnection)
+{
+  m_pose.SetCalibration(calibration, measuredOnConnection);
 }
 
 bool CPeripheralJoystick::SetMotorState(unsigned int motorIndex, float magnitude)
