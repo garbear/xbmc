@@ -104,8 +104,8 @@ void CInputManager::InitializeInputs()
   m_Mouse.SetEnabled(CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
       CSettings::SETTING_INPUT_ENABLEMOUSE));
 
-  m_enableController = CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
-      SETTING_INPUT_ENABLE_CONTROLLER);
+  m_controllerActivity.SetActive(CServiceBroker::GetSettingsComponent()->GetSettings()->GetBool(
+      SETTING_INPUT_ENABLE_CONTROLLER));
 }
 
 void CInputManager::Deinitialize()
@@ -813,11 +813,6 @@ void CInputManager::SetMouseState(MOUSE_STATE mouseState)
   m_Mouse.SetState(mouseState);
 }
 
-bool CInputManager::IsControllerEnabled() const
-{
-  return m_enableController;
-}
-
 void CInputManager::OnSettingChanged(const std::shared_ptr<const CSetting>& setting)
 {
   if (setting == nullptr)
@@ -828,7 +823,8 @@ void CInputManager::OnSettingChanged(const std::shared_ptr<const CSetting>& sett
     m_Mouse.SetEnabled(std::dynamic_pointer_cast<const CSettingBool>(setting)->GetValue());
 
   else if (settingId == SETTING_INPUT_ENABLE_CONTROLLER)
-    m_enableController = std::dynamic_pointer_cast<const CSettingBool>(setting)->GetValue();
+    m_controllerActivity.SetActive(
+        std::dynamic_pointer_cast<const CSettingBool>(setting)->GetValue());
 }
 
 bool CInputManager::OnAction(const CAction& action)

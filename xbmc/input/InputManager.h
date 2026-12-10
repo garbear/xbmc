@@ -8,6 +8,7 @@
 
 #pragma once
 
+#include "input/InputActivity.h"
 #include "input/actions/Action.h"
 #include "input/actions/interfaces/IActionListener.h"
 #include "input/keyboard/KeyboardStat.h"
@@ -173,7 +174,8 @@ public:
   /*! \brief Get the status of the controller-enable setting
    * \return True if controller input is enabled for the UI, false otherwise
    */
-  bool IsControllerEnabled() const;
+  bool IsControllerEnabled() const { return m_controllerActivity.ActiveSince().has_value(); }
+  auto ControllerEnabledSince() const { return m_controllerActivity.ActiveSince(); }
 
   /*! \brief Returns whether or not we can handle a given built-in command.
    *
@@ -325,7 +327,7 @@ private:
   std::unique_ptr<KODI::KEYBOARD::IKeyboardDriverHandler> m_keyboardEasterEgg;
 
   // Input state
-  bool m_enableController = true;
+  KODI::INPUT::CInputActivity m_controllerActivity;
 
   // Settings
   static const std::string SETTING_INPUT_ENABLE_CONTROLLER;

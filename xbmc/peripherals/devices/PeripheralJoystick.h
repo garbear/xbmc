@@ -13,6 +13,7 @@
 #include "games/controllers/ControllerTypes.h"
 #include "input/joysticks/JoystickTypes.h"
 #include "input/joysticks/interfaces/IDriverReceiver.h"
+#include "input/spatial/ControllerPose.h"
 #include "spatial/MotionSample.h"
 #include "threads/CriticalSection.h"
 
@@ -78,11 +79,27 @@ public:
   bool OnHatMotion(unsigned int hatIndex, KODI::JOYSTICK::HAT_STATE state);
   bool OnAxisMotion(unsigned int axisIndex, float position);
   void OnInputFrame(std::span<const KODI::SPATIAL::MotionSample> samples = {});
+  std::optional<KODI::SPATIAL::WorldRestTilt> GetWorldRestTilt() const;
+  std::optional<KODI::SPATIAL::AttitudeObservation> GetPose() const;
   uint64_t MotionSourceId() const { return m_motionSourceId; }
   void OnDeviceRemoved() override;
   float FilterAxis(unsigned int axisIndex, float position, int& center, unsigned int& range) const;
   bool WantsInputReports();
   void OnInputReport(const KODI::JOYSTICK::JoystickInputReport& report);
+
+  struct CalibrationProgress
+  {
+    double fraction;
+    bool stable;
+    bool ready;
+  };
+
+  bool CanCalibrateMotion() const;
+  bool BeginMotionCalibration();
+  std::optional<CalibrationProgress> MotionCalibrationProgress() const;
+  void CancelMotionCalibration();
+  bool AcceptMotionCalibration();
+  bool ResetMotionCalibration();
 
   // implementation of IDriverReceiver
   bool SetMotorState(unsigned int motorIndex, float magnitude) override;
@@ -128,6 +145,11 @@ protected:
   void InitializeDeadzoneFiltering(KODI::JOYSTICK::IButtonMap& buttonMap);
   void InitializeControllerProfile(KODI::JOYSTICK::IButtonMap& buttonMap);
 
+  void InitializeMotionCalibration();
+  void ApplyMotionCalibration(const std::optional<KODI::SPATIAL::MotionCalibration>& calibration,
+                              bool measuredOnConnection = false);
+  bool StoreMotionCalibration(const std::optional<KODI::SPATIAL::MotionCalibration>& calibration);
+
   void PowerOff();
 
   struct DriverHandler
@@ -144,8 +166,12 @@ protected:
   unsigned int m_axisCount = 0;
   unsigned int m_motorCount = 0;
   bool m_supportsPowerOff = false;
+  bool m_calibrationStorage{false};
+  bool m_hasImu{false};
   const uint64_t m_motionSourceId;
+  KODI::JOYSTICK::CControllerPose m_pose{m_motionSourceId};
   KODI::SPATIAL::MotionState m_motion;
+  std::optional<std::chrono::steady_clock::time_point> m_poseActiveSince;
   bool m_connected{true};
   bool m_motionChanged = false;
   bool m_motionNeutral = true; // Whether handlers last got neutral motion, or none
@@ -162,6 +188,7 @@ protected:
 
   // Synchronization parameters
   CCriticalSection m_handlerMutex;
+  mutable CCriticalSection m_poseMutex;
   mutable CCriticalSection m_batteryMutex;
 };
 } // namespace PERIPHERALS
