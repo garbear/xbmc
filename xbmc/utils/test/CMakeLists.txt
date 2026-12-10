@@ -44,6 +44,7 @@ set(SOURCES TestActorProtocol.cpp
             TestMp4ChplReader.cpp
             TestPlaceholderPaths.cpp
             TestPOUtils.cpp
+            TestQuaternion.cpp
             TestRegExp.cpp
             TestRingBuffer.cpp
             TestRssReader.cpp

@@ -63,6 +63,7 @@ xbmc/rendering/capture/test       test/rendering_capture
 xbmc/settings/test                test/settings
 xbmc/settings/lib/test            test/lib/settings
 xbmc/test                         test
+xbmc/spatial/test                 test/spatial
 xbmc/threads/test                 test/threads
 xbmc/utils/test                   test/utils
 xbmc/video/geometry/test          test/video/geometry

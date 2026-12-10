@@ -163,6 +163,7 @@ set(HEADERS ActorProtocol.h
             PlaceholderPaths.h
             PlayerUtils.h
             ProgressJob.h
+            Quaternion.h
             RecentlyAddedJob.h
             RegExp.h
             RingBuffer.h
