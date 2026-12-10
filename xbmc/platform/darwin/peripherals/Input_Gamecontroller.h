@@ -6,29 +6,31 @@
  *  See LICENSES/README.md for more information.
  */
 
+#include "input/joysticks/JoystickTypes.h"
 #include "peripherals/PeripheralTypes.h"
 #include "threads/CriticalSection.h"
 
-#include <array>
 #include <map>
+#include <vector>
 
 #import <Foundation/Foundation.h>
 
 enum class GCCONTROLLER_TYPE;
 @class CBPeripheralBusGCControllerManager;
+@class GCController;
 
 namespace PERIPHERALS
 {
 class CPeripheralBus;
 }
 
-// Latest sample per player, in JOYSTICK_MOTION_AXIS order
-using GCControllerMotionSamples = std::map<int, std::array<float, 6>>;
+using GCControllerMotionSamples = std::map<uint64_t, std::vector<KODI::JOYSTICK::MotionSample>>;
 
 @interface Input_GCController : NSObject
 
 - (instancetype)initWithName:(CBPeripheralBusGCControllerManager*)callbackManager;
 - (PERIPHERALS::PeripheralScanResults)GetGCDevices;
+- (void)observeMotion:(GCController*)controller source:(uint64_t)source;
 - (GCControllerMotionSamples)TakeMotionSamples;
 - (PERIPHERALS::PeripheralBattery)GetBattery:(int)deviceID;
 - (bool)UpdateBatteries:(const PERIPHERALS::CPeripheralBus&)bus;

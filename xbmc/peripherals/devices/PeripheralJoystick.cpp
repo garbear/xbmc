@@ -30,6 +30,7 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <cmath>
 #include <mutex>
 
 using namespace KODI;
@@ -469,17 +470,64 @@ void CPeripheralJoystick::OnMotion(unsigned int motionAxis, float value)
   else
     return;
 
+  m_motionAxes.set(motionAxis);
+  m_motionTime = CControllerPose::Clock::now();
   m_motionChanged = true;
 }
 
-void CPeripheralJoystick::OnInputFrame(void)
+void CPeripheralJoystick::OnInputFrame(std::span<const MotionSample> samples)
 {
   std::unique_lock lock(m_handlerMutex);
 
+  if (m_disconnected)
+    return;
+
   // Neutral while controllers are disabled or Kodi is in the background, as
   // the other input is centred or held back then
-  const bool live =
-      m_manager.GetInputManager().IsControllerEnabled() && g_application.IsAppFocused();
+  const auto focused = g_application.FocusedSince();
+  const auto enabled = m_manager.GetInputManager().ControllerEnabledSince();
+  const auto activeSince = focused && enabled ? std::max(focused, enabled) : std::nullopt;
+  const bool live = activeSince.has_value();
+  // Add-ons deliver the latest motion axes in one untimestamped input frame.
+  MotionSample addonSample{};
+  if (m_motionTime)
+  {
+    // Some add-ons fill missing gyro axes with zero. Establish support from
+    // complete reports before interpreting a zero as a measured angular rate.
+    if (m_motionAxes.all())
+    {
+      for (size_t i = 0; i < m_motion.gyroscope.size(); ++i)
+        if (std::isfinite(m_motion.gyroscope[i]) && m_motion.gyroscope[i] != 0)
+          m_observedGyroAxes.set(i);
+    }
+    addonSample = {m_motion, *m_motionTime, m_motionAxes.all() && m_observedGyroAxes.all()};
+    samples = {&addonSample, 1};
+    m_motionTime.reset();
+    m_motionAxes.reset();
+  }
+
+  if (!samples.empty())
+  {
+    m_motion = samples.back().state;
+    m_motionChanged = true;
+  }
+
+  if (activeSince != m_poseActiveSince || (live && !samples.empty()))
+  {
+    std::unique_lock poseLock(m_poseMutex);
+    if (activeSince != m_poseActiveSince)
+    {
+      m_pose.Reset();
+      m_poseActiveSince = activeSince;
+    }
+    for (const auto& sample : samples)
+    {
+      if (!activeSince || sample.time < *activeSince)
+        continue;
+      m_pose.Update(sample, {});
+    }
+  }
+
   if (live && m_motionChanged)
   {
     m_motionChanged = false;
@@ -498,6 +546,23 @@ void CPeripheralJoystick::OnInputFrame(void)
 
   for (auto& it : m_driverHandlers)
     it.handler->OnInputFrame();
+}
+
+void CPeripheralJoystick::OnDeviceRemoved()
+{
+  {
+    std::unique_lock lock(m_handlerMutex);
+    std::unique_lock poseLock(m_poseMutex);
+    m_disconnected = true;
+    m_pose.Reset();
+  }
+  CPeripheral::OnDeviceRemoved();
+}
+
+std::optional<SPATIAL::AttitudeObservation> CPeripheralJoystick::GetPose() const
+{
+  std::unique_lock lock(m_poseMutex);
+  return m_pose.GetPose();
 }
 
 bool CPeripheralJoystick::SetMotorState(unsigned int motorIndex, float magnitude)

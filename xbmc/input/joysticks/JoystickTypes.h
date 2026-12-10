@@ -11,6 +11,7 @@
 #include "input/InputTypes.h"
 
 #include <array>
+#include <chrono>
 #include <set>
 #include <string>
 
@@ -91,8 +92,16 @@ enum class FEATURE_CATEGORY
  */
 struct MotionState
 {
-  std::array<float, 3> accelerometer{}; // m/s², including gravity
+  std::array<float, 3> accelerometer{}; // specific force in m/s², up at rest
   std::array<float, 3> gyroscope{}; // rad/s, counter-clockwise positive
+};
+
+struct MotionSample
+{
+  MotionState state;
+  std::chrono::steady_clock::time_point time; // Local callback or poll receipt, no device timestamp
+  bool hasRotationRate{false};
+  bool discontinuity{false};
 };
 
 /*!

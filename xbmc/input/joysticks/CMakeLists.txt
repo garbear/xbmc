@@ -1,4 +1,5 @@
-set(SOURCES DeadzoneFilter.cpp
+set(SOURCES ControllerPose.cpp
+            DeadzoneFilter.cpp
             DriverPrimitive.cpp
             JoystickEasterEgg.cpp
             JoystickMonitor.cpp
@@ -6,7 +7,9 @@ set(SOURCES DeadzoneFilter.cpp
             JoystickUtils.cpp
             RumbleGenerator.cpp)
 
-set(HEADERS DeadzoneFilter.h
+set(HEADERS ControllerMotionBuffer.h
+            ControllerPose.h
+            DeadzoneFilter.h
             DriverPrimitive.h
             JoystickEasterEgg.h
             JoystickIDs.h
