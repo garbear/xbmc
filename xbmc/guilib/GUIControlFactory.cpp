@@ -1732,8 +1732,22 @@ CGUIControl* CGUIControlFactory::Create(int parentID,
       // Set texture
       gcontrol->SetInfo(textureFile);
 
+      if (const auto* source = pControlNode->FirstChildElement("posesource"))
+      {
+        GUIINFO::CGUIInfoLabel poseSource;
+        GetInfoLabelFromElement(source, poseSource, parentID);
+        gcontrol->SetPoseSource(poseSource);
+      }
+      bool poseFit = false;
+      XMLUtils::GetBoolean(pControlNode, "posefit", poseFit);
+      gcontrol->SetPoseFit(poseFit);
+
       // Set aspect ratio
       gcontrol->SetAspectRatio(aspect);
+
+      CTextureInfo motionFrame;
+      if (GetTexture(pControlNode, "motionframe", motionFrame))
+        gcontrol->SetMotionFrame(motionFrame);
 
       // Set controller ID
       GUIINFO::CGUIInfoLabel controllerId;
