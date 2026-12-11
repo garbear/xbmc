@@ -18965,7 +18965,74 @@ msgctxt "#35114"
 msgid "Failed to change controller"
 msgstr ""
 
-#empty strings from id 35115 to 35149
+#. Button in Controller Configuration and heading for the motion calibration dialogs.
+#: addons/skin.estuary/xml/Includes_Games.xml
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35115"
+msgid "Calibrate motion"
+msgstr ""
+
+#. Instructions before measuring. {0:s} identifies the selected controller. Start is button #335.
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35116"
+msgid "Place {0:s} on a flat surface. Select Start and keep it still for three seconds."
+msgstr ""
+
+#. Shown when no connected controller can supply motion readings and save a calibration.
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35117"
+msgid "No controller is ready for motion calibration. Check that your controller is connected."
+msgstr ""
+
+#. Progress message before the first motion reading arrives.
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35118"
+msgid "Waiting for motion sensor readings…"
+msgstr ""
+
+#. Progress message while the controller is still and its readings are being collected.
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35119"
+msgid "Measuring… Keep the controller still."
+msgstr ""
+
+#. Progress message when movement or sensor noise interrupts the measurement.
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35120"
+msgid "The readings are unstable. Keep the controller still on a flat surface."
+msgstr ""
+
+#. Save prompt after a successful measurement.
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35121"
+msgid "Save and use this calibration?"
+msgstr ""
+
+#. Shown when the controller disconnects or the measurement ends without enough stable readings.
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35122"
+msgid "No stable readings. Check the connection and try again."
+msgstr ""
+
+#. Button to repeat the motion measurement.
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35123"
+msgid "Retry"
+msgstr ""
+
+#. Confirmation before clearing the stored calibration. {0:s} identifies the selected controller.
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35124"
+msgid "Reset the saved motion calibration for {0:s}?"
+msgstr ""
+
+#. Error shown when saving or resetting a motion calibration fails.
+#: xbmc/games/controllers/spatial/ControllerMotionCalibration.cpp
+msgctxt "#35125"
+msgid "Failed to update the saved motion calibration."
+msgstr ""
+
+#empty strings from id 35126 to 35149
 
 #. Name of keyboard category in the settings category window
 #: system/settings/settings.xml
