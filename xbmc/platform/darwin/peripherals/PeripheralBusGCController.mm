@@ -46,6 +46,7 @@ PERIPHERALS::CPeripheralBusGCController::CPeripheralBusGCController(CPeripherals
 
 PERIPHERALS::CPeripheralBusGCController::~CPeripheralBusGCController()
 {
+  Clear();
 }
 
 bool PERIPHERALS::CPeripheralBusGCController::InitializeProperties(CPeripheral& peripheral)
@@ -218,6 +219,12 @@ void PERIPHERALS::CPeripheralBusGCController::Initialise(void)
   TriggerDeviceScan();
 }
 
+void PERIPHERALS::CPeripheralBusGCController::Clear()
+{
+  [m_peripheralGCController->callbackClass.input_GC stop];
+  CPeripheralBus::Clear();
+}
+
 bool PERIPHERALS::CPeripheralBusGCController::PerformDeviceScan(PeripheralScanResults& results)
 {
   std::unique_lock lock(m_critSectionResults);
@@ -233,14 +240,13 @@ void PERIPHERALS::CPeripheralBusGCController::SetScanResults(
   m_scanResults = resScanResults;
 }
 
-void PERIPHERALS::CPeripheralBusGCController::GetEvents(
-    std::vector<kodi::addon::PeripheralEvent>& events)
+void PERIPHERALS::CPeripheralBusGCController::GetEvents(std::vector<GCInputEvent>& events)
 {
   std::unique_lock lock(m_critSectionStates);
-  std::vector<kodi::addon::PeripheralEvent> digitalEvents;
+  std::vector<GCInputEvent> digitalEvents;
   digitalEvents = [m_peripheralGCController->callbackClass GetButtonEvents];
 
-  std::vector<kodi::addon::PeripheralEvent> axisEvents;
+  std::vector<GCInputEvent> axisEvents;
   axisEvents = [m_peripheralGCController->callbackClass GetAxisEvents];
 
   events.reserve(digitalEvents.size() + axisEvents.size()); // preallocate memory
@@ -266,7 +272,7 @@ bool PERIPHERALS::CPeripheralBusGCController::GetDeviceId(const std::string& dev
 
 void PERIPHERALS::CPeripheralBusGCController::ProcessEvents()
 {
-  std::vector<kodi::addon::PeripheralEvent> events;
+  std::vector<GCInputEvent> events;
   {
     std::unique_lock lock(m_critSectionStates);
 
@@ -274,7 +280,7 @@ void PERIPHERALS::CPeripheralBusGCController::ProcessEvents()
     GetEvents(events);
   }
 
-  for (const auto& event : events)
+  for (const auto& [event, focused] : events)
   {
     PeripheralPtr device = GetPeripheral(GetDeviceLocation(event.PeripheralIndex()));
     if (!device || device->Type() != PERIPHERAL_JOYSTICK)
@@ -291,7 +297,7 @@ void PERIPHERALS::CPeripheralBusGCController::ProcessEvents()
       }
       case PERIPHERAL_EVENT_TYPE_DRIVER_AXIS:
       {
-        joystick->OnAxisMotion(event.DriverIndex(), event.AxisState());
+        joystick->OnAxisMotion(event.DriverIndex(), event.AxisState(), focused);
         break;
       }
       default:

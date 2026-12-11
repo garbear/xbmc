@@ -17,7 +17,8 @@ struct MotionCalibration
 {
   bool IsValid() const;
 
-  SPATIAL::Quaternion neutralOrientation; //!< Body to gravity-aligned reference, with zero heading twist
+  SPATIAL::Quaternion
+      neutralOrientation; //!< Body to gravity-aligned reference, with zero heading twist
   SPATIAL::PoseVector gyroBias{}; //!< Mean angular rate in the original sensor axes, rad/s
   double accelerometerNoise{}; //!< RMS magnitude about mean specific force, m/s²
   double gyroNoise{}; //!< RMS magnitude about mean angular rate, rad/s

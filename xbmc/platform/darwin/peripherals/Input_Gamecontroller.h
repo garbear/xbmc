@@ -27,6 +27,7 @@ using GCControllerMotionSamples = std::map<uint64_t, std::vector<KODI::JOYSTICK:
 - (PERIPHERALS::PeripheralScanResults)GetGCDevices;
 - (void)observeMotion:(GCController*)controller source:(uint64_t)source;
 - (GCControllerMotionSamples)TakeMotionSamples;
+- (void)stop;
 - (GCController*)controllerForDevice:(int)deviceID;
 - (GCCONTROLLER_TYPE)GetGCControllerType:(int)deviceID;
 - (int)checkOptionalButtons:(int)deviceID;

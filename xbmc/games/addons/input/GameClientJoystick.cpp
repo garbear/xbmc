@@ -14,8 +14,8 @@
 #include "games/controllers/Controller.h"
 #include "games/ports/input/PortInput.h"
 #include "input/joysticks/interfaces/IInputReceiver.h"
-#include "peripherals/devices/Peripheral.h"
 #include "input/spatial/MotionSample.h"
+#include "peripherals/devices/Peripheral.h"
 #include "utils/log.h"
 
 #include <assert.h>

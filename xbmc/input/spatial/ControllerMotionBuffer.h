@@ -27,16 +27,16 @@ public:
    *
    * \param sample The motion sample to be added to the buffer
    */
-  void Push(JOYSTICK::MotionSample sample);
+  void Push(MotionSample sample);
 
   /*!
    * \brief Take all motion samples from the buffer
    *
    * \return A vector containing all motion samples that were in the buffer
    */
-  std::vector<JOYSTICK::MotionSample> Take();
+  std::vector<MotionSample> Take();
 
 private:
-  std::vector<JOYSTICK::MotionSample> m_samples;
+  std::vector<MotionSample> m_samples;
 };
 } // namespace KODI::JOYSTICK
