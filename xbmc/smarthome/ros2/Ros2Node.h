@@ -40,6 +40,11 @@ class SingleThreadedExecutor;
 
 namespace KODI
 {
+namespace SPATIAL
+{
+class IPoseSource;
+}
+
 namespace SMART_HOME
 {
 class CRos2InputPublisher;
@@ -73,6 +78,7 @@ public:
   PERIPHERALS::PeripheralBattery GetControllerBattery(const std::string& hostname) const;
 
   // GUI interface
+  std::shared_ptr<SPATIAL::IPoseSource> SubscribePose(const std::string& address);
   void RegisterImageTopic(CSmartHomeGuiBridge& guiBridge, const ImageSubscriptionKey& subscription);
   void UnregisterImageTopic(const ImageSubscriptionKey& subscription);
   IPropertyHUD* GetPropertyHUD() const;
@@ -110,6 +116,7 @@ private:
   std::string m_localPeripheralTopic;
   std::shared_ptr<rclcpp::TimerBase> m_discoveryTimer;
 
+  std::map<std::string, std::weak_ptr<SPATIAL::IPoseSource>> m_poseSubscriptions;
 
   struct VideoSubscription
   {
