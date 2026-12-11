@@ -19,8 +19,8 @@ namespace KODI
 namespace GAME
 {
 class CControllerInstaller;
+class CGUIFeatureList;
 class IControllerList;
-class IFeatureList;
 
 /*!
  * \ingroup games
@@ -55,7 +55,7 @@ private:
   void ShowButtonCaptureDialog(void);
 
   IControllerList* m_controllerList = nullptr;
-  IFeatureList* m_featureList = nullptr;
+  CGUIFeatureList* m_featureList = nullptr;
 
   // Game parameters
   GameClientPtr m_gameClient;
