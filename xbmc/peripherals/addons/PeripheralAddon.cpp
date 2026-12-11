@@ -22,6 +22,7 @@
 #include "peripherals/Peripherals.h"
 #include "peripherals/bus/virtual/PeripheralBusAddon.h"
 #include "peripherals/devices/PeripheralJoystick.h"
+#include "spatial/MotionCalibration.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
 
@@ -635,6 +636,73 @@ bool CPeripheralAddon::SetAppearance(const CPeripheral* device, const std::strin
   kodi::addon::Joystick::FreeStruct(joystickStruct);
 
   return retVal == PERIPHERAL_NO_ERROR;
+}
+
+bool CPeripheralAddon::GetMotionCalibration(const CPeripheral* device,
+                                            std::optional<SPATIAL::MotionCalibration>& calibration)
+{
+  std::shared_lock lock(m_dllSection);
+  const auto get = m_ifc.peripheral->toAddon->get_motion_calibration;
+  if (!m_bProvidesButtonMaps || !get || !m_ifc.peripheral->toAddon->set_motion_calibration)
+    return false;
+
+  kodi::addon::Joystick joystick;
+  GetJoystickInfo(device, joystick);
+  JOYSTICK_INFO info;
+  joystick.ToStruct(info);
+  JOYSTICK_MOTION_CALIBRATION value{};
+  const auto error = get(m_ifc.peripheral, &info, &value);
+  kodi::addon::Joystick::FreeStruct(info);
+  if (error == PERIPHERAL_ERROR_NOT_FOUND)
+  {
+    calibration.reset();
+    return true;
+  }
+  if (error != PERIPHERAL_NO_ERROR)
+    return false;
+
+  const auto& q = value.neutral_orientation;
+  const auto& b = value.gyro_bias;
+  const SPATIAL::MotionCalibration result{
+      {q[1], q[2], q[3], q[0]}, {b[0], b[1], b[2]}, value.accelerometer_noise, value.gyro_noise};
+  if (!result.IsValid())
+  {
+    CLog::Log(LOGWARNING, "Ignoring invalid motion calibration for {}", device->FileLocation());
+    calibration.reset();
+    return true;
+  }
+  calibration = result;
+  return true;
+}
+
+bool CPeripheralAddon::SetMotionCalibration(
+    const CPeripheral* device, const std::optional<SPATIAL::MotionCalibration>& calibration)
+{
+  std::shared_lock lock(m_dllSection);
+  const auto set = m_ifc.peripheral->toAddon->set_motion_calibration;
+  if (!m_bProvidesButtonMaps || !set)
+    return false;
+
+  JOYSTICK_MOTION_CALIBRATION value{};
+  if (calibration)
+  {
+    if (!calibration->IsValid())
+      return false;
+    const auto& q = calibration->neutralOrientation;
+    const auto& b = calibration->gyroBias;
+    value = {{q.w, q.x, q.y, q.z},
+             {b[0], b[1], b[2]},
+             calibration->accelerometerNoise,
+             calibration->gyroNoise};
+  }
+  kodi::addon::Joystick joystick;
+  GetJoystickInfo(device, joystick);
+  JOYSTICK_INFO info;
+  joystick.ToStruct(info);
+  const auto error = set(m_ifc.peripheral, &info, calibration ? &value : nullptr);
+  kodi::addon::Joystick::FreeStruct(info);
+  LogError(error, "SetMotionCalibration()");
+  return error == PERIPHERAL_NO_ERROR;
 }
 
 bool CPeripheralAddon::GetFeatures(const CPeripheral* device,
