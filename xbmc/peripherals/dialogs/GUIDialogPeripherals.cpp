@@ -23,7 +23,7 @@
 #include "utils/StringUtils.h"
 #include "utils/Variant.h"
 
-#include <mutex>
+#include <utility>
 
 using namespace KODI;
 using namespace PERIPHERALS;
@@ -40,33 +40,28 @@ void CGUIDialogPeripherals::OnInitWindow()
 {
   UpdatePeripheralsSync();
   CGUIDialogSelect::OnInitWindow();
+  m_viewControl.SetSelectedItem(m_preferredPath);
 }
 
-void CGUIDialogPeripherals::RegisterPeripheralManager(CPeripherals& manager)
+CFileItemPtr CGUIDialogPeripherals::Select(CPeripherals& manager,
+                                           int heading,
+                                           const std::string& preferredPath,
+                                           std::function<bool(const CPeripheral&)> filter)
 {
+  Reset();
+  SetHeading(heading);
+  SetUseDetails(true);
   m_manager = &manager;
-  m_manager->RegisterObserver(this);
-}
+  m_preferredPath = preferredPath;
+  m_filter = std::move(filter);
+  manager.RegisterObserver(this);
+  Open();
+  manager.UnregisterObserver(this);
+  m_manager = nullptr;
+  m_filter = {};
+  m_preferredPath.clear();
 
-void CGUIDialogPeripherals::UnregisterPeripheralManager()
-{
-  if (m_manager != nullptr)
-  {
-    m_manager->UnregisterObserver(this);
-    m_manager = nullptr;
-  }
-}
-
-CFileItemPtr CGUIDialogPeripherals::GetItem(unsigned int pos) const
-{
-  CFileItemPtr item;
-
-  std::unique_lock lock(m_peripheralsMutex);
-
-  if (static_cast<int>(pos) < m_peripherals.Size())
-    item = m_peripherals[pos];
-
-  return item;
+  return IsConfirmed() ? GetSelectedFileItem() : nullptr;
 }
 
 void CGUIDialogPeripherals::Show(CPeripherals& manager)
@@ -77,25 +72,14 @@ void CGUIDialogPeripherals::Show(CPeripherals& manager)
   if (pDialog == nullptr)
     return;
 
-  pDialog->Reset();
-
-  int iPos = -1;
+  std::string preferredPath;
+  CFileItemPtr pItem;
   do
   {
-    pDialog->SetHeading(CVariant{35000});
-    pDialog->SetUseDetails(true);
-
-    pDialog->RegisterPeripheralManager(manager);
-
-    pDialog->Open();
-
-    pDialog->UnregisterPeripheralManager();
-
-    iPos = pDialog->IsConfirmed() ? pDialog->GetSelectedItem() : -1;
-
-    if (iPos >= 0)
+    pItem = pDialog->Select(manager, 35000, preferredPath);
+    if (pItem)
     {
-      CFileItemPtr pItem = pDialog->GetItem(iPos);
+      preferredPath = pItem->GetPath();
 
       // Show an error if the peripheral doesn't have any settings
       PeripheralPtr peripheral = manager.GetByPath(pItem->GetPath());
@@ -108,7 +92,7 @@ void CGUIDialogPeripherals::Show(CPeripherals& manager)
       CGUIDialogPeripheralSettings* pSettingsDialog =
           CServiceBroker::GetGUI()->GetWindowManager().GetWindow<CGUIDialogPeripheralSettings>(
               WINDOW_DIALOG_PERIPHERAL_SETTINGS);
-      if (pItem && pSettingsDialog)
+      if (pSettingsDialog)
       {
         // Pass peripheral item properties to settings dialog so skin authors
         // Can use it to show more detailed information about the device
@@ -127,7 +111,7 @@ void CGUIDialogPeripherals::Show(CPeripherals& manager)
         pSettingsDialog->UnregisterPeripheralManager();
       }
     }
-  } while (pDialog->IsConfirmed());
+  } while (pItem);
 }
 
 bool CGUIDialogPeripherals::OnMessage(CGUIMessage& message)
@@ -136,9 +120,11 @@ bool CGUIDialogPeripherals::OnMessage(CGUIMessage& message)
   {
     case GUI_MSG_REFRESH_LIST:
     {
-      if (m_manager && message.GetControlId() == -1)
+      if (m_manager && !m_closing && message.GetControlId() == -1)
       {
+        const std::string focused = m_viewControl.GetSelectedItemPath();
         UpdatePeripheralsSync();
+        m_viewControl.SetSelectedItem(focused);
         return true;
       }
     }
@@ -179,20 +165,16 @@ void CGUIDialogPeripherals::UpdatePeripheralsAsync()
 
 void CGUIDialogPeripherals::UpdatePeripheralsSync()
 {
-  int iPos = GetSelectedItem();
-
-  std::unique_lock lock(m_peripheralsMutex);
-
-  CFileItemPtr selectedItem;
-  if (iPos > 0)
-    selectedItem = GetItem(iPos);
-
+  CFileItemList devices;
+  m_manager->GetDirectory("peripherals://all/", devices);
   m_peripherals.Clear();
-  m_manager->GetDirectory("peripherals://all/", m_peripherals);
-
-  for (const auto& item : m_peripherals)
+  for (const auto& item : devices)
   {
     const PeripheralPtr peripheral = m_manager->GetByPath(item->GetPath());
+    if (m_filter && (!peripheral || !m_filter(*peripheral)))
+      continue;
+
+    m_peripherals.Add(item);
     if (!peripheral)
       continue;
 
