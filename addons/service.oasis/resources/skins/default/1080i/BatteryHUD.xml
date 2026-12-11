@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<controls>
+		<include content="UnclickableVideoWindow" file="resource://service.oasis/skins/default/1080i/Includes_Video.xml" />
+		<control type="group">
+			<left>40</left>
+			<top>40</top>
+			<width>900</width>
+			<height>552</height>
+			<control type="image">
+				<texture border="40">buttons/dialogbutton-nofo.png</texture>
+			</control>
+			<control type="grouplist">
+				<left>32</left>
+				<right>32</right>
+				<top>20</top>
+				<bottom>20</bottom>
+				<orientation>vertical</orientation>
+				<include content="OasisBatteryRows" file="resource://service.oasis/skins/default/1080i/Includes_Battery.xml" />
+			</control>
+		</control>
+	</controls>
+</window>

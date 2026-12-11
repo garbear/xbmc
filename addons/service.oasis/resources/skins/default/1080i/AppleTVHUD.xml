@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<controls>
+		<control type="videowindow">
+			<description>Video background</description>
+		</control>
+		<include content="VenturaAmbigram" file="resource://service.oasis/skins/default/1080i/Includes_Video.xml" />
+	</controls>
+</window>

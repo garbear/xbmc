@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+	<include name="DemoCameraPanel">
+		<definition>
+			<control type="panel" id="$PARAM[id]">
+				<enable>false</enable>
+				<orientation>vertical</orientation>
+				<itemlayout width="$PARAM[width]" height="$PARAM[height]">
+					<include content="DemoCameraItem" />
+				</itemlayout>
+				<focusedlayout width="$PARAM[width]" height="$PARAM[height]">
+					<include content="DemoCameraItem" />
+				</focusedlayout>
+			</control>
+		</definition>
+	</include>
+	<include name="DemoCameraItem">
+		<control type="cameraview">
+			<topic>$INFO[ListItem.Property(topic)]</topic>
+			<imagetransport>compressed</imagetransport>
+			<stretchmode>zoom</stretchmode>
+			<animation effect="zoom" end="-100,100" center="auto" time="0" condition="String.IsEqual(ListItem.Property(mirror),true)">Conditional</animation>
+		</control>
+		<control type="cameraview">
+			<topic>$INFO[ListItem.Property(overlay)]</topic>
+			<imagetransport>compressed</imagetransport>
+			<stretchmode>zoom</stretchmode>
+			<visible>!String.IsEmpty(ListItem.Property(overlay))</visible>
+		</control>
+	</include>
+</includes>
