@@ -12,6 +12,7 @@
 #include "smarthome/utils/RosNameUtils.h"
 #include "spatial/Attitude.h"
 
+#include <cmath>
 #include <mutex>
 
 #include <rclcpp/rclcpp.hpp>
@@ -22,6 +23,7 @@ using namespace SPATIAL;
 
 namespace
 {
+using Twist = geometry_msgs::msg::TwistWithCovarianceStamped;
 using Imu = sensor_msgs::msg::Imu;
 
 std::optional<SampleStamp> Stamp(CRos2ObservationStream& stream,
@@ -40,8 +42,23 @@ struct CRos2VehicleSubscriber::State
 {
   explicit State(const std::string& vehicleNamespace)
     : body{BuildRosName(vehicleNamespace, {"base_link"})},
+      ground{BuildRosName(vehicleNamespace, {"ground"})},
       odom{BuildRosName(vehicleNamespace, {"odom"})}
   {
+  }
+
+  void UpdateVelocity(const Twist& message, const SampleStamp& stamp)
+  {
+    const double value = message.twist.twist.linear.x;
+    if (message.header.frame_id != "base_link" || !std::isfinite(value))
+    {
+      snapshot.velocity.reset();
+      return;
+    }
+    const double variance = message.twist.covariance[0];
+    snapshot.velocity = LongitudinalVelocity{body, ground, body, stamp, value, std::nullopt};
+    if (std::isfinite(variance) && variance >= 0.0)
+      snapshot.velocity->variance = variance;
   }
 
   void UpdateAttitude(const Imu& message, const SampleStamp& stamp)
@@ -60,9 +77,11 @@ struct CRos2VehicleSubscriber::State
   }
 
   const FrameId body;
+  const FrameId ground;
   const std::string odom;
   VehicleSnapshot snapshot;
   CRos2ObservationStream imuStream;
+  CRos2ObservationStream twistStream;
   std::mutex mutex;
 };
 
@@ -71,6 +90,14 @@ CRos2VehicleSubscriber::CRos2VehicleSubscriber(const std::shared_ptr<rclcpp::Nod
   : m_state(std::make_shared<State>(vehicleNamespace))
 {
   auto clock = node->get_clock();
+  m_twistSubscriber = node->create_subscription<Twist>(
+      BuildRosName(vehicleNamespace, {"ahrs/forward_twist"}), rclcpp::SensorDataQoS(),
+      [state = m_state, clock](const Twist& message, const rclcpp::MessageInfo& info)
+      {
+        std::lock_guard lock(state->mutex);
+        if (auto stamp = Stamp(state->twistStream, message.header, *clock, info))
+          state->UpdateVelocity(message, *stamp);
+      });
   m_imuSubscriber = node->create_subscription<Imu>(
       BuildRosName(vehicleNamespace, {"ahrs/imu"}), rclcpp::SensorDataQoS(),
       [state = m_state, clock](const Imu& message, const rclcpp::MessageInfo& info)

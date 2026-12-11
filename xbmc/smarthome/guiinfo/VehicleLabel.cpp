@@ -38,6 +38,26 @@ std::string Degrees(const std::optional<SPATIAL::AngleEstimate>& angle,
 }
 } // namespace
 
+std::string KODI::SMART_HOME::FormatVehicleSpeed(
+    int info,
+    const std::optional<SPATIAL::LongitudinalVelocity>& velocity,
+    std::chrono::steady_clock::time_point now,
+    CSpeed::Unit unit,
+    const std::string& unitLabel)
+{
+  if (!velocity || !Fresh(velocity->stamp, now))
+    return {};
+  const bool uncertainty = info == SMARTHOME_FORWARD_SPEED_STD_DEV;
+  // Beaufort is an ordinal wind-force scale. Intervals have no fixed speed equivalent.
+  if (uncertainty && (!velocity->variance || unit == CSpeed::UnitBeaufort))
+    return {};
+  const double value = uncertainty ? std::sqrt(*velocity->variance) : velocity->metresPerSecond;
+  if (!std::isfinite(value))
+    return {};
+  const auto speed = CSpeed::CreateFromMetresPerSecond(std::abs(value));
+  return StringUtils::Format("{}{}{}", value < 0.0 ? "-" : "", speed.ToString(unit, 1), unitLabel);
+}
+
 std::string KODI::SMART_HOME::FormatVehicleAttitude(
     int info,
     const std::optional<SPATIAL::PoseSample>& attitude,

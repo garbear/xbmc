@@ -12,6 +12,7 @@
 
 #include <memory>
 
+#include <geometry_msgs/msg/twist_with_covariance_stamped.hpp>
 #include <rclcpp/subscription.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 
@@ -32,6 +33,7 @@ public:
 private:
   struct State;
   std::shared_ptr<State> m_state;
+  rclcpp::Subscription<geometry_msgs::msg::TwistWithCovarianceStamped>::SharedPtr m_twistSubscriber;
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr m_imuSubscriber;
 };
 } // namespace KODI::SMART_HOME

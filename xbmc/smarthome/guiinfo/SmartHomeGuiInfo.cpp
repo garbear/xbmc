@@ -11,6 +11,7 @@
 #include "GUIInfoManager.h"
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
+#include "language/LangInfo.h"
 #include "smarthome/guiinfo/IPropertyHUD.h"
 #include "smarthome/guiinfo/IVehicleHUD.h"
 #include "smarthome/guiinfo/SmartHomeProperty.h"
@@ -66,6 +67,14 @@ bool CSmartHomeGuiInfo::GetLabel(std::string& value,
       }
 
       FormatSmartHomeProperty(*property, info.GetData7(), value);
+      return true;
+    }
+    case SMARTHOME_FORWARD_SPEED:
+    case SMARTHOME_FORWARD_SPEED_STD_DEV:
+    {
+      const auto vehicle = m_vehicleHud.GetVehicle(info.GetData3());
+      value = FormatVehicleSpeed(info.GetInfo(), vehicle.velocity, std::chrono::steady_clock::now(),
+                                 g_langInfo.GetSpeedUnit(), g_langInfo.GetSpeedUnitString());
       return true;
     }
     case SMARTHOME_ROLL:

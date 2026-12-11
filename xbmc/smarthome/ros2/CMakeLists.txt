@@ -22,6 +22,7 @@ if (ROS2_FOUND)
 
   target_link_libraries(${CORE_LIBRARY} PUBLIC
     rclcpp::rclcpp
+    ${geometry_msgs_TARGETS}
     ${sensor_msgs_TARGETS}
     ${std_msgs_TARGETS}
   )
