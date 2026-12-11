@@ -573,6 +573,8 @@ constexpr uint32_t SLIDESHOW_ISVIDEO                 = 803;
 
 // Smart Home infolabels
 constexpr uint32_t SMARTHOME_PROPERTY                = 851;
+constexpr uint32_t SMARTHOME_FORWARD_SPEED           = 862;
+constexpr uint32_t SMARTHOME_FORWARD_SPEED_STD_DEV   = 863;
 constexpr uint32_t SMARTHOME_ROLL                    = 864;
 constexpr uint32_t SMARTHOME_ROLL_STD_DEV            = 865;
 constexpr uint32_t SMARTHOME_PITCH                   = 866;
