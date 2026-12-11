@@ -57,6 +57,7 @@ struct CalibrationStore
 {
   std::optional<SPATIAL::MotionCalibration> value;
   bool writable{true};
+  std::optional<SPATIAL::MotionCalibration> packaged;
 };
 
 class CalibrationMap : public GAME::CDefaultButtonMap
@@ -70,7 +71,7 @@ public:
 
   bool GetMotionCalibration(std::optional<SPATIAL::MotionCalibration>& value) const override
   {
-    value = m_store.value;
+    value = m_store.value ? m_store.value : m_store.packaged;
     return true;
   }
 
@@ -182,12 +183,14 @@ TEST(TestJoystickMotion, BatchedSamplesAndReplaysKeepRawInputAndPoseIndependent)
   stick.UnregisterJoystickDriverHandler(&handler);
 }
 
-TEST(TestJoystickMotion, AcceptedCalibrationPreservesRawInputAndPhysicalTilt)
+TEST(TestJoystickMotion, AcceptedCalibrationIsStoredAndAppliedOnlyToTheSelectedConnection)
 {
   CInputManager input;
   CPeripherals peripherals(input, CServiceBroker::GetGameControllerManager());
   CalibrationStore store;
+  store.packaged = SPATIAL::MotionCalibration{{0.5, 0.5, 0.5, 0.5}, {}, 0.01, 0.001};
   CalibratableStick first(peripherals, store);
+  CalibratableStick second(peripherals, store);
   MotionHandler handler;
   first.RegisterJoystickDriverHandler(&handler, true);
 
@@ -195,6 +198,7 @@ TEST(TestJoystickMotion, AcceptedCalibrationPreservesRawInputAndPhysicalTilt)
   auto now = CControllerPose::Clock::now();
   auto report = [&](auto& stick) { stick.OnInputFrame(std::array{MotionSample{rest, now, true}}); };
   report(first);
+  report(second);
   ASSERT_TRUE(first.BeginMotionCalibration());
   first.CancelMotionCalibration();
   EXPECT_FALSE(first.AcceptMotionCalibration());
@@ -205,6 +209,7 @@ TEST(TestJoystickMotion, AcceptedCalibrationPreservesRawInputAndPhysicalTilt)
   {
     now += 10ms;
     report(first);
+    report(second);
   }
   ASSERT_TRUE(first.MotionCalibrationProgress());
   ASSERT_TRUE(first.MotionCalibrationProgress()->ready);
@@ -221,20 +226,30 @@ TEST(TestJoystickMotion, AcceptedCalibrationPreservesRawInputAndPhysicalTilt)
   {
     now += 10ms;
     report(first);
+    report(second);
   }
-
+  EXPECT_TRUE(first.GetIconRotation(now).SameRotation({}));
+  EXPECT_FALSE(second.GetIconRotation(now).SameRotation({}));
   EXPECT_EQ(handler.last.accelerometer, rest.accelerometer);
   EXPECT_EQ(handler.last.gyroscope, rest.gyroscope);
   EXPECT_NEAR(first.GetWorldRestTilt()->up[2], 0.159, 0.001);
 
+  CalibratableStick reconnected(peripherals, store);
+  report(reconnected);
+  EXPECT_TRUE(reconnected.GetIconRotation(now).SameRotation({}));
   ASSERT_TRUE(first.BeginMotionCalibration());
   first.CancelMotionCalibration();
   EXPECT_TRUE(store.value);
   store.writable = false;
   EXPECT_FALSE(first.ResetMotionCalibration());
+  EXPECT_TRUE(first.GetIconRotation(now).SameRotation({}));
   store.writable = true;
   ASSERT_TRUE(first.ResetMotionCalibration());
   EXPECT_FALSE(store.value);
+  const auto expected =
+      *first.GetPose()->pose.estimate.Orientation() * store.packaged->neutralOrientation.Inverse();
+  EXPECT_TRUE(first.GetIconRotation(now).SameRotation(expected));
+  EXPECT_TRUE(reconnected.GetIconRotation(now).SameRotation({}));
   first.UnregisterJoystickDriverHandler(&handler);
 }
 
@@ -256,6 +271,12 @@ TEST(TestJoystickMotion, CalibrationIgnoresQueuedReportsAndEndsOnDisconnect)
   for (int i = 0; i <= 300; ++i)
     stick.OnInputFrame(std::array{MotionSample{level, fresh + i * 10ms, true, i == 0}});
   ASSERT_TRUE(stick.MotionCalibrationProgress()->ready);
+  g_application.SetAppFocused(false);
+  stick.OnInputFrame();
+  g_application.SetAppFocused(true);
+  stick.OnInputFrame();
+  ASSERT_TRUE(stick.MotionCalibrationProgress());
+  EXPECT_TRUE(stick.MotionCalibrationProgress()->ready);
   store.writable = false;
   EXPECT_FALSE(stick.AcceptMotionCalibration());
   EXPECT_EQ(store.value->gyroBias[0], 0.01);

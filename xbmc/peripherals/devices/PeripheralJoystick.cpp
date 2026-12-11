@@ -491,6 +491,7 @@ void CPeripheralJoystick::OnInputFrame(std::span<const MotionSample> samples)
     m_motionChanged = true;
   }
 
+  bool calibrationAvailable = false;
   if (activeSince != m_poseActiveSince || (live && !samples.empty()))
   {
     std::unique_lock poseLock(m_poseMutex);
@@ -505,11 +506,20 @@ void CPeripheralJoystick::OnInputFrame(std::span<const MotionSample> samples)
       if (!activeSince || sample.time < *activeSince)
         continue;
 
-      m_hasImu |= sample.hasSpecificForce && sample.hasRotationRate;
+      if (!m_hasImu && sample.hasSpecificForce && sample.hasRotationRate)
+      {
+        m_hasImu = true;
+        calibrationAvailable = m_calibrationStorage;
+      }
       m_pose.Update(sample);
 
       if (const auto observation = m_pose.GetPose())
-        m_iconAnimation.Update(*observation, m_iconNeutral);
+      {
+        const auto& capture = m_pose.CalibrationWindow();
+        const auto& neutral =
+            capture && capture->Result() ? capture->Result()->neutralOrientation : m_iconNeutral;
+        m_iconAnimation.Update(*observation, neutral);
+      }
       else
         m_iconAnimation = {};
     }
@@ -533,6 +543,13 @@ void CPeripheralJoystick::OnInputFrame(std::span<const MotionSample> samples)
 
   for (auto& it : m_driverHandlers)
     it.handler->OnInputFrame();
+
+  if (calibrationAvailable)
+  {
+    lock.unlock();
+    m_manager.SetChanged();
+    m_manager.NotifyObservers(ObservableMessagePeripheralsChanged);
+  }
 }
 
 void CPeripheralJoystick::OnDeviceRemoved()
@@ -541,6 +558,7 @@ void CPeripheralJoystick::OnDeviceRemoved()
     std::unique_lock lock(m_handlerMutex);
     std::unique_lock poseLock(m_poseMutex);
     m_connected = false;
+    m_pose.CancelCalibration();
     m_pose.Reset();
     m_iconAnimation = {};
   }
