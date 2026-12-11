@@ -48,6 +48,12 @@ public:
 
   bool SetAppearance(const std::string& controllerId) const override;
 
+  bool GetMotionCalibration(
+      std::optional<KODI::INPUT::MotionCalibration>& calibration) const override;
+
+  bool SetMotionCalibration(
+      const std::optional<KODI::INPUT::MotionCalibration>& calibration) const override;
+
   bool GetFeature(const KODI::JOYSTICK::CDriverPrimitive& primitive,
                   KODI::JOYSTICK::FeatureName& feature) override;
 
