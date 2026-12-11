@@ -14,7 +14,6 @@
 
 using namespace KODI::JOYSTICK;
 using namespace std::chrono_literals;
-using KODI::JOYSTICK::MotionSample;
 
 TEST(TestControllerMotionBuffer, PollTakesEachNewCallbackInOrder)
 {

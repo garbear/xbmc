@@ -18,10 +18,6 @@ namespace KODI
 namespace JOYSTICK
 {
 struct MotionState;
-}
-
-namespace JOYSTICK
-{
 //! A single hardware sample, indexed by driver element and valid during the callback.
 struct JoystickInputReport
 {
@@ -100,7 +96,7 @@ public:
    *
    * \param state The accelerometer and gyroscope reading
    */
-  virtual void OnMotion(const JOYSTICK::MotionState& state) {}
+  virtual void OnMotion(const MotionState& state) {}
 
   //! Opt in to complete hardware reports independently of event handling.
   virtual bool WantsInputReports() const { return false; }

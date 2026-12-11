@@ -6,8 +6,8 @@
  *  See LICENSES/README.md for more information.
  */
 
-#include "peripherals/PeripheralTypes.h"
 #include "input/spatial/MotionSample.h"
+#include "peripherals/PeripheralTypes.h"
 #include "threads/CriticalSection.h"
 
 #include <map>
@@ -32,6 +32,7 @@ using GCControllerMotionSamples = std::map<uint64_t, std::vector<KODI::JOYSTICK:
 - (PERIPHERALS::PeripheralScanResults)GetGCDevices;
 - (void)observeMotion:(GCController*)controller source:(uint64_t)source;
 - (GCControllerMotionSamples)TakeMotionSamples;
+- (void)stop;
 - (PERIPHERALS::PeripheralBattery)GetBattery:(int)deviceID;
 - (bool)UpdateBatteries:(const PERIPHERALS::CPeripheralBus&)bus;
 - (GCController*)controllerForDevice:(int)deviceID;
