@@ -7,10 +7,11 @@
  */
 
 #include "peripherals/PeripheralTypes.h"
+#include "input/spatial/MotionSample.h"
 #include "threads/CriticalSection.h"
 
-#include <array>
 #include <map>
+#include <vector>
 
 #import <Foundation/Foundation.h>
 
@@ -18,13 +19,13 @@ enum class GCCONTROLLER_TYPE;
 @class CBPeripheralBusGCControllerManager;
 @class GCController;
 
-// Latest sample per player, in JOYSTICK_MOTION_AXIS order
-using GCControllerMotionSamples = std::map<int, std::array<float, 6>>;
+using GCControllerMotionSamples = std::map<uint64_t, std::vector<KODI::JOYSTICK::MotionSample>>;
 
 @interface Input_GCController : NSObject
 
 - (instancetype)initWithName:(CBPeripheralBusGCControllerManager*)callbackManager;
 - (PERIPHERALS::PeripheralScanResults)GetGCDevices;
+- (void)observeMotion:(GCController*)controller source:(uint64_t)source;
 - (GCControllerMotionSamples)TakeMotionSamples;
 - (GCController*)controllerForDevice:(int)deviceID;
 - (GCCONTROLLER_TYPE)GetGCControllerType:(int)deviceID;
