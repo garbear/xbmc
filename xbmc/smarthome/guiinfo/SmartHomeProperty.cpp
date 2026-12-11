@@ -122,3 +122,16 @@ bool KODI::SMART_HOME::IsValidSmartHomePropertyFormat(SmartHomePropertyType type
   std::string unused;
   return format.empty() || FormatSmartHomeProperty(DefaultValue(type), format, unused);
 }
+
+bool KODI::SMART_HOME::FormatSmartHomeNumber(double value,
+                                             const std::string& format,
+                                             std::string& result)
+{
+  return FormatValue(value, format, "numeric", result);
+}
+
+bool KODI::SMART_HOME::IsValidSmartHomeNumberFormat(const std::string& format)
+{
+  std::string unused;
+  return format.empty() || FormatSmartHomeNumber(0.0, format, unused);
+}

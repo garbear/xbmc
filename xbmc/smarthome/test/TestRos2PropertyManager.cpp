@@ -28,7 +28,9 @@ TEST(TestRos2PropertyManager, PropertyExpiryUsesTheLastMessageOnThatTopic)
   rclcpp::ExecutorOptions options;
   options.context = context;
   rclcpp::executors::SingleThreadedExecutor executor{options};
-  CRos2PropertyManager manager{"/test_kodi_property_age"};
+  std::string activeSystem;
+  CRos2PropertyManager manager{"/test_kodi_property_age",
+                               [&](const std::string& name) { activeSystem = name; }};
   manager.Initialize(node);
   const auto read = [&manager](const char* name, std::chrono::milliseconds age)
   { return manager.Property("airlab", name, SmartHomePropertyType::FLOAT32, age); };
@@ -53,7 +55,9 @@ TEST(TestRos2PropertyManager, PropertyExpiryUsesTheLastMessageOnThatTopic)
     }
     return false;
   };
+  EXPECT_TRUE(activeSystem.empty());
   ASSERT_TRUE(receive(ir, "ir"));
+  EXPECT_EQ("airlab", activeSystem);
   std::this_thread::sleep_for(10ms);
   ASSERT_TRUE(receive(rtc, "rtc"));
   EXPECT_FALSE(read("ir", 5ms));

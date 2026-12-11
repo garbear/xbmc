@@ -8,7 +8,10 @@
 
 #include "Ros2PropertySubscriber.h"
 
-#include <functional>
+#include "utils/log.h"
+
+#include <condition_variable>
+#include <exception>
 #include <mutex>
 
 #include <rclcpp/expand_topic_or_service_name.hpp>
@@ -45,15 +48,24 @@ std::shared_ptr<rclcpp::SubscriptionBase> CreateSubscription(
 
 struct CRos2PropertySubscriber::State
 {
+  explicit State(ActivityCallback callback) : activityCallback(std::move(callback)) {}
+
+  ActivityCallback activityCallback;
   std::shared_ptr<rclcpp::SubscriptionBase> subscription;
   std::optional<SmartHomePropertyValue> value;
   std::chrono::steady_clock::time_point lastUpdate;
   bool active{false};
+  unsigned int activeCallbacks{0};
   std::mutex mutex;
+  std::condition_variable callbackFinished;
 };
 
-CRos2PropertySubscriber::CRos2PropertySubscriber(std::string topic, SmartHomePropertyType type)
-  : m_topic(std::move(topic)), m_type(type), m_state(std::make_shared<State>())
+CRos2PropertySubscriber::CRos2PropertySubscriber(std::string topic,
+                                                 SmartHomePropertyType type,
+                                                 ActivityCallback activityCallback)
+  : m_topic(std::move(topic)),
+    m_type(type),
+    m_state(std::make_shared<State>(std::move(activityCallback)))
 {
 }
 
@@ -73,11 +85,38 @@ void CRos2PropertySubscriber::Initialize(const std::shared_ptr<rclcpp::Node>& no
     if (!state)
       return;
 
-    std::lock_guard lock(state->mutex);
-    if (!state->active)
-      return;
-    state->value = std::move(value);
-    state->lastUpdate = std::chrono::steady_clock::now();
+    ActivityCallback activityCallback;
+    {
+      std::lock_guard lock(state->mutex);
+      if (!state->active)
+        return;
+      state->value = std::move(value);
+      state->lastUpdate = std::chrono::steady_clock::now();
+      ++state->activeCallbacks;
+      activityCallback = state->activityCallback;
+    }
+
+    // The callback can enter another manager, so invoke it without the subscriber mutex.
+    try
+    {
+      if (activityCallback)
+        activityCallback();
+    }
+    catch (const std::exception& error)
+    {
+      CLog::Log(LOGERROR, "ROS2: Property subscriber activity callback failed: {}", error.what());
+    }
+    catch (...)
+    {
+      CLog::Log(LOGERROR, "ROS2: Property subscriber activity callback failed with an unknown "
+                          "exception");
+    }
+
+    {
+      std::lock_guard lock(state->mutex);
+      --state->activeCallbacks;
+    }
+    state->callbackFinished.notify_all();
   };
 
   std::shared_ptr<rclcpp::SubscriptionBase> subscription;
@@ -128,10 +167,11 @@ void CRos2PropertySubscriber::Initialize(const std::shared_ptr<rclcpp::Node>& no
 
 void CRos2PropertySubscriber::Deinitialize()
 {
-  std::lock_guard lock(m_state->mutex);
+  std::unique_lock lock(m_state->mutex);
   m_state->active = false;
   m_state->subscription.reset();
   m_state->value.reset();
+  m_state->callbackFinished.wait(lock, [this] { return m_state->activeCallbacks == 0; });
 }
 
 std::optional<SmartHomePropertyValue> CRos2PropertySubscriber::Value(

@@ -51,4 +51,6 @@ bool FormatSmartHomeProperty(const SmartHomePropertyValue& value,
                              const std::string& format,
                              std::string& result);
 bool IsValidSmartHomePropertyFormat(SmartHomePropertyType type, const std::string& format);
+bool FormatSmartHomeNumber(double value, const std::string& format, std::string& result);
+bool IsValidSmartHomeNumberFormat(const std::string& format);
 } // namespace KODI::SMART_HOME

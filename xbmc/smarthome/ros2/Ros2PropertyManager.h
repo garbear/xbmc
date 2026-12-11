@@ -12,6 +12,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <functional>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -33,7 +34,9 @@ class CRos2PropertySubscriber;
 class CRos2PropertyManager : public IPropertyHUD
 {
 public:
-  explicit CRos2PropertyManager(std::string rosNamespace);
+  using ActivityCallback = std::function<void(const std::string&)>;
+
+  CRos2PropertyManager(std::string rosNamespace, ActivityCallback activityCallback);
   ~CRos2PropertyManager();
 
   void Initialize(std::shared_ptr<rclcpp::Node> node);
@@ -51,6 +54,7 @@ private:
   using PropertyRequestKey = std::tuple<std::string, std::string, SmartHomePropertyType>;
 
   const std::string m_rosNamespace;
+  const ActivityCallback m_activityCallback;
   std::shared_ptr<rclcpp::Node> m_node;
   std::map<PropertyNameKey, std::unique_ptr<CRos2PropertySubscriber>> m_subscribers;
   std::map<PropertyNameKey, SmartHomePropertyType> m_propertyTypes;
