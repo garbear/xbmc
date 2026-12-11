@@ -43,6 +43,8 @@ const char* CPeripheralAddonTranslator::TranslateError(const PERIPHERAL_ERROR er
       return "not connected";
     case PERIPHERAL_ERROR_CONNECTION_FAILED:
       return "connection failed";
+    case PERIPHERAL_ERROR_NOT_FOUND:
+      return "not found";
     case PERIPHERAL_ERROR_UNKNOWN:
     default:
       return "unknown error";
