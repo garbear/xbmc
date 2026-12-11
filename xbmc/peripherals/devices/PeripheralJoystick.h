@@ -13,8 +13,10 @@
 #include "games/controllers/ControllerTypes.h"
 #include "input/joysticks/JoystickTypes.h"
 #include "input/joysticks/interfaces/IDriverReceiver.h"
-#include "input/spatial/MotionSample.h"
+#include "input/spatial/ControllerPose.h"
+#include "spatial/IPoseSource.h"
 #include "threads/CriticalSection.h"
+#include "utils/math/Quaternion.h"
 
 #include <cstdint>
 #include <future>
@@ -31,6 +33,7 @@ class CDeadzoneFilter;
 class CRumbleGenerator;
 class IButtonMap;
 class IDriverHandler;
+class IControllerMotionObserver;
 class IInputHandler;
 } // namespace JOYSTICK
 
@@ -48,7 +51,8 @@ class CPeripherals;
  * \ingroup peripherals
  */
 class CPeripheralJoystick : public CPeripheral, //! @todo extend CPeripheralHID
-                            public KODI::JOYSTICK::IDriverReceiver
+                            public KODI::JOYSTICK::IDriverReceiver,
+                            public KODI::SPATIAL::IPoseSource
 {
 public:
   CPeripheralJoystick(CPeripherals& manager,
@@ -75,10 +79,26 @@ public:
 
   bool OnButtonMotion(unsigned int buttonIndex, bool bPressed);
   bool OnHatMotion(unsigned int hatIndex, KODI::JOYSTICK::HAT_STATE state);
-  bool OnAxisMotion(unsigned int axisIndex, float position);
+  bool OnAxisMotion(unsigned int axisIndex, float position, bool focusedAtCapture = true);
   void OnInputFrame(std::span<const KODI::JOYSTICK::MotionSample> samples = {});
+  std::optional<KODI::SPATIAL::WorldRestTilt> GetWorldRestTilt() const;
+  std::optional<KODI::SPATIAL::AttitudeObservation> GetPose() const;
   uint64_t MotionSourceId() const { return m_motionSourceId; }
-  void OnDeviceRemoved() override;
+  void ReleaseControllerInput() override;
+  std::optional<KODI::SPATIAL::PoseSample> GetPoseSample() const override;
+  KODI::UTILS::Quaternion GetNeutralOrientation() const;
+
+  void RegisterMotionObserver(KODI::JOYSTICK::IControllerMotionObserver* observer);
+  void UnregisterMotionObserver(KODI::JOYSTICK::IControllerMotionObserver* observer);
+
+  using CalibrationProgress = KODI::JOYSTICK::CControllerPose::CalibrationProgress;
+
+  bool CanCalibrateMotion() const;
+  bool BeginMotionCalibration();
+  std::optional<CalibrationProgress> MotionCalibrationProgress() const;
+  void CancelMotionCalibration();
+  bool AcceptMotionCalibration();
+  bool ResetMotionCalibration();
 
   // implementation of IDriverReceiver
   bool SetMotorState(unsigned int motorIndex, float magnitude) override;
@@ -124,12 +144,18 @@ protected:
   void InitializeDeadzoneFiltering(KODI::JOYSTICK::IButtonMap& buttonMap);
   void InitializeControllerProfile(KODI::JOYSTICK::IButtonMap& buttonMap);
 
+  void InitializeMotionCalibration();
+  void ApplyMotionCalibration(const std::optional<KODI::JOYSTICK::MotionCalibration>& calibration,
+                              bool measuredOnConnection = false);
+  bool StoreMotionCalibration(const std::optional<KODI::JOYSTICK::MotionCalibration>& calibration);
+
   void PowerOff();
 
   struct DriverHandler
   {
     KODI::JOYSTICK::IDriverHandler* handler;
     bool bPromiscuous;
+    bool motionLive{false};
   };
 
   // State parameters
@@ -140,11 +166,13 @@ protected:
   unsigned int m_axisCount = 0;
   unsigned int m_motorCount = 0;
   bool m_supportsPowerOff = false;
+  bool m_calibrationStorage{false};
+  bool m_hasImu{false};
+  KODI::UTILS::Quaternion m_iconNeutral;
   const uint64_t m_motionSourceId;
-  KODI::JOYSTICK::MotionState m_motion;
+  KODI::JOYSTICK::CControllerPose m_pose{m_motionSourceId};
+  std::optional<KODI::JOYSTICK::MotionState> m_motion;
   bool m_connected{true};
-  bool m_motionChanged = false;
-  bool m_motionNeutral = true; // Whether handlers last got neutral motion, or none
   CDateTime m_lastActive;
   PeripheralBattery m_battery;
 
@@ -155,9 +183,11 @@ protected:
   std::unique_ptr<KODI::JOYSTICK::IButtonMap> m_buttonMap;
   std::unique_ptr<KODI::JOYSTICK::CDeadzoneFilter> m_deadzoneFilter;
   std::vector<DriverHandler> m_driverHandlers;
+  std::vector<KODI::JOYSTICK::IControllerMotionObserver*> m_motionObservers;
 
   // Synchronization parameters
   CCriticalSection m_handlerMutex;
+  mutable CCriticalSection m_poseMutex;
   mutable CCriticalSection m_batteryMutex;
 };
 } // namespace PERIPHERALS

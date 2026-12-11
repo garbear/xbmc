@@ -243,7 +243,7 @@ protected:
 
 public:
   bool m_bStop{false};
-  bool m_AppFocused{true};
+  std::atomic_bool m_AppFocused{true};
 
 private:
   void PrintStartupLog();

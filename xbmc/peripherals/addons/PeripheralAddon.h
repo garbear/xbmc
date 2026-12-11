@@ -11,12 +11,13 @@
 #include "addons/binary-addons/AddonInstanceHandler.h"
 #include "addons/kodi-dev-kit/include/kodi/addon-instance/Peripheral.h"
 #include "input/joysticks/JoystickTypes.h"
-#include "peripherals/PeripheralTypes.h"
 #include "input/spatial/MotionSample.h"
+#include "peripherals/PeripheralTypes.h"
 #include "threads/CriticalSection.h"
 #include "threads/SharedSection.h"
 
 #include <bitset>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <optional>
@@ -28,8 +29,8 @@ namespace KODI
 {
 namespace JOYSTICK
 {
-class IButtonMap;
 struct MotionCalibration;
+class IButtonMap;
 class IDriverHandler;
 } // namespace JOYSTICK
 } // namespace KODI
@@ -186,6 +187,7 @@ private:
   struct RegisteredPeripheral
   {
     PeripheralPtr peripheral;
+    uint64_t registration{0};
     KODI::JOYSTICK::MotionSample motion;
     std::bitset<JOYSTICK_MOTION_AXIS_COUNT> motionAxes;
     std::bitset<3> observedGyroAxes;
@@ -196,6 +198,7 @@ private:
 
   /* @brief Map of peripherals belonging to the add-on */
   std::map<unsigned int, RegisteredPeripheral> m_peripherals;
+  uint64_t m_lastRegistration{0};
 
   /* @brief Button map observers */
   std::vector<std::pair<CPeripheral*, KODI::JOYSTICK::IButtonMap*>> m_buttonMaps;

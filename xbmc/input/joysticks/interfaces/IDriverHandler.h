@@ -15,10 +15,7 @@ namespace KODI
 namespace JOYSTICK
 {
 struct MotionState;
-}
 
-namespace JOYSTICK
-{
 /*!
  * \ingroup joystick
  *
@@ -88,7 +85,7 @@ public:
    *
    * \param state The accelerometer and gyroscope reading
    */
-  virtual void OnMotion(const JOYSTICK::MotionState& state) {}
+  virtual void OnMotion(const MotionState& state) {}
 };
 } // namespace JOYSTICK
 } // namespace KODI
