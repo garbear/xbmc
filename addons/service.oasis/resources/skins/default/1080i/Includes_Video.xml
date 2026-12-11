@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="UnclickableVideoWindow">
+        <control type="group">
+            <control type="videowindow">
+                <description>Video playback area</description>
+            </control>
+            <!-- Transparent overlay to absorb mouse clicks over the video -->
+            <control type="button">
+                <description>Mouse click blocker</description>
+
+                <!-- No visual appearance -->
+                <texturefocus>-</texturefocus>
+                <texturenofocus>-</texturenofocus>
+
+                <!-- Swallow mouse clicks -->
+                <onclick>noop</onclick>
+            </control>
+        </control>
+    </include>
+    <include name="VenturaAmbigram">
+        <control type="group">
+            <description>Ventura logo area</description>
+            <top>200</top>
+            <bottom>200</bottom>
+            <left>480</left>
+            <right>480</right>
+            <control type="image">
+                <description>Ventura logo</description>
+                <texture>Ventura_Ambigram.png</texture>
+                <aspectratio>keep</aspectratio>
+                <animation effect="rotate" start="0" end="360" center="auto" time="10000" loop="true" condition="true">Conditional</animation>
+            </control>
+        </control>
+    </include>
+</includes>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<window>
+	<controls>
+		<control type="panel">
+			<itemlayout width="480" height="270">
+				<control type="cameraview">
+					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>raw</imagetransport>
+					<stretchmode>normal</stretchmode>
+				</control>
+				<control type="image">
+					<bottom>-20</bottom>
+					<height>80</height>
+					<left>-20</left>
+					<right>-20</right>
+					<texture border="40">buttons/dialogbutton-nofo.png</texture>
+				</control>
+				<control type="label">
+					<bottom>0</bottom>
+					<height>40</height>
+					<label>$INFO[ListItem.Label]</label>
+					<font>font27</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>black</shadowcolor>
+				</control>
+			</itemlayout>
+			<focusedlayout width="480" height="270">
+				<control type="cameraview">
+					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>raw</imagetransport>
+					<stretchmode>normal</stretchmode>
+				</control>
+				<control type="image">
+					<bottom>-20</bottom>
+					<height>80</height>
+					<left>-20</left>
+					<right>-20</right>
+					<texture border="40">buttons/dialogbutton-nofo.png</texture>
+				</control>
+				<control type="label">
+					<bottom>0</bottom>
+					<height>40</height>
+					<label>$INFO[ListItem.Label]</label>
+					<font>font27</font>
+					<align>center</align>
+					<aligny>center</aligny>
+					<textcolor>white</textcolor>
+					<shadowcolor>black</shadowcolor>
+				</control>
+			</focusedlayout>
+			<content>
+				<!-- First row -->
+				<item>
+					<label>HD Color</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/hd/image_color</property>
+				</item>
+				<item>
+					<label>HD Rectified Color</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/hd/image_color_rect</property>
+				</item>
+				<item>
+					<label>HD Mono</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/hd/image_mono</property>
+				</item>
+				<item>
+					<label>HD Rectified Mono</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/hd/image_mono_rect</property>
+				</item>
+
+				<!-- Second row -->
+				<item>
+					<label>QHD Color</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/qhd/image_color</property>
+				</item>
+				<item>
+					<label>QHD Rectified Color</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/qhd/image_color_rect</property>
+				</item>
+				<item>
+					<label>QHD Mono</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/qhd/image_mono</property>
+				</item>
+				<item>
+					<label>QHD Rectified Mono</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/qhd/image_mono_rect</property>
+				</item>
+
+				<!-- Third row -->
+				<item>
+					<label>SD Color</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/sd/image_color</property>
+				</item>
+				<item>
+					<label>SD Registered Color</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/sd/image_color_rect</property>
+				</item>
+				<item>
+					<visible>!String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
+					<label>QHD Registered Depth</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/qhd/image_depth_rect</property>
+				</item>
+				<item>
+					<visible>String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
+					<label>QHD Registered Depth</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/qhd/image_depth_rect_viridis</property>
+				</item>
+				<item>
+					<visible>!String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
+					<label>HD Registered Depth</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/hd/image_depth_rect</property>
+				</item>
+				<item>
+					<visible>String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
+					<label>HD Registered Depth</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/hd/image_depth_rect_viridis</property>
+				</item>
+
+				<!-- Fourth row -->
+				<item>
+					<visible>!String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
+					<label>SD Depth</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/sd/image_depth</property>
+				</item>
+				<item>
+					<visible>String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
+					<label>SD Depth</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/sd/image_depth_viridis</property>
+				</item>
+				<item>
+					<visible>!String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
+					<label>SD Rectified Depth</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/sd/image_depth_rect</property>
+				</item>
+				<item>
+					<visible>String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
+					<label>SD Rectified Depth</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/sd/pose_image</property>
+				</item>
+				<item>
+					<label>SD Infrared</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/sd/image_ir</property>
+				</item>
+				<item>
+					<label>SD Rectified Infrared</label>
+					<property name="smarthome.cameratopic">/oasis/hallway/sd/image_ir_rect</property>
+				</item>
+			</content>
+		</control>
+	</controls>
+</window>

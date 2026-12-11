@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<includes>
+    <include name="OasisHUDPanelBackground">
+        <control type="image">
+            <description>HUD panel background</description>
+            <top>-20</top>
+            <bottom>-20</bottom>
+            <left>-20</left>
+            <right>-20</right>
+            <texture border="40">buttons/dialogbutton-nofo.png</texture>
+        </control>
+    </include>
+
+    <include name="OasisDoorRowSeparator">
+        <param name="top" default="40.25" />
+        <definition>
+            <control type="image">
+                <description>Table row separator</description>
+                <left>9</left>
+                <right>9</right>
+                <top>$PARAM[top]</top>
+                <height>1</height>
+                <texture colordiffuse="60FFFFFF">colors/white.png</texture>
+            </control>
+        </definition>
+    </include>
+
+    <map name="SmartHomeCPUThermalColors">
+        <entry key="NORMAL">FF90EE90</entry>
+        <entry key="WARM">FFFFD700</entry>
+        <entry key="HOT">FFEE9400</entry>
+        <entry key="CRITICAL">FFFF5050</entry>
+        <entry key="UNKNOWN">white</entry>
+    </map>
+
+    <variable name="SmartHomeCPUTemperatureColor">
+        <value condition="String.IsEqual(ListItem.Property(smarthome.cputhermalstate),NORMAL)
+                        | String.IsEqual(ListItem.Property(smarthome.cputhermalstate),WARM)
+                        | String.IsEqual(ListItem.Property(smarthome.cputhermalstate),HOT)
+                        | String.IsEqual(ListItem.Property(smarthome.cputhermalstate),CRITICAL)">$MAP[SmartHomeCPUThermalColors,ListItem.Property(smarthome.cputhermalstate)]</value>
+        <value>white</value>
+    </variable>
+
+    <variable name="SmartHomeCPUUtilizationColor">
+        <value condition="String.IsEmpty(ListItem.Property(smarthome.cputemperature))">$VAR[SmartHomeCPUTemperatureColor]</value>
+        <value>white</value>
+    </variable>
+
+    <variable name="SmartHomeSystemAirLabIsActive">
+        <value condition="SmartHome.System(AirLab).IsActive(2,telemetry)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemAirMonitorIsActive">
+        <value condition="SmartHome.System(AirMonitor).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemBarIsActive">
+        <value condition="SmartHome.System(bar).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemConductorIsActive">
+        <value condition="SmartHome.System(conductor).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemDatacenterIsActive">
+        <value condition="SmartHome.System(datacenter).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemDoorIsActive">
+        <value condition="SmartHome.System(door).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemEngineerIsActive">
+        <value condition="SmartHome.System(engineer).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemFalconIsActive">
+        <value condition="SmartHome.System(falcon).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemFalconIsInactive">
+        <value condition="!SmartHome.System(falcon).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemGateIsActive">
+        <value condition="SmartHome.System(gate).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemHallwayIsActive">
+        <value condition="SmartHome.System(hallway).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemHomeAssistantIsActive">
+        <value condition="SmartHome.System(homeassistant).IsActive(2,telemetry)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemMacBookIsActive">
+        <value condition="SmartHome.System(macbook).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemMacBookVMIsActive">
+        <value condition="SmartHome.System(macbook_vm).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemNasIsActive">
+        <value condition="SmartHome.System(nas).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemOceanPlatformIsActive">
+        <value condition="SmartHome.System(oceanplatform).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemSpaceshipIsActive">
+        <value condition="SmartHome.System(spaceship).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemStationIsActive">
+        <value condition="SmartHome.System(station).IsActive(2)">true</value>
+    </variable>
+    <variable name="SmartHomeSystemVisionIsActive">
+        <value condition="SmartHome.System(vision).IsActive(2)">true</value>
+    </variable>
+</includes>
