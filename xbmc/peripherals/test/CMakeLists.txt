@@ -1,4 +1,5 @@
 set(SOURCES TestJoystickInputReport.cpp
+            TestJoystickMotion.cpp
             TestPeripheralAddonAPI.cpp
             TestPeripheralMappings.cpp)
 
