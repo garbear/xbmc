@@ -54,6 +54,9 @@ extern "C"
 
     /// @brief __-6__ : Peripherals are connected, but command was interrupted
     PERIPHERAL_ERROR_CONNECTION_FAILED = -6,
+
+    /// @brief The requested device configuration is absent.
+    PERIPHERAL_ERROR_NOT_FOUND = -7,
   } PERIPHERAL_ERROR;
   ///@}
   //----------------------------------------------------------------------------
@@ -337,6 +340,19 @@ extern "C"
     /// @brief Battery charge level in percent (0-100), or -1 if unknown
     int level;
   } ATTR_PACKED JOYSTICK_BATTERY;
+
+  /// @brief Stationary calibration associated with a button-map device.
+  typedef struct JOYSTICK_MOTION_CALIBRATION
+  {
+    /// Unit Hamilton quaternion (w,x,y,z) from resting body axes to +Y up, with zero heading twist.
+    double neutral_orientation[4];
+    /// Stationary angular rate (x,y,z) in right-handed sensor axes, subtracted before mounting, rad/s.
+    double gyro_bias[3];
+    /// RMS length of the specific-force residual around its mean, m/s².
+    double accelerometer_noise;
+    /// RMS length of the angular-rate residual around its mean, rad/s.
+    double gyro_noise;
+  } JOYSTICK_MOTION_CALIBRATION;
 
   //============================================================================
   /// @defgroup cpp_kodi_addon_peripheral_Defs_Joystick_JOYSTICK_DRIVER_PRIMITIVE_TYPE enum JOYSTICK_DRIVER_PRIMITIVE_TYPE
@@ -822,6 +838,25 @@ extern "C"
     (const struct AddonInstance_Peripheral* addonInstance,
      unsigned int index,
      struct JOYSTICK_INPUT_REPORT* report);
+
+    PERIPHERAL_ERROR(__cdecl* get_motion_calibration)
+    (const struct AddonInstance_Peripheral* addonInstance,
+     const struct JOYSTICK_INFO* joystick,
+     struct JOYSTICK_MOTION_CALIBRATION* calibration);
+
+    PERIPHERAL_ERROR(__cdecl* set_motion_calibration)
+    (const struct AddonInstance_Peripheral* addonInstance,
+     const struct JOYSTICK_INFO* joystick,
+     const struct JOYSTICK_MOTION_CALIBRATION* calibration);
+
+    PERIPHERAL_ERROR(__cdecl* get_features_with_defaults)
+    (const struct AddonInstance_Peripheral* addonInstance,
+     const struct JOYSTICK_INFO* joystick,
+     const char* controller_id,
+     unsigned int default_feature_count,
+     const struct JOYSTICK_FEATURE* default_features,
+     unsigned int* feature_count,
+     struct JOYSTICK_FEATURE** features);
     ///}
   } KodiToAddonFuncTable_Peripheral;
 
