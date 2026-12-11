@@ -26,6 +26,7 @@
 #include "messaging/ApplicationMessenger.h"
 #include "playlists/PlayListTypes.h"
 #include "settings/SkinSettings.h"
+#include "smarthome/guiinfo/SmartHomeProperty.h"
 #include "utils/ArtUtils.h"
 #include "utils/CharsetConverter.h"
 #include "utils/FileUtils.h"
@@ -4743,6 +4744,28 @@ constexpr std::array<InfoMap, 33> retroplayer = {{
     {"videorotation", RETROPLAYER_VIDEO_ROTATION},
 }};
 // clang-format on
+
+/// \page modules__infolabels_boolean_conditions
+/// \subsection modules__infolabels_boolean_conditions_SmartHome SmartHome
+/// \table_start
+///   \table_h3{ Labels, Type, Description }
+///   \table_row3{   <b>`SmartHome.System(name).Property(property\,type[\,format[\,maxAge]])`</b>,
+///                  \anchor SmartHome_System_Property
+///                  _string_,
+///     Returns the value of a generic property for the named smart-home
+///     system. Supported property types are `bool`\, `int8`\, `int16`\,
+///     `int32`\, `int64`\, `uint8`\, `uint16`\, `uint32`\, `uint64`\,
+///     `float32`\, `float64` and `string`. The optional format uses fmt
+///     syntax; for example\, `{:.1f} V` formats a floating-point value as
+///     `7.8 V`. Specify the optional maximum age in positive whole seconds. The
+///     label becomes empty when this property receives no samples for that long.
+///     <p><hr>
+///     @skinning_v24 **[New Infolabel]** \link SmartHome_System_Property `SmartHome.System(name).Property(property\,type[\,format[\,maxAge]])`\endlink
+///     <p>
+///   }
+/// \table_end
+///
+/// -----------------------------------------------------------------------------
 
 /// \page modules__infolabels_boolean_conditions
 /// \subsection modules__infolabels_boolean_conditions_Container Container
@@ -11908,6 +11931,43 @@ int CGUIInfoManager::TranslateSingleString(const std::string& strCondition, bool
             return AddMultiInfo(
                 CGUIInfo(control_label.val, controlID, atoi(info[2].param(0).c_str())));
           return 0;
+        }
+      }
+    }
+    else if (info[0].Name() == "smarthome")
+    {
+      if (info[1].Name() == "system")
+      {
+        // Parameter is system name
+        const std::string systemName = info[1].param();
+
+        if (systemName.empty())
+          return 0;
+
+        if (info[2].Name() == "property")
+        {
+          if (info[2].num_params() < 2 || info[2].num_params() > 4)
+            return 0;
+
+          const std::string& propertyName = info[2].param(0);
+          const std::string& typeName = info[2].param(1);
+          const std::string& propertyFormat = info[2].param(2);
+          int maxAge = 0;
+          if (info[2].num_params() == 4)
+          {
+            const auto& seconds = info[2].param(3);
+            const char* end = seconds.data() + seconds.size();
+            const auto [ptr, ec] = std::from_chars(seconds.data(), end, maxAge);
+            if (ec != std::errc{} || ptr != end || maxAge <= 0)
+              return 0;
+          }
+          const auto type = KODI::SMART_HOME::SmartHomePropertyTypeFromString(typeName);
+          if (propertyName.empty() || !type ||
+              !KODI::SMART_HOME::IsValidSmartHomePropertyFormat(*type, propertyFormat))
+            return 0;
+
+          return AddMultiInfo(CGUIInfo(SMARTHOME_PROPERTY, systemName, propertyName, typeName,
+                                       propertyFormat, maxAge));
         }
       }
     }
