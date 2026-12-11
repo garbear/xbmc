@@ -12,11 +12,14 @@
 #include "addons/kodi-dev-kit/include/kodi/addon-instance/Peripheral.h"
 #include "input/joysticks/JoystickTypes.h"
 #include "peripherals/PeripheralTypes.h"
+#include "spatial/MotionSample.h"
 #include "threads/CriticalSection.h"
 #include "threads/SharedSection.h"
 
+#include <bitset>
 #include <map>
 #include <memory>
+#include <optional>
 #include <vector>
 
 class CFileItemList;
@@ -183,8 +186,19 @@ private:
   bool m_bSupportsJoystickPowerOff = false;
   bool m_bProvidesButtonMaps;
 
+  struct RegisteredPeripheral
+  {
+    PeripheralPtr peripheral;
+    KODI::SPATIAL::MotionSample motion;
+    std::bitset<JOYSTICK_MOTION_AXIS_COUNT> motionAxes;
+    std::bitset<3> observedGyroAxes;
+
+    void SetMotionAxis(unsigned int axis, float value);
+    std::optional<KODI::SPATIAL::MotionSample> TakeMotionSample();
+  };
+
   /* @brief Map of peripherals belonging to the add-on */
-  std::map<unsigned int, PeripheralPtr> m_peripherals;
+  std::map<unsigned int, RegisteredPeripheral> m_peripherals;
 
   /* @brief Button map observers */
   std::vector<std::pair<CPeripheral*, KODI::JOYSTICK::IButtonMap*>> m_buttonMaps;

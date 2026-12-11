@@ -12,6 +12,11 @@
 
 namespace KODI
 {
+namespace SPATIAL
+{
+struct MotionState;
+}
+
 namespace JOYSTICK
 {
 /*!
@@ -83,7 +88,7 @@ public:
    *
    * \param state The accelerometer and gyroscope reading
    */
-  virtual void OnMotion(const MotionState& state) {}
+  virtual void OnMotion(const SPATIAL::MotionState& state) {}
 };
 } // namespace JOYSTICK
 } // namespace KODI

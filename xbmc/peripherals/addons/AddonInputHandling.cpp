@@ -147,7 +147,7 @@ void CAddonInputHandling::OnInputFrame(void)
     m_joystickDriverHandler->OnInputFrame();
 }
 
-void CAddonInputHandling::OnMotion(const KODI::JOYSTICK::MotionState& state)
+void CAddonInputHandling::OnMotion(const KODI::SPATIAL::MotionState& state)
 {
   // Motion sensors are tagged by the driver, so they skip the button map
   if (m_joystickInputHandler)

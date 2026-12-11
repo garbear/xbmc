@@ -3,6 +3,7 @@ set(SOURCES Pose.cpp
 
 set(HEADERS Gravity.h
             MotionCalibration.h
+            MotionSample.h
             Pose.h
             RigidBody.h
             SampleStamp.h)

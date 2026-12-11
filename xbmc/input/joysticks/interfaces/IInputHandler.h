@@ -14,6 +14,11 @@
 
 namespace KODI
 {
+namespace SPATIAL
+{
+struct MotionState;
+}
+
 namespace JOYSTICK
 {
 class IInputReceiver;
@@ -162,7 +167,7 @@ public:
    *
    * \return True if the event was handled otherwise false
    */
-  virtual bool OnMotion(const MotionState& state) { return false; }
+  virtual bool OnMotion(const SPATIAL::MotionState& state) { return false; }
 
   /*!
    * \brief Called at the end of the frame that provided input
