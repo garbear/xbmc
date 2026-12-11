@@ -27,6 +27,7 @@
 #include "peripherals/addons/AddonButtonMap.h"
 #include "peripherals/bus/virtual/PeripheralBusAddon.h"
 #include "settings/lib/Setting.h"
+#include "spatial/SampleStamp.h"
 #include "utils/log.h"
 
 #include <algorithm>
@@ -40,6 +41,7 @@ CPeripheralJoystick::CPeripheralJoystick(CPeripherals& manager,
                                          const PeripheralScanResult& scanResult,
                                          CPeripheralBus* bus)
   : CPeripheral(manager, scanResult, bus),
+    m_motionSourceId(SPATIAL::AllocateSourceId()),
     m_rumbleGenerator(std::make_unique<CRumbleGenerator>())
 {
   m_features.push_back(FEATURE_JOYSTICK);
@@ -465,23 +467,18 @@ bool CPeripheralJoystick::OnAxisMotion(unsigned int axisIndex, float position)
   return bHandled;
 }
 
-void CPeripheralJoystick::OnMotion(unsigned int motionAxis, float value)
+void CPeripheralJoystick::OnInputFrame(std::span<const INPUT::MotionSample> samples)
 {
   std::unique_lock lock(m_handlerMutex);
 
-  if (motionAxis < m_motion.accelerometer.size())
-    m_motion.accelerometer[motionAxis] = value;
-  else if (motionAxis - m_motion.accelerometer.size() < m_motion.gyroscope.size())
-    m_motion.gyroscope[motionAxis - m_motion.accelerometer.size()] = value;
-  else
+  if (!m_connected)
     return;
 
-  m_motionChanged = true;
-}
-
-void CPeripheralJoystick::OnInputFrame(void)
-{
-  std::unique_lock lock(m_handlerMutex);
+  if (!samples.empty())
+  {
+    m_motion = samples.back().state;
+    m_motionChanged = true;
+  }
 
   // Neutral while controllers are disabled or Kodi is in the background, as
   // the other input is centred or held back then
@@ -525,6 +522,15 @@ void CPeripheralJoystick::OnInputReport(const JoystickInputReport& report)
     if (it.handler->WantsInputReports())
       it.handler->OnInputReport(report);
   }
+}
+
+void CPeripheralJoystick::ReleaseControllerInput()
+{
+  {
+    std::unique_lock lock(m_handlerMutex);
+    m_connected = false;
+  }
+  CPeripheral::ReleaseControllerInput();
 }
 
 bool CPeripheralJoystick::SetMotorState(unsigned int motorIndex, float magnitude)
