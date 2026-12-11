@@ -20,6 +20,36 @@
 #import <Foundation/Foundation.h>
 #import <GameController/GameController.h>
 
+namespace
+{
+NSString* GetGamepadName(GCController* controller)
+{
+  if (controller.extendedGamepad)
+    return @"Extended Gamepad";
+  if (controller.microGamepad)
+    return @"Micro Gamepad";
+  return @"Unknown Gamepad";
+}
+
+NSString* GetControllerName(GCController* controller)
+{
+  NSString* category = nil;
+  if (@available(iOS 13.0, tvOS 13.0, macOS 10.15, *))
+    category = controller.productCategory;
+
+  // MFi and HID describe families of devices rather than a particular product.
+  if (category.length && ![category isEqualToString:@"MFi"] && ![category isEqualToString:@"HID"])
+    return category;
+
+  NSString* vendorName = controller.vendorName;
+  if (vendorName.length)
+    return vendorName;
+
+  return category.length ? category : GetGamepadName(controller);
+}
+
+} // namespace
+
 struct PlayerControllerState
 {
   BOOL dpadLeftPressed;
@@ -123,7 +153,7 @@ struct PlayerControllerState
   if ([controllerArray containsObject:controller])
   {
     CLog::Log(LOGINFO, "INPUT - GAMECONTROLLER: ignoring input device with ID {} already known",
-              [controller.vendorName UTF8String]);
+              GetControllerName(controller).UTF8String);
     return;
   }
 
@@ -134,7 +164,7 @@ struct PlayerControllerState
     controller.microGamepad.reportsAbsoluteDpadValues = YES;
 
   CLog::Log(LOGDEBUG, "INPUT - GAMECONTROLLER: input device with ID {} playerIndex {} added ",
-            [controller.vendorName UTF8String], static_cast<int>(controller.playerIndex));
+            GetControllerName(controller).UTF8String, static_cast<int>(controller.playerIndex));
   [controllerArray addObject:controller];
 
   [cbmanager DeviceAdded:static_cast<int>(controller.playerIndex)];
@@ -218,12 +248,12 @@ struct PlayerControllerState
   if (i == NSNotFound)
   {
     CLog::Log(LOGWARNING, "INPUT - GAMECONTROLLER: failed to remove input device {} Not Found ",
-              [controller.vendorName UTF8String]);
+              GetControllerName(controller).UTF8String);
     return;
   }
 
   CLog::Log(LOGINFO, "INPUT - GAMECONTROLLER: input device \"{}\" removed",
-            [controller.vendorName UTF8String]);
+            GetControllerName(controller).UTF8String);
 
   if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *))
   {
@@ -309,28 +339,19 @@ struct PlayerControllerState
 
     std::unique_lock lock(m_GCMutex);
 
-    // left trigger
-    if (gamepad.leftTrigger == element)
+    if (gamepad.leftTrigger == element || gamepad.rightTrigger == element)
     {
-      message =
-          [self setButtonState:gamepad.leftTrigger
-                     withEvent:&newEvent
-                   withMessage:@"Left Trigger"
-                 withInputInfo:InputValueInfo{GCCONTROLLER_TYPE::EXTENDED,
-                                              GCCONTROLLER_EXTENDED_GAMEPAD_BUTTON::LEFTTRIGGER}];
-    }
-    // right trigger
-    else if (gamepad.rightTrigger == element)
-    {
-      message =
-          [self setButtonState:gamepad.rightTrigger
-                     withEvent:&newEvent
-                   withMessage:@"Right Trigger"
-                 withInputInfo:InputValueInfo{GCCONTROLLER_TYPE::EXTENDED,
-                                              GCCONTROLLER_EXTENDED_GAMEPAD_BUTTON::RIGHTTRIGGER}];
+      const auto axis = gamepad.leftTrigger == element
+                            ? GCCONTROLLER_EXTENDED_GAMEPAD_AXIS::LEFTTRIGGER
+                            : GCCONTROLLER_EXTENDED_GAMEPAD_AXIS::RIGHTTRIGGER;
+      axisEvent.SetType(PERIPHERAL_EVENT_TYPE_DRIVER_AXIS);
+      axisEvent.SetDriverIndex(static_cast<unsigned int>(axis));
+      axisEvent.SetAxisState(static_cast<GCControllerButtonInput*>(element).value);
+      [cbmanager SetAxisEvent:axisEvent];
+      return;
     }
     // left shoulder button
-    else if (gamepad.leftShoulder == element)
+    if (gamepad.leftShoulder == element)
     {
       message =
           [self setButtonState:gamepad.leftShoulder
@@ -566,12 +587,7 @@ struct PlayerControllerState
     peripheralScanResult.m_iProductId = 0;
     peripheralScanResult.m_mappedType = PERIPHERALS::PERIPHERAL_JOYSTICK;
 
-    if (controller.extendedGamepad)
-      peripheralScanResult.m_strDeviceName = "Extended Gamepad";
-    else if (controller.microGamepad)
-      peripheralScanResult.m_strDeviceName = "Micro Gamepad";
-    else
-      peripheralScanResult.m_strDeviceName = "Unknown Gamepad";
+    peripheralScanResult.m_strDeviceName = GetControllerName(controller).UTF8String;
 
     peripheralScanResult.m_busType = PERIPHERALS::PERIPHERAL_BUS_GCCONTROLLER;
     peripheralScanResult.m_mappedBusType = PERIPHERALS::PERIPHERAL_BUS_GCCONTROLLER;
@@ -582,16 +598,20 @@ struct PlayerControllerState
   return scanresults;
 }
 
+- (GCController*)controllerForDevice:(int)deviceID
+{
+  std::unique_lock lock(m_controllerMutex);
+  for (GCController* controller in controllerArray)
+  {
+    if (controller.playerIndex == deviceID)
+      return controller;
+  }
+  return nil;
+}
+
 - (GCCONTROLLER_TYPE)GetGCControllerType:(int)deviceID
 {
-  GCController* controller;
-  for (GCController* aController in controllerArray)
-  {
-    if (controller.playerIndex != deviceID)
-      continue;
-    controller = aController;
-    break;
-  }
+  GCController* controller = [self controllerForDevice:deviceID];
   if (controller.extendedGamepad)
     return GCCONTROLLER_TYPE::EXTENDED;
   else if (controller.microGamepad)
