@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Copyright (C) 2026 Garrett Brown
+    This file is part of OASIS - https://github.com/eigendude/OASIS
+
+    SPDX-License-Identifier: Apache-2.0
+    See the file LICENSE.txt for more information
+-->
+<includes>
+    <include name="OasisAirQualityReading">
+        <param name="row_height" default="34.5" />
+        <param name="color" default="white" />
+        <param name="value_width" default="50%" />
+        <definition>
+            <control type="group">
+                <height>$PARAM[row_height]</height>
+                <control type="label">
+                    <right>$PARAM[value_width]</right>
+                    <font>font30_title</font>
+                    <aligny>center</aligny>
+                    <label>$PARAM[name]</label>
+                </control>
+                <control type="label">
+                    <width>$PARAM[value_width]</width>
+                    <right>0</right>
+                    <font>font30_title</font>
+                    <align>right</align>
+                    <aligny>center</aligny>
+                    <textcolor>$PARAM[color]</textcolor>
+                    <label>$INFO[Window.Property($PARAM[property])]</label>
+                    <visible>!String.IsEmpty(Window.Property($PARAM[property]Active))</visible>
+                    <animation effect="fade" time="1500">VisibleChange</animation>
+                </control>
+            </control>
+        </definition>
+    </include>
+
+    <include name="OasisAirQualityBox">
+        <param name="row_height" default="34.5" />
+        <param name="side_inset" default="18" />
+        <param name="top_inset" default="5" />
+        <definition>
+            <control type="grouplist">
+                <left>$PARAM[side_inset]</left>
+                <width>45.1%</width>
+                <top>$PARAM[top_inset]</top>
+                <orientation>vertical</orientation>
+                <include content="OasisAirQualityReading">
+                    <param name="row_height" value="$PARAM[row_height]" />
+                    <param name="name" value="eCO₂" />
+                    <param name="property" value="AirLabECO2" />
+                    <param name="color" value="$INFO[Window.Property(AirLabECO2Color)]" />
+                </include>
+                <include content="OasisAirQualityReading">
+                    <param name="row_height" value="$PARAM[row_height]" />
+                    <param name="name" value="TVOC" />
+                    <param name="property" value="AirLabTVOC" />
+                    <param name="color" value="$INFO[Window.Property(AirLabTVOCColor)]" />
+                </include>
+                <include content="OasisAirQualityReading">
+                    <param name="row_height" value="$PARAM[row_height]" />
+                    <param name="name" value="AQI" />
+                    <param name="property" value="AirLabAQI" />
+                    <param name="color" value="$INFO[Window.Property(AirLabAQIColor)]" />
+                </include>
+                <include content="OasisAirQualityReading">
+                    <param name="row_height" value="$PARAM[row_height]" />
+                    <param name="name" value="Temperature" />
+                    <param name="value_width" value="36%" />
+                    <param name="property" value="AirLabTemperature" />
+                </include>
+            </control>
+            <control type="grouplist">
+                <right>$PARAM[side_inset]</right>
+                <width>44%</width>
+                <top>$PARAM[top_inset]</top>
+                <orientation>vertical</orientation>
+                <include content="OasisAirQualityReading">
+                    <param name="row_height" value="$PARAM[row_height]" />
+                    <param name="name" value="Pressure" />
+                    <param name="property" value="AirLabPressure" />
+                </include>
+                <include content="OasisAirQualityReading">
+                    <param name="row_height" value="$PARAM[row_height]" />
+                    <param name="name" value="Humidity" />
+                    <param name="property" value="AirLabHumidity" />
+                </include>
+                <include content="OasisAirQualityReading">
+                    <param name="row_height" value="$PARAM[row_height]" />
+                    <param name="name" value="IR" />
+                    <param name="property" value="AirLabIRVoltage" />
+                </include>
+                <include content="OasisAirQualityReading">
+                    <param name="row_height" value="$PARAM[row_height]" />
+                    <param name="name" value="Perseus RAM" />
+                    <param name="value_width" value="27%" />
+                    <param name="property" value="PerseusRAM" />
+                </include>
+            </control>
+        </definition>
+    </include>
+</includes>
