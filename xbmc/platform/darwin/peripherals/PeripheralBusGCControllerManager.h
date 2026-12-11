@@ -28,8 +28,8 @@
 - (void)DeviceRemoved:(int)deviceID;
 - (void)SetDigitalEvent:(kodi::addon::PeripheralEvent)event;
 - (void)SetAxisEvent:(kodi::addon::PeripheralEvent)event;
-- (std::vector<kodi::addon::PeripheralEvent>)GetButtonEvents;
-- (std::vector<kodi::addon::PeripheralEvent>)GetAxisEvents;
+- (std::vector<PERIPHERALS::GCInputEvent>)GetButtonEvents;
+- (std::vector<PERIPHERALS::GCInputEvent>)GetAxisEvents;
 - (int)GetControllerAxisCount:(int)deviceId withControllerType:(GCCONTROLLER_TYPE)controllerType;
 - (int)GetControllerButtonCount:(int)deviceId withControllerType:(GCCONTROLLER_TYPE)controllerType;
 - (GCCONTROLLER_TYPE)GetControllerType:(int)deviceID;
