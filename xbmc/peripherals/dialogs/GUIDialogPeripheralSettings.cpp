@@ -13,7 +13,6 @@
 #include "addons/Skin.h"
 #include "dialogs/GUIDialogYesNo.h"
 #include "games/controllers/Controller.h"
-#include "games/controllers/ControllerLayout.h"
 #include "games/controllers/ControllerManager.h"
 #include "games/controllers/guicontrols/GUIGameController.h"
 #include "guilib/GUIMessage.h"
@@ -130,7 +129,10 @@ void CGUIDialogPeripheralSettings::UpdateIcon(const GAME::ControllerPtr& control
   GAME::CGUIGameController* control =
       dynamic_cast<GAME::CGUIGameController*>(GetControl(CONTROL_ID_PERIPHERAL_ICON));
   if (control != nullptr)
-    control->SetFileName(controller ? controller->Layout().ImagePath() : "");
+  {
+    control->ActivateController(controller);
+    control->SetDeviceLocation(controller && m_item ? m_item->GetPath() : "");
+  }
 }
 
 bool CGUIDialogPeripheralSettings::Save()

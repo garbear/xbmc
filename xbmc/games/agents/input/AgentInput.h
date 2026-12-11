@@ -104,6 +104,7 @@ public:
    * \return The peripherals in agent order, with nullptr for agents without one
    */
   PERIPHERALS::PeripheralVector GetAgentPeripherals() const;
+  PERIPHERALS::PeripheralPtr GetPortPeripheral(const std::string& portAddress) const;
 
 private:
   //! @todo De-duplicate these types
@@ -168,8 +169,12 @@ private:
   bool m_bHasMouse = false;
   int m_initialMouseX{-1};
   int m_initialMouseY{-1};
+
+  // Controllers managed by this agent input instance
   std::vector<std::shared_ptr<CAgentController>> m_controllers;
-  PERIPHERALS::PeripheralVector m_agentPeripherals; // In agent order, nullptr for an empty port
+
+  // In agent order, nullptr for an empty port
+  std::vector<std::pair<PortAddress, PERIPHERALS::PeripheralPtr>> m_agentPeripherals;
 
   // Synchronization parameters
   mutable std::mutex m_controllerMutex;
