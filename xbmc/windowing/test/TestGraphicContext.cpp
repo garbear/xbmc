@@ -7,6 +7,7 @@
  */
 
 #include "utils/Geometry.h"
+#include "windowing/GraphicContext.h"
 #include "windowing/GuiGeometry.h"
 #include "windowing/Resolution.h"
 
@@ -344,4 +345,19 @@ TEST(TestGraphicContext, ClipCutsAZoomedInterfaceAtTheRaster)
   const CRect zoomedGui{400, 180, 3440, 1980};
 
   EXPECT_EQ(ComputeClipBounds(display, raster, zoomedGui), CRect(400, 280, 3440, 1880));
+}
+
+TEST(TestGraphicContext, ImageCameraFollowsAnimatedControlInsideNestedListOrigin)
+{
+  CGraphicContext gfx;
+  gfx.SetScalingResolution(MakeInfo(1920, 1080), false);
+  gfx.AddTransform(TransformMatrix::CreateTranslation(40, 60) *
+                   TransformMatrix::CreateScaler(0.5f, 0.5f));
+  gfx.SetOrigin(100, 200);
+  gfx.SetOrigin(10, 20);
+  const CPoint camera = gfx.GetCameraForPoint({30, 40}, TransformMatrix::CreateTranslation(8, 12));
+
+  // SetCameraPosition adds the nested skin origins and scales to the full screen.
+  EXPECT_NEAR((camera.x + 110) * gfx.GetWidth() / 1920, 40 + 0.5f * (110 + 30 + 8), 0.001f);
+  EXPECT_NEAR((camera.y + 220) * gfx.GetHeight() / 1080, 60 + 0.5f * (220 + 40 + 12), 0.001f);
 }
