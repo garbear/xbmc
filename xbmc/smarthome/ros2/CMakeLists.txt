@@ -1,0 +1,6 @@
+if(ROS2_FOUND)
+  set(SOURCES Ros2Observation.cpp)
+  set(HEADERS Ros2Observation.h)
+  core_add_library(smarthome_ros2)
+  target_link_libraries(${CORE_LIBRARY} PUBLIC ${sensor_msgs_TARGETS} rmw::rmw)
+endif()
