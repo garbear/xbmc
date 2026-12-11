@@ -9,7 +9,9 @@
 #import "Input_Gamecontroller.h"
 
 #include "addons/kodi-dev-kit/include/kodi/addon-instance/peripheral/PeripheralUtils.h"
+#include "input/spatial/ControllerMotionBuffer.h"
 #include "peripherals/devices/PeripheralJoystick.h"
+#include "spatial/Gravity.h"
 #include "threads/CriticalSection.h"
 #include "utils/log.h"
 
@@ -49,6 +51,12 @@ NSString* GetControllerName(GCController* controller)
 
   return category.length ? category : GetGamepadName(controller);
 }
+
+struct MotionConnection
+{
+  uint64_t source;
+  KODI::INPUT::CControllerMotionBuffer buffer;
+};
 
 PERIPHERALS::PeripheralBattery ReadBattery(GCController* controller)
 {
@@ -105,7 +113,7 @@ struct PlayerControllerState
   // State for each controller
   struct PlayerControllerState controllerState[4];
   CBPeripheralBusGCControllerManager* cbmanager;
-  GCControllerMotionSamples m_motionSamples;
+  std::map<int, MotionConnection> m_motionConnections;
   CCriticalSection m_GCMutex;
   CCriticalSection m_controllerMutex;
 }
@@ -183,6 +191,9 @@ struct PlayerControllerState
   // Lock so add/remove events are serialised
   std::unique_lock lock(m_controllerMutex);
 
+  if (!controllerArray)
+    return;
+
   if ([controllerArray containsObject:controller])
   {
     CLog::Log(LOGINFO, "INPUT - GAMECONTROLLER: ignoring input device with ID {} already known",
@@ -218,47 +229,93 @@ struct PlayerControllerState
     CLog::Log(LOGDEBUG, "INPUT - GAMECONTROLLER: microGamepad changehandler added");
     [self microValueChangeHandler:controller];
   }
+
+#if defined(TARGET_DARWIN_EMBEDDED)
+  if (@available(iOS 13.0, tvOS 13.0, *))
+    return;
+
+  CLog::Log(LOGDEBUG, "INPUT - GAMECONTROLLER: pauseValueChangeHandler added");
+  [self pauseValueChangeHandler:controller];
+#endif
+}
+
+- (void)observeMotion:(GCController*)controller source:(uint64_t)source
+{
   if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *))
   {
+    std::unique_lock controllerLock(m_controllerMutex);
+    if (![controllerArray containsObject:controller])
+      return;
     GCMotion* motion = controller.motion;
     if (motion)
     {
       const int player = static_cast<int>(controller.playerIndex);
+      {
+        std::unique_lock lock(m_GCMutex);
+        m_motionConnections.insert_or_assign(player, MotionConnection{source, {}});
+      }
       motion.valueChangedHandler = ^(GCMotion* sample) {
+        const auto now = std::chrono::steady_clock::now();
         const GCAcceleration a = sample.acceleration;
         const GCRotationRate g = sample.hasRotationRate ? sample.rotationRate : GCRotationRate{};
         // Apple axes point right, forward, up. Kodi uses right, up, back.
         // Apple reports gravity in g; Kodi expects specific force in m/s².
-        constexpr double gravity = 9.80665;
+        constexpr double gravity = KODI::SPATIAL::GRAVITY;
         std::unique_lock lock(m_GCMutex);
-        m_motionSamples[player] = {static_cast<float>(-a.x * gravity),
-                                   static_cast<float>(-a.z * gravity),
-                                   static_cast<float>(a.y * gravity),
-                                   static_cast<float>(g.x),
-                                   static_cast<float>(g.z),
-                                   static_cast<float>(-g.y)};
+        const auto it = m_motionConnections.find(player);
+        if (it == m_motionConnections.end() || it->second.source != source)
+          return;
+        it->second.buffer.Push(
+            {{{static_cast<float>(-a.x * gravity), static_cast<float>(-a.z * gravity),
+               static_cast<float>(a.y * gravity)},
+              {static_cast<float>(g.x), static_cast<float>(g.z), static_cast<float>(-g.y)}},
+             now,
+             static_cast<bool>(sample.hasRotationRate)});
       };
       if (motion.sensorsRequireManualActivation)
         motion.sensorsActive = YES;
     }
   }
-  if (@available(iOS 13.0, tvOS 13.0, macOS 10.15, *))
+}
+
+- (void)stop
+{
+  [[NSNotificationCenter defaultCenter] removeObserver:self];
+  std::unique_lock lock(m_controllerMutex);
+  for (GCController* controller in controllerArray)
   {
-    // Do Nothing - Cant negate @available
+    if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *))
+    {
+      controller.motion.valueChangedHandler = nil;
+      if (controller.motion.sensorsRequireManualActivation)
+        controller.motion.sensorsActive = NO;
+    }
+    controller.extendedGamepad.valueChangedHandler = nil;
+    controller.microGamepad.valueChangedHandler = nil;
+
+#if defined(TARGET_DARWIN_EMBEDDED)
+    if (@available(iOS 13.0, tvOS 13.0, *))
+      continue;
+
+    controller.controllerPausedHandler = nil;
+#endif
   }
-  else
-  {
-    // pausevaluechangehandler only required for <= *os12/macos10.14
-    CLog::Log(LOGDEBUG, "INPUT - GAMECONTROLLER: pauseValueChangeHandler added");
-    [self pauseValueChangeHandler:controller];
-  }
+  controllerArray = nil;
+  std::unique_lock motionLock(m_GCMutex);
+  m_motionConnections.clear();
+  cbmanager = nil;
 }
 
 - (GCControllerMotionSamples)TakeMotionSamples
 {
   GCControllerMotionSamples samples;
   std::unique_lock lock(m_GCMutex);
-  samples.swap(m_motionSamples);
+  for (auto& [player, connection] : m_motionConnections)
+  {
+    auto batch = connection.buffer.Take();
+    if (!batch.empty())
+      samples.emplace(connection.source, std::move(batch));
+  }
   return samples;
 }
 
@@ -294,7 +351,7 @@ struct PlayerControllerState
     if (controller.motion.sensorsRequireManualActivation)
       controller.motion.sensorsActive = NO;
     std::unique_lock motionLock(m_GCMutex);
-    m_motionSamples.erase(static_cast<int>(controller.playerIndex));
+    m_motionConnections.erase(static_cast<int>(controller.playerIndex));
   }
 
   [controllerArray removeObjectAtIndex:i];
@@ -534,6 +591,7 @@ struct PlayerControllerState
   };
 }
 
+#if defined(TARGET_DARWIN_EMBEDDED)
 - (void)pauseValueChangeHandler:(GCController*)controller
 {
   controller.controllerPausedHandler = ^(GCController* controller) {
@@ -550,6 +608,7 @@ struct PlayerControllerState
     else if (controller.microGamepad)
       newEvent.SetDriverIndex(static_cast<unsigned int>(GCCONTROLLER_MICRO_GAMEPAD_BUTTON::MENU));
 
+    std::unique_lock lock(m_GCMutex);
     // Button Down event
     newEvent.SetButtonState(JOYSTICK_STATE_BUTTON_PRESSED);
     [cbmanager SetDigitalEvent:newEvent];
@@ -559,6 +618,7 @@ struct PlayerControllerState
     [cbmanager SetDigitalEvent:newEvent];
   };
 }
+#endif
 
 #pragma mark - valuechangehandler event state change
 
