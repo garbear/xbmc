@@ -15,13 +15,19 @@
 #include "games/agents/input/AgentInput.h"
 #include "games/controllers/Controller.h"
 #include "games/controllers/ControllerLayout.h"
+#include "games/controllers/spatial/ControllerOrientation.h"
+#include "guilib/GUIImageTransform.h"
 #include "guilib/GUIListItem.h"
 #include "guilib/GUITexture.h"
 #include "peripherals/Peripherals.h"
+#include "peripherals/devices/PeripheralJoystick.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
+#include "windowing/GraphicContext.h"
+#include "windowing/WinSystem.h"
 
 #include <algorithm>
+#include <cmath>
 #include <mutex>
 #include <tuple>
 
@@ -46,6 +52,7 @@ CGUIGameController::CGUIGameController(int parentID,
 
 CGUIGameController::CGUIGameController(const CGUIGameController& from)
   : CGUIImage(from),
+    m_useCenteredCamera(from.m_useCenteredCamera),
     m_controllerIdInfo(from.m_controllerIdInfo),
     m_controllerAddressInfo(from.m_controllerAddressInfo),
     m_controllerDiffuse(from.m_controllerDiffuse),
@@ -67,8 +74,25 @@ CGUIGameController* CGUIGameController::Clone(void) const
   return new CGUIGameController(*this);
 }
 
-void CGUIGameController::DoProcess(unsigned int currentTime, CDirtyRegionList& dirtyregions)
+void CGUIGameController::DoRender()
 {
+  if (m_orientation.SameRotation({}))
+    CGUIImage::DoRender();
+  else
+    CServiceBroker::GetWinSystem()->GetGfxContext().DrawWithClipScissors(
+        [this] { CGUIImage::DoRender(); });
+}
+
+void CGUIGameController::SetCamera(const CPoint& camera)
+{
+  m_useCenteredCamera = false;
+  CGUIImage::SetCamera(camera);
+}
+
+bool CGUIGameController::Animate(unsigned int currentTime)
+{
+  const bool animated = CGUIImage::Animate(currentTime);
+  UTILS::Quaternion orientation;
   std::string portAddress;
   std::string peripheralLocation;
 
@@ -78,24 +102,65 @@ void CGUIGameController::DoProcess(unsigned int currentTime, CDirtyRegionList& d
     peripheralLocation = m_peripheralLocation;
   }
 
-  const GAME::CAgentInput& agentInput = CServiceBroker::GetGameServices().AgentInput();
-  const PERIPHERALS::CPeripherals& peripheralManager = CServiceBroker::GetPeripherals();
-
   // Highlight the controller if it is active
   float activation = 0.0f;
 
+  PERIPHERALS::PeripheralPtr device;
   if (!portAddress.empty())
-    activation = agentInput.GetGamePortActivation(portAddress);
+  {
+    const auto& agents = CServiceBroker::GetGameServices().AgentInput();
+
+    activation = agents.GetGamePortActivation(portAddress);
+
+    if (peripheralLocation.empty())
+      device = agents.GetPortPeripheral(portAddress);
+  }
 
   if (StringUtils::StartsWith(peripheralLocation, "peripherals://"))
   {
-    activation =
-        std::max(peripheralManager.GetPeripheralActivation(peripheralLocation), activation);
+    device = CServiceBroker::GetPeripherals().GetByPath(peripheralLocation);
+    if (device)
+      activation = std::max(device->GetActivation(), activation);
+  }
+
+  if (device && device->Type() == PERIPHERALS::PERIPHERAL_JOYSTICK)
+  {
+    const auto& joystick = static_cast<const PERIPHERALS::CPeripheralJoystick&>(*device);
+    orientation = ControllerIconRotationInView(joystick.GetIconRotation());
   }
 
   SetActivation(activation);
 
-  CGUIImage::DoProcess(currentTime, dirtyregions);
+  const bool changed = !m_orientation.SameRotation(orientation);
+  if (changed)
+    m_orientation = orientation;
+
+  if (m_useCenteredCamera)
+    m_hasCamera = false;
+
+  if (!m_orientation.SameRotation({}))
+  {
+    const CRect rect = CalcRenderRegion();
+    if (rect.IsEmpty())
+      return animated || changed;
+
+    const auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+
+    const CPoint center{(rect.x1 + rect.x2) * 0.5f, (rect.y1 + rect.y2) * 0.5f};
+
+    if (m_useCenteredCamera && !gfx.HasCustomCamera())
+      CGUIImage::SetCamera(gfx.GetCameraForPoint(center, m_transform));
+
+    const float aspect = gfx.GetScalingPixelRatio();
+
+    // Frame the image from just over one diagonal away. Even its nearest
+    // corner stays beyond the GUI camera's near plane at half its distance.
+    const float distance = 1.1f * std::hypot(aspect * rect.Width(), rect.Height());
+
+    const float depthScale = gfx.GetHeight() * gfx.GetGUIScaleY() / distance;
+    m_transform *= GUILIB::ImageRotation(m_orientation, center, aspect, depthScale);
+  }
+  return animated || changed;
 }
 
 void CGUIGameController::UpdateInfo(const CGUIListItem* item /* = nullptr */)
@@ -127,10 +192,8 @@ void CGUIGameController::UpdateInfo(const CGUIListItem* item /* = nullptr */)
 
     if (!controllerId.empty())
       ActivateController(controllerId);
-    if (!portAddress.empty())
-      m_portAddress = portAddress;
-    if (!peripheralLocation.empty())
-      m_peripheralLocation = peripheralLocation;
+    m_portAddress = portAddress;
+    m_peripheralLocation = peripheralLocation;
   }
 }
 
@@ -231,6 +294,12 @@ std::string CGUIGameController::GetPeripheralLocation()
 {
   std::lock_guard<std::mutex> lock(m_mutex);
   return m_peripheralLocation;
+}
+
+void CGUIGameController::SetDeviceLocation(const std::string& location)
+{
+  std::lock_guard lock(m_mutex);
+  m_peripheralLocation = location;
 }
 
 void CGUIGameController::SetActivation(float activation)

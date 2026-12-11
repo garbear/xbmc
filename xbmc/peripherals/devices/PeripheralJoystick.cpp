@@ -504,6 +504,7 @@ void CPeripheralJoystick::OnInputFrame(std::span<const MotionSample> samples)
     if (activeSince != m_poseActiveSince)
     {
       m_pose.Reset();
+      m_iconAnimation = {};
       m_poseActiveSince = activeSince;
     }
     for (const auto& sample : samples)
@@ -513,6 +514,11 @@ void CPeripheralJoystick::OnInputFrame(std::span<const MotionSample> samples)
 
       m_hasImu |= sample.hasSpecificForce && sample.hasRotationRate;
       m_pose.Update(sample);
+
+      if (const auto observation = m_pose.GetPose())
+        m_iconAnimation.Update(*observation, m_iconNeutral);
+      else
+        m_iconAnimation = {};
     }
   }
 
@@ -563,6 +569,7 @@ void CPeripheralJoystick::OnDeviceRemoved()
     std::unique_lock poseLock(m_poseMutex);
     m_connected = false;
     m_pose.Reset();
+    m_iconAnimation = {};
   }
   CPeripheral::OnDeviceRemoved();
 }
@@ -577,6 +584,12 @@ std::optional<SPATIAL::AttitudeObservation> CPeripheralJoystick::GetPose() const
 {
   std::unique_lock lock(m_poseMutex);
   return m_pose.GetPose();
+}
+
+UTILS::Quaternion CPeripheralJoystick::GetIconRotation(CControllerPose::Clock::time_point now) const
+{
+  std::unique_lock lock(m_poseMutex);
+  return m_iconAnimation.GetRotation(now);
 }
 
 void CPeripheralJoystick::InitializeMotionCalibration()
@@ -661,6 +674,10 @@ void CPeripheralJoystick::ApplyMotionCalibration(
     const std::optional<SPATIAL::MotionCalibration>& calibration, bool measuredOnConnection)
 {
   m_pose.SetCalibration(calibration, measuredOnConnection);
+  m_iconNeutral = calibration ? calibration->neutralOrientation : UTILS::Quaternion{};
+  m_iconAnimation = {};
+  if (const auto observation = m_pose.GetPose())
+    m_iconAnimation.Update(*observation, m_iconNeutral);
 }
 
 bool CPeripheralJoystick::SetMotorState(unsigned int motorIndex, float magnitude)

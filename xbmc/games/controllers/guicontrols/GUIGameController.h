@@ -10,6 +10,7 @@
 
 #include "games/controllers/ControllerTypes.h"
 #include "guilib/GUIImage.h"
+#include "utils/math/Quaternion.h"
 
 #include <mutex>
 
@@ -36,7 +37,8 @@ public:
 
   // implementation of CGUIControl via CGUIImage
   CGUIGameController* Clone() const override;
-  void DoProcess(unsigned int currentTime, CDirtyRegionList& dirtyregions) override;
+  void DoRender() override;
+  void SetCamera(const CPoint& camera) override;
   void UpdateInfo(const CGUIListItem* item = nullptr) override;
 
   // GUI functions
@@ -51,10 +53,14 @@ public:
   void ActivateController(const ControllerPtr& controller);
   std::string GetPortAddress();
   std::string GetPeripheralLocation();
+  void SetDeviceLocation(const std::string& location);
 
 private:
   // GUI functions
   void SetActivation(float activation);
+  bool Animate(unsigned int currentTime) override;
+  UTILS::Quaternion m_orientation;
+  bool m_useCenteredCamera{true};
 
   // GUI parameters
   GUILIB::GUIINFO::CGUIInfoLabel m_controllerIdInfo;

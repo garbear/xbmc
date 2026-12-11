@@ -11,11 +11,13 @@
 #include "Peripheral.h"
 #include "XBDateTime.h"
 #include "games/controllers/ControllerTypes.h"
+#include "games/controllers/spatial/ControllerAnimation.h"
 #include "input/joysticks/JoystickTypes.h"
 #include "input/joysticks/interfaces/IDriverReceiver.h"
 #include "input/spatial/ControllerPose.h"
 #include "spatial/MotionSample.h"
 #include "threads/CriticalSection.h"
+#include "utils/math/Quaternion.h"
 
 #include <cstdint>
 #include <future>
@@ -87,6 +89,9 @@ public:
   bool WantsInputReports();
   void OnInputReport(const KODI::JOYSTICK::JoystickInputReport& report);
 
+  /*! \brief Icon rotation in gravity-aligned axes, including the display recentering */
+  KODI::UTILS::Quaternion GetIconRotation(
+      std::chrono::steady_clock::time_point now = std::chrono::steady_clock::now()) const;
   struct CalibrationProgress
   {
     double fraction;
@@ -168,6 +173,8 @@ protected:
   bool m_supportsPowerOff = false;
   bool m_calibrationStorage{false};
   bool m_hasImu{false};
+  KODI::UTILS::Quaternion m_iconNeutral;
+  KODI::GAME::CControllerAnimation m_iconAnimation;
   const uint64_t m_motionSourceId;
   KODI::JOYSTICK::CControllerPose m_pose{m_motionSourceId};
   KODI::SPATIAL::MotionState m_motion;
