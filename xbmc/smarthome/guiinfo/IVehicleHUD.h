@@ -9,12 +9,14 @@
 #pragma once
 
 #include "spatial/Pose.h"
+#include "spatial/Velocity.h"
 
 namespace KODI::SMART_HOME
 {
 struct VehicleSnapshot
 {
   std::optional<SPATIAL::PoseSample> attitude;
+  std::optional<SPATIAL::LongitudinalVelocity> velocity;
 };
 
 class IVehicleHUD
