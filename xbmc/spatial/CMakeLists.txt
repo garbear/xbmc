@@ -1,9 +1,12 @@
-set(SOURCES Pose.cpp
+set(SOURCES Attitude.cpp
+            Pose.cpp
             SampleStamp.cpp)
 
-set(HEADERS Gravity.h
+set(HEADERS Attitude.h
+            Gravity.h
             IPoseSource.h
             Pose.h
-            SampleStamp.h)
+            SampleStamp.h
+            Velocity.h)
 
 core_add_library(spatial)
