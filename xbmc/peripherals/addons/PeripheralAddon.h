@@ -26,6 +26,7 @@ namespace KODI
 namespace JOYSTICK
 {
 class IButtonMap;
+struct MotionCalibration;
 class IDriverHandler;
 } // namespace JOYSTICK
 } // namespace KODI
@@ -85,6 +86,10 @@ public:
   bool HasButtonMaps(void) const { return m_bProvidesButtonMaps; }
   bool GetAppearance(const CPeripheral* device, std::string& controllerId);
   bool SetAppearance(const CPeripheral* device, const std::string& controllerId);
+  bool GetMotionCalibration(const CPeripheral* device,
+                            std::optional<KODI::JOYSTICK::MotionCalibration>& calibration);
+  bool SetMotionCalibration(const CPeripheral* device,
+                            const std::optional<KODI::JOYSTICK::MotionCalibration>& calibration);
   bool GetFeatures(const CPeripheral* device,
                    const std::string& strControllerId,
                    FeatureMap& features);
