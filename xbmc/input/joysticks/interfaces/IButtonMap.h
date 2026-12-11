@@ -11,13 +11,20 @@
 #include "input/joysticks/DriverPrimitive.h"
 #include "input/joysticks/JoystickTypes.h"
 
+#include <optional>
 #include <string>
 #include <vector>
 
 namespace KODI
 {
+namespace INPUT
+{
+  struct MotionCalibration;
+} // namespace INPUT
+
 namespace JOYSTICK
 {
+
 /*!
  * \ingroup joystick
  *
@@ -84,6 +91,19 @@ public:
   * \return True if the appearance was set, false on error
   */
   virtual bool SetAppearance(const std::string& controllerId) const = 0;
+
+  /// @brief Read the model's stored motion calibration. Success with an empty result means absent.
+  virtual bool GetMotionCalibration(std::optional<INPUT::MotionCalibration>& calibration) const
+  {
+    return false;
+  }
+
+  /// @brief Persist or clear motion calibration independently of button mapping edits.
+  virtual bool SetMotionCalibration(
+      const std::optional<INPUT::MotionCalibration>& calibration) const
+  {
+    return false;
+  }
 
   /*!
    * \brief Get the feature associated with a driver primitive
