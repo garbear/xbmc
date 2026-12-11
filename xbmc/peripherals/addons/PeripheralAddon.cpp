@@ -27,6 +27,8 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <chrono>
+#include <cmath>
 #include <mutex>
 #include <optional>
 #include <shared_mutex>
@@ -133,8 +135,16 @@ bool CPeripheralAddon::CreateAddon(void)
 void CPeripheralAddon::DestroyAddon()
 {
   {
-    std::unique_lock lock(m_critSection);
-    m_peripherals.clear();
+    decltype(m_peripherals) devices;
+    {
+      std::unique_lock lock(m_critSection);
+      devices.swap(m_peripherals);
+    }
+    for (const auto& [index, entry] : devices)
+    {
+      if (entry.peripheral->Type() == PERIPHERAL_JOYSTICK)
+        entry.peripheral->ReleaseControllerInput();
+    }
   }
 
   {
@@ -196,7 +206,9 @@ bool CPeripheralAddon::Register(unsigned int peripheralIndex, const PeripheralPt
   {
     if (peripheral->Type() == PERIPHERAL_JOYSTICK)
     {
-      m_peripherals[peripheralIndex] = std::static_pointer_cast<CPeripheralJoystick>(peripheral);
+      auto& entry = m_peripherals[peripheralIndex];
+      entry.peripheral = peripheral;
+      entry.registration = ++m_lastRegistration;
 
       CLog::Log(LOGINFO, "{} - new {} device registered on {}->{}: {}", __FUNCTION__,
                 PeripheralTypeTranslator::TypeToString(peripheral->Type()),
@@ -218,7 +230,7 @@ void CPeripheralAddon::UnregisterRemovedDevices(const PeripheralScanResults& res
     std::unique_lock lock(m_critSection);
     for (auto it = m_peripherals.begin(); it != m_peripherals.end();)
     {
-      const PeripheralPtr& peripheral = it->second;
+      const PeripheralPtr& peripheral = it->second.peripheral;
       PeripheralScanResult updatedDevice(PERIPHERAL_BUS_ADDON);
       if (!results.GetDeviceOnLocation(peripheral->Location(), &updatedDevice) ||
           *peripheral != updatedDevice)
@@ -266,7 +278,7 @@ PeripheralPtr CPeripheralAddon::GetPeripheral(unsigned int index) const
   std::unique_lock lock(m_critSection);
   auto it = m_peripherals.find(index);
   if (it != m_peripherals.end())
-    peripheral = it->second;
+    peripheral = it->second.peripheral;
   return peripheral;
 }
 
@@ -277,9 +289,9 @@ PeripheralPtr CPeripheralAddon::GetByPath(const std::string& strPath) const
   std::unique_lock lock(m_critSection);
   for (const auto& it : m_peripherals)
   {
-    if (StringUtils::EqualsNoCase(strPath, it.second->FileLocation()))
+    if (StringUtils::EqualsNoCase(strPath, it.second.peripheral->FileLocation()))
     {
-      result = it.second;
+      result = it.second.peripheral;
       break;
     }
   }
@@ -309,9 +321,9 @@ unsigned int CPeripheralAddon::GetPeripheralsWithFeature(PeripheralVector& resul
   std::unique_lock lock(m_critSection);
   for (const auto& it : m_peripherals)
   {
-    if (it.second->HasFeature(feature))
+    if (it.second.peripheral->HasFeature(feature))
     {
-      results.push_back(it.second);
+      results.push_back(it.second.peripheral);
       ++iReturn;
     }
   }
@@ -331,7 +343,8 @@ unsigned int CPeripheralAddon::GetNumberOfPeripheralsWithId(const int iVendorId,
   std::unique_lock lock(m_critSection);
   for (const auto& it : m_peripherals)
   {
-    if (it.second->VendorId() == iVendorId && it.second->ProductId() == iProductId)
+    if (it.second.peripheral->VendorId() == iVendorId &&
+        it.second.peripheral->ProductId() == iProductId)
       iReturn++;
   }
 
@@ -343,7 +356,7 @@ void CPeripheralAddon::GetDirectory(const std::string& strPath, CFileItemList& i
   std::unique_lock lock(m_critSection);
   for (const auto& it : m_peripherals)
   {
-    const PeripheralPtr& peripheral = it.second;
+    const PeripheralPtr& peripheral = it.second.peripheral;
     if (peripheral->IsHidden())
       continue;
 
@@ -415,6 +428,45 @@ bool CPeripheralAddon::PerformDeviceScan(PeripheralScanResults& results)
   return false;
 }
 
+void CPeripheralAddon::RegisteredPeripheral::SetMotionAxis(unsigned int axis, float value)
+{
+  auto& [accel, gyro] = motion.state;
+  if (axis < accel.size())
+    accel[axis] = value;
+  else if (axis < accel.size() + gyro.size())
+    gyro[axis - accel.size()] = value;
+  else
+    return;
+
+  motionAxes.set(axis);
+  motion.time = std::chrono::steady_clock::now();
+}
+
+std::optional<INPUT::MotionSample> CPeripheralAddon::RegisteredPeripheral::TakeMotionSample()
+{
+  if (motionAxes.none())
+    return std::nullopt;
+
+  // Some add-ons fill missing gyro axes with zero. Establish support from
+  // complete reports before interpreting a zero as a measured angular rate.
+  const bool complete = motionAxes.all();
+  if (complete)
+  {
+    const auto& gyro = motion.state.gyroscope;
+    for (size_t i = 0; i < gyro.size(); ++i)
+    {
+      if (std::isfinite(gyro[i]) && gyro[i] != 0)
+        observedGyroAxes.set(i);
+    }
+  }
+  motion.hasRotationRate = complete && observedGyroAxes.all();
+  motion.hasSpecificForce = motionAxes.test(JOYSTICK_MOTION_ACCELEROMETER_X) &&
+                            motionAxes.test(JOYSTICK_MOTION_ACCELEROMETER_Y) &&
+                            motionAxes.test(JOYSTICK_MOTION_ACCELEROMETER_Z);
+  motionAxes.reset();
+  return motion;
+}
+
 bool CPeripheralAddon::ProcessEvents(void)
 {
   if (!m_bProvidesJoysticks)
@@ -427,6 +479,11 @@ bool CPeripheralAddon::ProcessEvents(void)
 
   PERIPHERAL_ERROR retVal;
 
+  uint64_t lastRegistration;
+  {
+    std::unique_lock lock(m_critSection);
+    lastRegistration = m_lastRegistration;
+  }
   unsigned int eventCount = 0;
   PERIPHERAL_EVENT* pEvents = nullptr;
 
@@ -437,9 +494,21 @@ bool CPeripheralAddon::ProcessEvents(void)
     for (unsigned int i = 0; i < eventCount; i++)
     {
       kodi::addon::PeripheralEvent event(pEvents[i]);
-      PeripheralPtr device = GetPeripheral(event.PeripheralIndex());
-      if (!device)
-        continue;
+      PeripheralPtr device;
+      {
+        std::unique_lock lock(m_critSection);
+        const auto it = m_peripherals.find(event.PeripheralIndex());
+        // A scan may have reused this index while the driver was returning events.
+        if (it == m_peripherals.end() || it->second.registration > lastRegistration)
+          continue;
+
+        if (event.Type() == PERIPHERAL_EVENT_TYPE_DRIVER_MOTION)
+        {
+          it->second.SetMotionAxis(event.DriverIndex(), event.AxisState());
+          continue;
+        }
+        device = it->second.peripheral;
+      }
 
       switch (device->Type())
       {
@@ -468,11 +537,6 @@ bool CPeripheralAddon::ProcessEvents(void)
               joystickDevice->OnAxisMotion(event.DriverIndex(), event.AxisState());
               break;
             }
-            case PERIPHERAL_EVENT_TYPE_DRIVER_MOTION:
-            {
-              joystickDevice->OnMotion(event.DriverIndex(), event.AxisState());
-              break;
-            }
             default:
               break;
           }
@@ -483,22 +547,32 @@ bool CPeripheralAddon::ProcessEvents(void)
       }
     }
 
-    std::vector<std::pair<unsigned int, std::shared_ptr<CPeripheralJoystick>>> joysticks;
+    struct JoystickFrame
+    {
+      unsigned int index;
+      std::shared_ptr<CPeripheralJoystick> joystick;
+      std::optional<INPUT::MotionSample> sample;
+    };
+    std::vector<JoystickFrame> frames;
     {
       std::unique_lock lock(m_critSection);
-      joysticks.reserve(m_peripherals.size());
-      for (const auto& [index, peripheral] : m_peripherals)
+      frames.reserve(m_peripherals.size());
+      for (auto& [index, entry] : m_peripherals)
       {
-        if (peripheral->Type() == PERIPHERAL_JOYSTICK)
-          joysticks.emplace_back(index, std::static_pointer_cast<CPeripheralJoystick>(peripheral));
+        if (entry.peripheral->Type() == PERIPHERAL_JOYSTICK)
+          frames.push_back({index, std::static_pointer_cast<CPeripheralJoystick>(entry.peripheral),
+                            entry.TakeMotionSample()});
       }
     }
 
-    for (const auto& [index, joystick] : joysticks)
+    for (const auto& [index, joystick, sample] : frames)
     {
       if (m_ifc.peripheral->toAddon->get_joystick_input_report && joystick->WantsInputReports())
         SendInputReport(index, *joystick);
-      joystick->OnInputFrame();
+      if (sample)
+        joystick->OnInputFrame({&*sample, 1});
+      else
+        joystick->OnInputFrame();
     }
 
     m_ifc.peripheral->toAddon->free_events(m_ifc.peripheral, eventCount, pEvents);
@@ -515,7 +589,7 @@ void CPeripheralAddon::SendInputReport(unsigned int index, CPeripheralJoystick& 
   {
     std::unique_lock lock(m_critSection);
     const auto it = m_peripherals.find(index);
-    if (it == m_peripherals.end() || it->second.get() != &joystick)
+    if (it == m_peripherals.end() || it->second.peripheral.get() != &joystick)
       return;
     report = m_inputReport.Read(*m_ifc.peripheral, index, joystick.ButtonCount(),
                                 joystick.HatCount(), joystick.AxisCount());
@@ -947,8 +1021,9 @@ void CPeripheralAddon::UpdateBatteries()
   std::vector<std::pair<unsigned int, std::shared_ptr<CPeripheralJoystick>>> joysticks;
   {
     std::unique_lock lock(m_critSection);
-    for (const auto& [index, peripheral] : m_peripherals)
+    for (const auto& [index, entry] : m_peripherals)
     {
+      const auto& peripheral = entry.peripheral;
       if (peripheral->Type() == PERIPHERAL_JOYSTICK)
         joysticks.emplace_back(index, std::static_pointer_cast<CPeripheralJoystick>(peripheral));
     }
