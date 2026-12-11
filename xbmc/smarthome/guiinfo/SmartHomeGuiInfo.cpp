@@ -12,15 +12,19 @@
 #include "guilib/guiinfo/GUIInfo.h"
 #include "guilib/guiinfo/GUIInfoLabels.h"
 #include "smarthome/guiinfo/IPropertyHUD.h"
+#include "smarthome/guiinfo/IVehicleHUD.h"
 #include "smarthome/guiinfo/SmartHomeProperty.h"
+#include "smarthome/guiinfo/VehicleLabel.h"
 
 #include <chrono>
 
 using namespace KODI;
 using namespace SMART_HOME;
 
-CSmartHomeGuiInfo::CSmartHomeGuiInfo(CGUIInfoManager& infoManager, IPropertyHUD& propertyHud)
-  : m_infoManager(infoManager), m_propertyHud(propertyHud)
+CSmartHomeGuiInfo::CSmartHomeGuiInfo(CGUIInfoManager& infoManager,
+                                     IPropertyHUD& propertyHud,
+                                     IVehicleHUD& vehicleHud)
+  : m_infoManager(infoManager), m_propertyHud(propertyHud), m_vehicleHud(vehicleHud)
 {
 }
 
@@ -62,6 +66,20 @@ bool CSmartHomeGuiInfo::GetLabel(std::string& value,
       }
 
       FormatSmartHomeProperty(*property, info.GetData7(), value);
+      return true;
+    }
+    case SMARTHOME_ROLL:
+    case SMARTHOME_ROLL_STD_DEV:
+    case SMARTHOME_PITCH:
+    case SMARTHOME_PITCH_STD_DEV:
+    case SMARTHOME_YAW:
+    case SMARTHOME_YAW_STD_DEV:
+    case SMARTHOME_TILT:
+    case SMARTHOME_TILT_STD_DEV:
+    {
+      const auto vehicle = m_vehicleHud.GetVehicle(info.GetData3());
+      value =
+          FormatVehicleAttitude(info.GetInfo(), vehicle.attitude, std::chrono::steady_clock::now());
       return true;
     }
     default:

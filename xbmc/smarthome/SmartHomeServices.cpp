@@ -48,8 +48,8 @@ void CSmartHomeServices::Initialize(CGUIInfoManager* guiInfoManager)
 
     if (guiInfoManager != nullptr)
     {
-      m_guiInfo =
-          std::make_unique<CSmartHomeGuiInfo>(*guiInfoManager, *m_ros2->GetPropertyHUD());
+      m_guiInfo = std::make_unique<CSmartHomeGuiInfo>(
+          *guiInfoManager, *m_ros2->GetPropertyHUD(), *m_ros2->GetVehicleHUD());
       m_guiInfo->Initialize();
     }
   }

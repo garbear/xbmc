@@ -49,7 +49,7 @@ set(AMENT_CMAKE_UNINSTALL_TARGET OFF)
 # ROS package configs must load the same dependencies in the probe and in Kodi
 set(ros2_module_path "${CMAKE_MODULE_PATH}")
 list(REMOVE_ITEM CMAKE_MODULE_PATH "${CMAKE_CURRENT_LIST_DIR}" "${CMAKE_CURRENT_LIST_DIR}/buildtools")
-foreach(dep IN ITEMS rclcpp std_msgs)
+foreach(dep IN ITEMS rclcpp sensor_msgs std_msgs)
   find_package(${dep} REQUIRED CONFIG)
 endforeach()
 set(CMAKE_MODULE_PATH "${ros2_module_path}")
