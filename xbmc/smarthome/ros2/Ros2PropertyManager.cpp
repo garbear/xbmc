@@ -16,8 +16,10 @@
 
 using namespace KODI::SMART_HOME;
 
-CRos2PropertyManager::CRos2PropertyManager(std::string rosNamespace)
-  : m_rosNamespace(std::move(rosNamespace))
+CRos2PropertyManager::CRos2PropertyManager(std::string rosNamespace,
+                                           ActivityCallback activityCallback)
+  : m_rosNamespace(std::move(rosNamespace)),
+    m_activityCallback(std::move(activityCallback))
 {
 }
 
@@ -81,7 +83,13 @@ std::optional<SmartHomePropertyValue> CRos2PropertyManager::Property(
     return std::nullopt;
 
   const std::string topic = BuildRosName(m_rosNamespace, {systemName, propertyName});
-  auto subscriber = std::make_unique<CRos2PropertySubscriber>(topic, type);
+  auto subscriber = std::make_unique<CRos2PropertySubscriber>(
+      topic, type,
+      [activityCallback = m_activityCallback, systemName]()
+      {
+        if (activityCallback)
+          activityCallback(systemName);
+      });
 
   try
   {

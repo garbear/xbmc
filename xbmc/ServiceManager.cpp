@@ -193,7 +193,7 @@ bool CServiceManager::InitStageTwo(const std::string& profilesUserDataFolder)
 
   m_gameRenderManager = std::make_unique<RETRO::CGUIGameRenderManager>();
 
-  m_smartHomeServices = std::make_unique<SMART_HOME::CSmartHomeServices>();
+  m_smartHomeServices = std::make_unique<SMART_HOME::CSmartHomeServices>(*m_peripherals);
 
   m_fileExtensionProvider->Initialize(*m_addonMgr);
 
@@ -251,7 +251,7 @@ bool CServiceManager::InitStageThree(const std::shared_ptr<CProfileManager>& pro
 
   CGUIInfoManager* infoManager =
       CServiceBroker::GetGUI() != nullptr ? &CServiceBroker::GetGUI()->GetInfoManager() : nullptr;
-  m_smartHomeServices->Initialize(infoManager);
+  m_smartHomeServices->Initialize(*m_gameServices, infoManager);
 
   init_level = 3;
 

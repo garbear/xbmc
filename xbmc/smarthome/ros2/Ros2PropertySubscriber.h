@@ -11,6 +11,7 @@
 #include "smarthome/guiinfo/SmartHomeProperty.h"
 
 #include <chrono>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -27,7 +28,11 @@ namespace KODI::SMART_HOME
 class CRos2PropertySubscriber
 {
 public:
-  CRos2PropertySubscriber(std::string topic, SmartHomePropertyType type);
+  using ActivityCallback = std::function<void()>;
+
+  CRos2PropertySubscriber(std::string topic,
+                          SmartHomePropertyType type,
+                          ActivityCallback activityCallback);
   ~CRos2PropertySubscriber();
 
   void Initialize(const std::shared_ptr<rclcpp::Node>& node);
