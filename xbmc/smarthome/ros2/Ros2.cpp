@@ -69,3 +69,8 @@ IPropertyHUD* CRos2::GetPropertyHUD() const
 {
   return m_node->GetPropertyHUD();
 }
+
+IVehicleHUD* CRos2::GetVehicleHUD() const
+{
+  return m_node->GetVehicleHUD();
+}

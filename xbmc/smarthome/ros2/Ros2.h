@@ -31,6 +31,7 @@ public:
   void Initialize() override;
   void Deinitialize() override;
   IPropertyHUD* GetPropertyHUD() const override;
+  virtual IVehicleHUD* GetVehicleHUD() const override;
 
 private:
   // Construction parameters
