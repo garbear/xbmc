@@ -4763,6 +4763,24 @@ constexpr std::array<InfoMap, 33> retroplayer = {{
 ///     @skinning_v24 **[New Infolabel]** \link SmartHome_System_Property `SmartHome.System(name).Property(property\,type[\,format[\,maxAge]])`\endlink
 ///     <p>
 ///   }
+///   \table_row3{   <b>`SmartHome.Vehicle(name).ForwardSpeed`</b>,
+///                  \anchor SmartHome_Vehicle_ForwardSpeed
+///                  _string_,
+///     @return Signed forward speed at the vehicle body origin in the regional speed unit.
+///     Vehicle labels are empty when unavailable or last received over one second ago. Uncertainty labels
+///     are also empty when the source or the conversion cannot supply that uncertainty.
+///     <p><hr>
+///     @skinning_v24 **[New Infolabel]** \link SmartHome_Vehicle_ForwardSpeed `SmartHome.Vehicle(name).ForwardSpeed`\endlink
+///     <p>
+///   }
+///   \table_row3{   <b>`SmartHome.Vehicle(name).ForwardSpeedStdDev`</b>,
+///                  \anchor SmartHome_Vehicle_ForwardSpeedStdDev
+///                  _string_,
+///     @return The standard deviation (1-sigma uncertainty) of the forward speed in the regional speed unit
+///     <p><hr>
+///     @skinning_v24 **[New Infolabel]** \link SmartHome_Vehicle_ForwardSpeedStdDev `SmartHome.Vehicle(name).ForwardSpeedStdDev`\endlink
+///     <p>
+///   }
 ///   \table_row3{   <b>`SmartHome.Vehicle(name).Roll`</b>,
 ///                  \anchor SmartHome_Vehicle_Roll
 ///                  _string_,
@@ -4831,7 +4849,9 @@ constexpr std::array<InfoMap, 33> retroplayer = {{
 ///
 /// -----------------------------------------------------------------------------
 // clang-format off
-constexpr std::array<InfoMap, 8> smarthome = {{
+constexpr std::array<InfoMap, 10> smarthome = {{
+    {"forwardspeed",        SMARTHOME_FORWARD_SPEED},
+    {"forwardspeedstddev",  SMARTHOME_FORWARD_SPEED_STD_DEV},
     {"roll",                SMARTHOME_ROLL},
     {"rollstddev",          SMARTHOME_ROLL_STD_DEV},
     {"pitch",               SMARTHOME_PITCH},
