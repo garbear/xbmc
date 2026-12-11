@@ -1,8 +1,13 @@
 set(SOURCES ControllerMotionBuffer.cpp
-            MotionCalibration.cpp)
+            ControllerPose.cpp
+            MotionCalibration.cpp
+)
 
 set(HEADERS ControllerMotionBuffer.h
+            ControllerPose.h
+            IControllerMotionObserver.h
             MotionCalibration.h
-            MotionSample.h)
+            MotionSample.h
+)
 
 core_add_library(input_spatial)

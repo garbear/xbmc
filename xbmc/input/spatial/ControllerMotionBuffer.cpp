@@ -12,7 +12,6 @@
 #include <utility>
 
 using namespace KODI::JOYSTICK;
-using KODI::JOYSTICK::MotionSample;
 
 void CControllerMotionBuffer::Push(MotionSample sample)
 {

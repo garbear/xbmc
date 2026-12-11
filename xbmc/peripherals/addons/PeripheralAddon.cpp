@@ -19,10 +19,10 @@
 #include "games/controllers/ControllerManager.h"
 #include "input/joysticks/DriverPrimitive.h"
 #include "input/joysticks/interfaces/IButtonMap.h"
+#include "input/spatial/MotionCalibration.h"
 #include "peripherals/Peripherals.h"
 #include "peripherals/bus/virtual/PeripheralBusAddon.h"
 #include "peripherals/devices/PeripheralJoystick.h"
-#include "input/spatial/MotionCalibration.h"
 #include "utils/ArtTypes.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
@@ -39,7 +39,6 @@ using namespace KODI;
 using namespace JOYSTICK;
 using namespace PERIPHERALS;
 using namespace XFILE;
-using KODI::JOYSTICK::MotionSample;
 
 #define KEYBOARD_BUTTON_MAP_NAME "Keyboard"
 #define KEYBOARD_PROVIDER "application"
@@ -136,8 +135,16 @@ bool CPeripheralAddon::CreateAddon(void)
 void CPeripheralAddon::DestroyAddon()
 {
   {
-    std::unique_lock lock(m_critSection);
-    m_peripherals.clear();
+    decltype(m_peripherals) devices;
+    {
+      std::unique_lock lock(m_critSection);
+      devices.swap(m_peripherals);
+    }
+    for (const auto& [index, entry] : devices)
+    {
+      if (entry.peripheral->Type() == PERIPHERAL_JOYSTICK)
+        entry.peripheral->ReleaseControllerInput();
+    }
   }
 
   {
@@ -199,7 +206,9 @@ bool CPeripheralAddon::Register(unsigned int peripheralIndex, const PeripheralPt
   {
     if (peripheral->Type() == PERIPHERAL_JOYSTICK)
     {
-      m_peripherals[peripheralIndex].peripheral = peripheral;
+      auto& entry = m_peripherals[peripheralIndex];
+      entry.peripheral = peripheral;
+      entry.registration = ++m_lastRegistration;
 
       CLog::Log(LOGINFO, "{} - new {} device registered on {}->{}: {}", __FUNCTION__,
                 PeripheralTypeTranslator::TypeToString(peripheral->Type()),
@@ -470,6 +479,11 @@ bool CPeripheralAddon::ProcessEvents(void)
 
   PERIPHERAL_ERROR retVal;
 
+  uint64_t lastRegistration;
+  {
+    std::unique_lock lock(m_critSection);
+    lastRegistration = m_lastRegistration;
+  }
   unsigned int eventCount = 0;
   PERIPHERAL_EVENT* pEvents = nullptr;
 
@@ -480,18 +494,21 @@ bool CPeripheralAddon::ProcessEvents(void)
     for (unsigned int i = 0; i < eventCount; i++)
     {
       kodi::addon::PeripheralEvent event(pEvents[i]);
-      if (event.Type() == PERIPHERAL_EVENT_TYPE_DRIVER_MOTION)
+      PeripheralPtr device;
       {
         std::unique_lock lock(m_critSection);
         const auto it = m_peripherals.find(event.PeripheralIndex());
-        if (it != m_peripherals.end())
-          it->second.SetMotionAxis(event.DriverIndex(), event.AxisState());
-        continue;
-      }
+        // A scan may have reused this index while the driver was returning events.
+        if (it == m_peripherals.end() || it->second.registration > lastRegistration)
+          continue;
 
-      PeripheralPtr device = GetPeripheral(event.PeripheralIndex());
-      if (!device)
-        continue;
+        if (event.Type() == PERIPHERAL_EVENT_TYPE_DRIVER_MOTION)
+        {
+          it->second.SetMotionAxis(event.DriverIndex(), event.AxisState());
+          continue;
+        }
+        device = it->second.peripheral;
+      }
 
       switch (device->Type())
       {

@@ -8,7 +8,7 @@
 
 #include "MotionCalibration.h"
 
-#include "spatial/imu/StationaryImuCalibration.h"
+#include "spatial/imu/ImuCalibration.h"
 
 #include <cmath>
 
