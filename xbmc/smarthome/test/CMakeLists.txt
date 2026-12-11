@@ -8,6 +8,7 @@ if(ROS2_FOUND)
                       TestRos2Observation.cpp
                       TestRos2PeripheralBattery.cpp
                       TestRos2PeripheralSubscriber.cpp
+                      TestRos2PoseSubscription.cpp
                       TestRos2SystemHealthManager.cpp
                       TestRos2VehicleSubscriber.cpp)
 endif()

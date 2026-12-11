@@ -20,6 +20,7 @@
 #include "peripherals/devices/Peripheral.h"
 #include "platform/Environment.h"
 #include "smarthome/input/SmartHomeInputManager.h"
+#include "smarthome/ros2/Ros2PoseSubscription.h"
 #include "smarthome/utils/RosNameUtils.h"
 #include "threads/Thread.h"
 #include "utils/log.h"
@@ -227,6 +228,29 @@ PERIPHERALS::PeripheralBattery CRos2Node::GetControllerBattery(const std::string
   const auto it = m_peripheralSubs.find(hostname);
   return it != m_peripheralSubs.end() ? it->second.devices->GetControllerBattery()
                                       : PERIPHERALS::PeripheralBattery{};
+}
+
+std::shared_ptr<SPATIAL::IPoseSource> CRos2Node::SubscribePose(const std::string& address)
+{
+  if (m_node)
+  {
+    try
+    {
+      std::erase_if(m_poseSubscriptions, [](const auto& entry) { return entry.second.expired(); });
+      if (const auto it = m_poseSubscriptions.find(address); it != m_poseSubscriptions.end())
+        return it->second.lock();
+      auto source = SubscribeImuPose(*m_node, address);
+      if (source)
+        m_poseSubscriptions.emplace(address, source);
+      return source;
+    }
+    catch (const rclcpp::exceptions::NameValidationError& error)
+    {
+      CLog::Log(LOGERROR, "Unable to subscribe to pose source '{}': {}", address,
+                error.what());
+    }
+  }
+  return nullptr;
 }
 
 void CRos2Node::RegisterImageTopic(CSmartHomeGuiBridge& guiBridge,
