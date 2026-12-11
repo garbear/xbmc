@@ -22,6 +22,12 @@ struct PeripheralBusGCControllerWrapper;
 
 namespace PERIPHERALS
 {
+struct GCInputEvent
+{
+  kodi::addon::PeripheralEvent event;
+  bool focused;
+};
+
 class CPeripheralBusGCController : public CPeripheralBus
 {
 public:
@@ -54,7 +60,7 @@ public:
 
 private:
   void RefreshBatteries();
-  void GetEvents(std::vector<kodi::addon::PeripheralEvent>& events);
+  void GetEvents(std::vector<GCInputEvent>& events);
   std::unique_ptr<PeripheralBusGCControllerWrapper> m_peripheralGCController;
   std::string GetDeviceLocation(int deviceId);
   bool GetDeviceId(const std::string& deviceLocation, int& deviceId);
