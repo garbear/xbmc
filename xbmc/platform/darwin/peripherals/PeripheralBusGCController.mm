@@ -76,6 +76,19 @@ bool PERIPHERALS::CPeripheralBusGCController::InitializeProperties(CPeripheral& 
 
   auto& joystick = static_cast<CPeripheralJoystick&>(peripheral);
 
+  if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *))
+  {
+    for (GCController* controller in GCController.controllers)
+    {
+      if (controller.playerIndex != deviceId)
+        continue;
+
+      [m_peripheralGCController->callbackClass.input_GC observeMotion:controller
+                                                               source:joystick.MotionSourceId()];
+      break;
+    }
+  }
+
   joystick.SetRequestedPort(deviceId);
   joystick.SetProvider(JOYSTICK_PROVIDER_DARWIN_GCController);
 
@@ -285,19 +298,17 @@ void PERIPHERALS::CPeripheralBusGCController::ProcessEvents()
         break;
     }
   }
-  const auto samples = [m_peripheralGCController->callbackClass.input_GC TakeMotionSamples];
   PeripheralVector joysticks;
   GetPeripheralsWithFeature(joysticks, FEATURE_JOYSTICK);
+  const auto samples = [m_peripheralGCController->callbackClass.input_GC TakeMotionSamples];
   for (const auto& device : joysticks)
   {
     auto& joystick = static_cast<CPeripheralJoystick&>(*device);
-    const auto sample = samples.find(joystick.RequestedPort());
-    if (sample != samples.end())
-    {
-      for (unsigned int axis = 0; axis < sample->second.size(); ++axis)
-        joystick.OnMotion(axis, sample->second[axis]);
-    }
-    joystick.OnInputFrame();
+    const auto it = samples.find(joystick.MotionSourceId());
+    if (it != samples.end())
+      joystick.OnInputFrame(it->second);
+    else
+      joystick.OnInputFrame();
   }
 }
 

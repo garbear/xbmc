@@ -30,16 +30,26 @@
 #include "utils/log.h"
 
 #include <algorithm>
+#include <atomic>
 #include <mutex>
 
 using namespace KODI;
 using namespace JOYSTICK;
 using namespace PERIPHERALS;
+using KODI::JOYSTICK::MotionSample;
+using KODI::JOYSTICK::MotionState;
+
+namespace
+{
+/// @brief The next available source ID for controllers
+std::atomic<uint64_t> nextSource{1};
+} // namespace
 
 CPeripheralJoystick::CPeripheralJoystick(CPeripherals& manager,
                                          const PeripheralScanResult& scanResult,
                                          CPeripheralBus* bus)
   : CPeripheral(manager, scanResult, bus),
+    m_motionSourceId(nextSource.fetch_add(1, std::memory_order_relaxed)),
     m_rumbleGenerator(std::make_unique<CRumbleGenerator>())
 {
   m_features.push_back(FEATURE_JOYSTICK);
@@ -458,28 +468,23 @@ bool CPeripheralJoystick::OnAxisMotion(unsigned int axisIndex, float position)
   return bHandled;
 }
 
-void CPeripheralJoystick::OnMotion(unsigned int motionAxis, float value)
+void CPeripheralJoystick::OnInputFrame(std::span<const MotionSample> samples)
 {
   std::unique_lock lock(m_handlerMutex);
 
-  if (motionAxis < m_motion.accelerometer.size())
-    m_motion.accelerometer[motionAxis] = value;
-  else if (motionAxis - m_motion.accelerometer.size() < m_motion.gyroscope.size())
-    m_motion.gyroscope[motionAxis - m_motion.accelerometer.size()] = value;
-  else
+  if (!m_connected)
     return;
-
-  m_motionChanged = true;
-}
-
-void CPeripheralJoystick::OnInputFrame(void)
-{
-  std::unique_lock lock(m_handlerMutex);
 
   // Neutral while controllers are disabled or Kodi is in the background, as
   // the other input is centred or held back then
   const bool live =
       m_manager.GetInputManager().IsControllerEnabled() && g_application.IsAppFocused();
+  if (!samples.empty())
+  {
+    m_motion = samples.back().state;
+    m_motionChanged = true;
+  }
+
   if (live && m_motionChanged)
   {
     m_motionChanged = false;
@@ -498,6 +503,15 @@ void CPeripheralJoystick::OnInputFrame(void)
 
   for (auto& it : m_driverHandlers)
     it.handler->OnInputFrame();
+}
+
+void CPeripheralJoystick::OnDeviceRemoved()
+{
+  {
+    std::unique_lock lock(m_handlerMutex);
+    m_connected = false;
+  }
+  CPeripheral::OnDeviceRemoved();
 }
 
 bool CPeripheralJoystick::SetMotorState(unsigned int motorIndex, float magnitude)
