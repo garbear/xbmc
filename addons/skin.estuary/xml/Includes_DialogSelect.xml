@@ -58,7 +58,7 @@
 						<height>110</height>
 						<texture>$VAR[InfoWallThumbVar]</texture>
 						<aspectratio>keep</aspectratio>
-						<visible>!ListItem.Property(PVR.IsRecordingTimer) + !ListItem.Property(PVR.IsRemindingTimer)</visible>
+						<visible>!ListItem.Property(PVR.IsRecordingTimer) + !ListItem.Property(PVR.IsRemindingTimer) + [!String.StartsWith(ListItem.FilenameAndPath,peripherals://) | String.IsEmpty(ListItem.Art(icon))]</visible>
 					</control>
 					<control type="image">
 						<left>27</left>
@@ -126,7 +126,7 @@
 						<height>110</height>
 						<texture>$VAR[InfoWallThumbVar]</texture>
 						<aspectratio>keep</aspectratio>
-						<visible>!ListItem.Property(PVR.IsRecordingTimer) + !ListItem.Property(PVR.IsRemindingTimer)</visible>
+						<visible>!ListItem.Property(PVR.IsRecordingTimer) + !ListItem.Property(PVR.IsRemindingTimer) + [!String.StartsWith(ListItem.FilenameAndPath,peripherals://) | String.IsEmpty(ListItem.Art(icon))]</visible>
 					</control>
 					<control type="image">
 						<left>27</left>

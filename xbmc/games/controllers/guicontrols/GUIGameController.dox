@@ -10,7 +10,7 @@ joysticks, keyboards, mice, lightguns, etc.
 
 In v21 Omega, the control was expanded to give skinners more control over how
 it behaves, including manually specifying a controller to show, allowing for
-a fallback image, and applying a highlighting diffuse effect when the underlying
+a skin-supplied image, and applying a highlighting diffuse effect when the underlying
 controller is active.
 
 
@@ -36,14 +36,17 @@ The [default control](http://kodi.wiki/view/Default_Control_Tags) tags are
 applicable to this control. Note that each tag is lower case only. This is
 important, as xml tags are case-sensitive.
 
-In v21 and above, the control derives from an \ref Image_Control "Image Control"
-to allow for a fallback texture. All tags and attributes for images can be used,
-and any game-specific tags will cause the texture to be overridden.
+The control derives from \ref Image_Control "Image Control". An explicit
+<tt>&lt;texture&gt;</tt> supplies the displayed image, including when its
+InfoLabel changes or a controller profile is selected. Omit it to display
+the controller profile image.
 
-The game-specific tags added in v21 are:
+Game controller tags
 
 | Tag                | Description                                                   |
 |-------------------:|:--------------------------------------------------------------|
+| posesource         | An exact `peripherals://` device path or a provider-specific pose source. Supports InfoLabels. The image follows fresh physical attitude, including while Kodi is unfocused. An empty, missing or stale source displays the ordinary image. Omit this tag to use controller-specific neutral tilt and heading return for the selected device or game port while controller input is active.
+| posefit            | Set to true to keep the projected image inside its control bounds. Defaults to false.
 | controllerid       | The add-on ID of the controller profile to render, e.g. <b>`game.controller.snes`</b>.
 | controllerdiffuse  | A diffuse color used to highlight the controller when activity is detected on the in-game port or on the underlying peripheral held by the user.
 | controlleraddress  | The in-game "address" of the controller, e.g. <b>`/1/game.controller.snes`</b> for a SNES controller connected to console port 1. Used to highlight the controller on port activity. Overrides <b>`<controllerid>`</b> and <b>`<portaddress>`</b>.
