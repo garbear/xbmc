@@ -13,6 +13,7 @@ namespace KODI
 namespace SMART_HOME
 {
 class IPropertyHUD;
+class IVehicleHUD;
 
 class IRos2
 {
@@ -31,6 +32,7 @@ public:
 
   // GUI interface
   virtual IPropertyHUD* GetPropertyHUD() const = 0;
+  virtual IVehicleHUD* GetVehicleHUD() const = 0;
 };
 } // namespace SMART_HOME
 } // namespace KODI
