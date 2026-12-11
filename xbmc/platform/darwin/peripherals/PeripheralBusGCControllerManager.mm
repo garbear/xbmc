@@ -8,6 +8,7 @@
 
 #import "PeripheralBusGCControllerManager.h"
 
+#include "application/Application.h"
 #include "peripherals/PeripheralTypes.h"
 #include "utils/StringUtils.h"
 #include "utils/log.h"
@@ -23,8 +24,8 @@
 @implementation CBPeripheralBusGCControllerManager
 {
   PERIPHERALS::CPeripheralBusGCController* parentClass;
-  std::vector<kodi::addon::PeripheralEvent> m_digitalEvents;
-  std::vector<kodi::addon::PeripheralEvent> m_axisEvents;
+  std::vector<PERIPHERALS::GCInputEvent> m_digitalEvents;
+  std::vector<PERIPHERALS::GCInputEvent> m_axisEvents;
   CCriticalSection m_eventMutex;
 }
 
@@ -68,21 +69,23 @@
 {
   std::unique_lock lock(m_eventMutex);
 
-  m_digitalEvents.emplace_back(event);
+  const bool focused = g_application.IsAppFocused();
+  if (focused || event.ButtonState() == JOYSTICK_STATE_BUTTON_UNPRESSED)
+    m_digitalEvents.push_back({event, focused});
 }
 
 - (void)SetAxisEvent:(kodi::addon::PeripheralEvent)event
 {
   std::unique_lock lock(m_eventMutex);
 
-  m_axisEvents.emplace_back(event);
+  m_axisEvents.push_back({event, g_application.IsAppFocused()});
 }
 
 #pragma mark - GetEvents
 
-- (std::vector<kodi::addon::PeripheralEvent>)GetAxisEvents
+- (std::vector<PERIPHERALS::GCInputEvent>)GetAxisEvents
 {
-  std::vector<kodi::addon::PeripheralEvent> events;
+  std::vector<PERIPHERALS::GCInputEvent> events;
   std::unique_lock lock(m_eventMutex);
 
   for (unsigned int i = 0; i < m_axisEvents.size(); i++)
@@ -93,19 +96,20 @@
   return events;
 }
 
-- (std::vector<kodi::addon::PeripheralEvent>)GetButtonEvents
+- (std::vector<PERIPHERALS::GCInputEvent>)GetButtonEvents
 {
-  std::vector<kodi::addon::PeripheralEvent> events;
+  std::vector<PERIPHERALS::GCInputEvent> events;
 
   std::unique_lock lock(m_eventMutex);
   // Only report a single event per button (avoids dropping rapid presses)
-  std::vector<kodi::addon::PeripheralEvent> repeatButtons;
+  std::vector<PERIPHERALS::GCInputEvent> repeatButtons;
 
   for (const auto& digitalEvent : m_digitalEvents)
   {
-    auto HasButton = [&digitalEvent](const auto& event) {
-      if (event.Type() == PERIPHERAL_EVENT_TYPE_DRIVER_BUTTON)
-        return event.DriverIndex() == digitalEvent.DriverIndex();
+    auto HasButton = [&digitalEvent](const auto& queued)
+    {
+      if (queued.event.Type() == PERIPHERAL_EVENT_TYPE_DRIVER_BUTTON)
+        return queued.event.DriverIndex() == digitalEvent.event.DriverIndex();
       return false;
     };
 

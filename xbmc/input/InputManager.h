@@ -19,6 +19,7 @@
 #include "utils/Observer.h"
 #include "windowing/XBMC_events.h"
 
+#include <atomic>
 #include <map>
 #include <memory>
 #include <string>
@@ -325,7 +326,7 @@ private:
   std::unique_ptr<KODI::KEYBOARD::IKeyboardDriverHandler> m_keyboardEasterEgg;
 
   // Input state
-  bool m_enableController = true;
+  std::atomic_bool m_enableController{true};
 
   // Settings
   static const std::string SETTING_INPUT_ENABLE_CONTROLLER;
