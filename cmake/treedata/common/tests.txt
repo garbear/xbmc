@@ -52,6 +52,7 @@ xbmc/rendering/capture/test       test/rendering_capture
 xbmc/settings/test                test/settings
 xbmc/settings/lib/test            test/lib/settings
 xbmc/spatial/test                 test/spatial
+xbmc/spatial/imu/test             test/spatial_imu
 xbmc/test                         test
 xbmc/threads/test                 test/threads
 xbmc/utils/i18n/test              test/utils/i18n

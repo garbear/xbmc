@@ -34,6 +34,7 @@ xbmc/resources                                  resources
 xbmc/speech                                     speech
 xbmc/storage                                    storage
 xbmc/spatial                                    spatial
+xbmc/spatial/imu                                spatial_imu
 xbmc/threads                                    threads
 xbmc/utils                                      utils
 xbmc/utils/guilib                               utils_guilib
