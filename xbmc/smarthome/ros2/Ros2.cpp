@@ -89,6 +89,11 @@ PERIPHERALS::PeripheralBattery CRos2::GetControllerBattery(const std::string& ho
   return m_node ? m_node->GetControllerBattery(hostname) : PERIPHERALS::PeripheralBattery{};
 }
 
+std::shared_ptr<SPATIAL::IPoseSource> CRos2::SubscribePose(const std::string& address)
+{
+  return m_node ? m_node->SubscribePose(address) : nullptr;
+}
+
 void CRos2::RegisterImageTopic(const ImageSubscriptionKey& subscription)
 {
   if (!m_node)

@@ -55,7 +55,9 @@
 #include "pvr/guilib/GUIEPGGridContainer.h"
 #include "resources/LocalizeStrings.h"
 #include "resources/ResourcesComponent.h"
+#include "smarthome/SmartHomeServices.h"
 #include "smarthome/guicontrols/GUICameraControl.h"
+#include "smarthome/ros2/IRos2.h"
 #include "utils/CharsetConverter.h"
 #include "utils/RssManager.h"
 #include "utils/StringUtils.h"
@@ -1734,7 +1736,12 @@ CGUIControl* CGUIControlFactory::Create(int parentID,
       {
         GUIINFO::CGUIInfoLabel poseSource;
         GetInfoLabelFromElement(source, poseSource, parentID);
-        gcontrol->SetPoseSource(poseSource);
+        gcontrol->SetPoseSource(poseSource,
+                                [](const std::string& address)
+                                {
+                                  auto* ros = CServiceBroker::GetSmartHomeServices().Ros2();
+                                  return ros ? ros->SubscribePose(address) : nullptr;
+                                });
       }
       bool poseFit = false;
       XMLUtils::GetBoolean(pControlNode, "posefit", poseFit);
