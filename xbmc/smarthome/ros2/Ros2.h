@@ -20,20 +20,34 @@ namespace SMART_HOME
 {
 
 class CRos2Node;
+class CSmartHomeGuiManager;
+class CSmartHomeInputManager;
 
 class CRos2 : public IRos2
 {
 public:
-  explicit CRos2(std::vector<std::string> cmdLineArgs);
+  CRos2(CSmartHomeGuiManager& guiManager,
+        CSmartHomeInputManager& inputManager,
+        std::vector<std::string> cmdLineArgs);
   ~CRos2() override;
 
   // Implementation of IRos2
   void Initialize() override;
   void Deinitialize() override;
+  std::shared_ptr<const PERIPHERALS::CPeripheral> GetRemotePeripheral(
+      const std::string& hostname, const std::string& address) const override;
+  PERIPHERALS::PeripheralBattery GetControllerBattery(const std::string& hostname) const override;
+  void RegisterImageTopic(const ImageSubscriptionKey& subscription) override;
+  void UnregisterImageTopic(const ImageSubscriptionKey& subscription) override;
+  ISystemHealthHUD* GetSystemHealthHUD() const override;
+  IPowerMeterHUD* GetPowerMeterHUD() const override;
   virtual IVehicleHUD* GetVehicleHUD() const override;
+  void FrameMove() override;
 
 private:
   // Construction parameters
+  CSmartHomeGuiManager& m_guiManager;
+  CSmartHomeInputManager& m_inputManager;
   std::vector<std::string> m_cmdLineArgs;
 
   // ROS parameters

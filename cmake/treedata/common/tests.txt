@@ -51,8 +51,8 @@ xbmc/pvr/epg/test                 test/pvrepg
 xbmc/rendering/capture/test       test/rendering_capture
 xbmc/settings/test                test/settings
 xbmc/settings/lib/test            test/lib/settings
-xbmc/smarthome/utils/test         test/smarthome/utils
 xbmc/smarthome/test               test/smarthome
+xbmc/smarthome/utils/test         test/smarthome/utils
 xbmc/spatial/test                 test/spatial
 xbmc/spatial/imu/test             test/spatial_imu
 xbmc/test                         test
