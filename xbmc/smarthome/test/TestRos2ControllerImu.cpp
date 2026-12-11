@@ -8,12 +8,15 @@
 
 #include "ServiceBroker.h"
 #include "application/Application.h"
+#include "games/controllers/spatial/ControllerAnimation.h"
+#include "guilib/GUIImageTransform.h"
 #include "input/InputManager.h"
 #include "input/spatial/MotionSample.h"
 #include "peripherals/Peripherals.h"
 #include "peripherals/devices/PeripheralJoystick.h"
 #include "smarthome/ros2/Ros2ControllerImu.h"
 #include "smarthome/ros2/Ros2Observation.h"
+#include "smarthome/ros2/Ros2PoseSubscription.h"
 
 #include <array>
 #include <chrono>
@@ -54,13 +57,16 @@ TEST(TestRos2ControllerImu, PublishesEachPhysicalSampleAcrossFocusChanges)
     } while (std::chrono::steady_clock::now() < deadline);
     return false;
   };
-  ASSERT_TRUE(wait([&] { return publisher->get_subscription_count() == 1; }));
+  const std::string frame = "host/joystick/1";
+  const std::string topic = publisher->get_topic_name();
+  auto hudSource = SubscribeImuPose(*node, "ros-imu://" + topic + "#" + frame);
+  ASSERT_TRUE(hudSource);
+  ASSERT_TRUE(wait([&] { return publisher->get_subscription_count() == 2; }));
 
   CInputManager input;
   PERIPHERALS::CPeripherals peripherals(input, CServiceBroker::GetGameControllerManager());
   auto stick = std::make_shared<PERIPHERALS::CPeripheralJoystick>(
       peripherals, PERIPHERALS::PeripheralScanResult{}, nullptr);
-  const std::string frame = "host/joystick/1";
   CRos2ControllerImu observer(stick, node->get_clock(), publisher, frame);
 
   const auto start = std::chrono::steady_clock::now() - 300ms;
@@ -98,4 +104,22 @@ TEST(TestRos2ControllerImu, PublishesEachPhysicalSampleAcrossFocusChanges)
     const auto dt = RosHeaderTime(msg.header.stamp) - RosHeaderTime(messages.front().header.stamp);
     EXPECT_EQ(dt, offsets[i]);
   }
+
+  const auto lastAcquisition = RosHeaderTime(messages.back().header.stamp);
+  ASSERT_TRUE(wait(
+      [&]
+      {
+        const auto pose = hudSource->GetPoseSample();
+        return pose && pose->stamp.acquired && pose->stamp.acquired->ticks == lastAcquisition;
+      }));
+  const auto imageTransform = [](const SPATIAL::PoseSample& sample)
+  {
+    const auto rotation = GAME::CControllerAnimation::PhysicalRotation(sample, sample.stamp.received);
+    return GUILIB::ImageRotation(rotation, {120, 75}, 1.2f);
+  };
+  const auto localImage = imageTransform(*poses.back());
+  const auto hudImage = imageTransform(*hudSource->GetPoseSample());
+  for (size_t row = 0; row < 3; ++row)
+    for (size_t column = 0; column < 4; ++column)
+      EXPECT_NEAR(localImage.m[row][column], hudImage.m[row][column], 1e-5f);
 }

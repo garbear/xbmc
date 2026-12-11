@@ -21,6 +21,11 @@ struct PeripheralBattery;
 
 namespace KODI
 {
+namespace SPATIAL
+{
+class IPoseSource;
+}
+
 namespace SMART_HOME
 {
 class IPropertyHUD;
@@ -59,6 +64,7 @@ public:
       const std::string& hostname) const = 0;
 
   // GUI interface
+  virtual std::shared_ptr<SPATIAL::IPoseSource> SubscribePose(const std::string& address) = 0;
   virtual void RegisterImageTopic(const ImageSubscriptionKey& subscription) = 0;
   virtual void UnregisterImageTopic(const ImageSubscriptionKey& subscription) = 0;
   virtual IPropertyHUD* GetPropertyHUD() const = 0;

@@ -7,6 +7,7 @@ if (ROS2_FOUND)
                       Ros2Node.cpp
                       Ros2NowPlayingPublisher.cpp
                       Ros2Observation.cpp
+                      Ros2PoseSubscription.cpp
                       Ros2PeripheralSubscriber.cpp
                       Ros2PowerMeterManager.cpp
                       Ros2PowerMeterSubscriber.cpp
@@ -25,6 +26,7 @@ if (ROS2_FOUND)
                       Ros2Node.h
                       Ros2NowPlayingPublisher.h
                       Ros2Observation.h
+                      Ros2PoseSubscription.h
                       Ros2PeripheralSubscriber.h
                       Ros2PowerMeterManager.h
                       Ros2PowerMeterSubscriber.h
