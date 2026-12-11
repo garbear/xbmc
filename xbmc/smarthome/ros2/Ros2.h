@@ -37,6 +37,7 @@ public:
   std::shared_ptr<const PERIPHERALS::CPeripheral> GetRemotePeripheral(
       const std::string& hostname, const std::string& address) const override;
   PERIPHERALS::PeripheralBattery GetControllerBattery(const std::string& hostname) const override;
+  std::shared_ptr<SPATIAL::IPoseSource> SubscribePose(const std::string& address) override;
   void RegisterImageTopic(const ImageSubscriptionKey& subscription) override;
   void UnregisterImageTopic(const ImageSubscriptionKey& subscription) override;
   IPropertyHUD* GetPropertyHUD() const override;
