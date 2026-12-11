@@ -15,12 +15,34 @@
 				<param name="header_id" value="1" />
 			</include>
 			<control type="textbox" id="9">
+				<visible>String.IsEmpty(Window(yesnodialog).Property(MotionCalibration.Icon))</visible>
 				<left>30</left>
 				<top>82</top>
 				<width>855</width>
 				<height>165</height>
 				<label></label>
 				<autoscroll time="3000" delay="4000" repeat="5000">true</autoscroll>
+			</control>
+			<control type="group">
+				<visible>!String.IsEmpty(Window(yesnodialog).Property(MotionCalibration.Icon))</visible>
+				<control type="textbox">
+					<left>30</left>
+					<top>82</top>
+					<width>510</width>
+					<height>165</height>
+					<label>$INFO[Control.GetLabel(9)]</label>
+					<autoscroll time="3000" delay="4000" repeat="5000">true</autoscroll>
+				</control>
+				<control type="gamecontroller">
+					<right>115</right>
+					<top>110</top>
+					<width>136</width>
+					<height>136</height>
+					<aspectratio>keep</aspectratio>
+					<motionframe border="1,2,1,1" infill="false" subpixel="true" colordiffuse="AD9CE4EC">colors/white.png</motionframe>
+					<texture colordiffuse="A8FFFFFF">$INFO[Window(yesnodialog).Property(MotionCalibration.Icon)]</texture>
+					<peripherallocation>$INFO[Window(yesnodialog).Property(MotionCalibration.Device)]</peripherallocation>
+				</control>
 			</control>
 			<control type="progress" id="20">
 				<left>30</left>
