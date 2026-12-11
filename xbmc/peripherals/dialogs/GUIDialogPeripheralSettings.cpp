@@ -130,7 +130,10 @@ void CGUIDialogPeripheralSettings::UpdateIcon(const GAME::ControllerPtr& control
   GAME::CGUIGameController* control =
       dynamic_cast<GAME::CGUIGameController*>(GetControl(CONTROL_ID_PERIPHERAL_ICON));
   if (control != nullptr)
+  {
     control->SetFileName(controller ? controller->Layout().ImagePath() : "");
+    control->SetDeviceLocation(controller && m_item ? m_item->GetPath() : "");
+  }
 }
 
 bool CGUIDialogPeripheralSettings::Save()

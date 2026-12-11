@@ -1,4 +1,5 @@
 set(SOURCES TestControllerDigest.cpp
+            TestControllerAnimation.cpp
             TestControllerTreeXML.cpp
 )
 

@@ -205,7 +205,25 @@ bool CAgentInput::OnButtonPress(MOUSE::BUTTON_ID button)
 PERIPHERALS::PeripheralVector CAgentInput::GetAgentPeripherals() const
 {
   std::lock_guard<std::mutex> lock(m_controllerMutex);
-  return m_agentPeripherals;
+
+  PERIPHERALS::PeripheralVector devices;
+  for (const auto& [port, peripheral] : m_agentPeripherals)
+    devices.push_back(peripheral);
+
+  return devices;
+}
+
+PERIPHERALS::PeripheralPtr CAgentInput::GetPortPeripheral(const std::string& portAddress) const
+{
+  std::lock_guard lock(m_controllerMutex);
+
+  for (const auto& [port, peripheral] : m_agentPeripherals)
+  {
+    if (port == portAddress)
+      return peripheral;
+  }
+
+  return {};
 }
 
 void CAgentInput::CheckBatteries()
@@ -426,11 +444,11 @@ void CAgentInput::ProcessJoysticks(PERIPHERALS::EventLockHandlePtr& inputHandlin
   for (const auto& [inputProvider, joystick] : m_portMap)
     portPeripherals[joystick->GetPortAddress()] = joystick->GetSource();
 
-  PERIPHERALS::PeripheralVector agentPeripherals;
+  decltype(m_agentPeripherals) agentPeripherals;
   for (const std::string& portAddress : GetGameInputPorts())
   {
     const auto it = portPeripherals.find(portAddress);
-    agentPeripherals.emplace_back(it != portPeripherals.end() ? it->second : nullptr);
+    agentPeripherals.emplace_back(portAddress, it != portPeripherals.end() ? it->second : nullptr);
   }
   {
     std::lock_guard<std::mutex> lock(m_controllerMutex);

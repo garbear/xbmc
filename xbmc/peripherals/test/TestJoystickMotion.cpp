@@ -145,6 +145,7 @@ TEST(TestJoystickMotion, BatchedSamplesAndReplaysKeepRawInputAndPoseIndependent)
                          MotionSample{turn, end - 100ms, true}, MotionSample{level, end, true}};
 
   EXPECT_FALSE(stick.GetPose());
+  EXPECT_TRUE(stick.GetIconRotation().SameRotation({}));
   stick.OnInputFrame(batch);
   stick.RegisterJoystickDriverHandler(&handler, true);
   stick.OnInputFrame();
@@ -280,6 +281,7 @@ TEST(TestJoystickMotion, IncompleteSensorsAndIndependentConnections)
   ASSERT_TRUE(tilt);
   EXPECT_EQ(tilt->stamp.received, gravityOnly.front().time);
   EXPECT_EQ(tilt->up, (SPATIAL::PoseVector{0.0, 1.0, 0.0}));
+  EXPECT_TRUE(first.GetIconRotation().SameRotation({}));
   const MotionState turn{level.accelerometer, {0, 1, 0}};
   const std::array reports{MotionSample{level, now - 100ms, true}, MotionSample{turn, now, true}};
   second.OnInputFrame(reports);
@@ -287,11 +289,16 @@ TEST(TestJoystickMotion, IncompleteSensorsAndIndependentConnections)
   ASSERT_TRUE(pose);
   EXPECT_FALSE(pose->pose.estimate.Position());
   EXPECT_FALSE(pose->pose.stamp.acquired);
+  const auto icon = second.GetIconRotation(now);
+  EXPECT_FALSE(icon.SameRotation({}));
+  EXPECT_TRUE(icon.SameRotation(second.GetIconRotation(now)));
   EXPECT_EQ(pose->pose.stamp.sequence, second.GetPose()->pose.stamp.sequence);
   const std::array firstReports{MotionSample{level, CControllerPose::Clock::now(), true}};
   first.OnInputFrame(firstReports);
   ASSERT_TRUE(first.GetPose());
   EXPECT_NE(first.GetPose()->pose.stamp.source, pose->pose.stamp.source);
+  EXPECT_TRUE(first.GetIconRotation().SameRotation({}));
+  EXPECT_TRUE(icon.SameRotation(second.GetIconRotation(now)));
   second.OnDeviceRemoved();
   second.OnInputFrame(reports);
   EXPECT_FALSE(second.GetPose());
