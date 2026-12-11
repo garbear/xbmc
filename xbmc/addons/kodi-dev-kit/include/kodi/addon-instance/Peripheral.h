@@ -560,6 +560,31 @@ public:
   }
   //----------------------------------------------------------------------------
 
+  /// @brief Read the stored motion calibration, returning PERIPHERAL_ERROR_NOT_FOUND if absent.
+  virtual PERIPHERAL_ERROR GetMotionCalibration(const kodi::addon::Joystick& joystick,
+                                                JOYSTICK_MOTION_CALIBRATION& calibration)
+  {
+    return PERIPHERAL_ERROR_NOT_IMPLEMENTED;
+  }
+
+  /// @brief Persist or clear (nullptr) the motion calibration independently of pending button maps.
+  virtual PERIPHERAL_ERROR SetMotionCalibration(const kodi::addon::Joystick& joystick,
+                                                const JOYSTICK_MOTION_CALIBRATION* calibration)
+  {
+    return PERIPHERAL_ERROR_NOT_IMPLEMENTED;
+  }
+
+  /// @brief Resolve the requested profile using native game.controller.default bindings as a
+  /// read-only fallback for unmapped features and primitives.
+  virtual PERIPHERAL_ERROR GetFeaturesWithDefaults(
+      const kodi::addon::Joystick& joystick,
+      const std::string& controllerId,
+      const std::vector<kodi::addon::JoystickFeature>& defaultFeatures,
+      std::vector<kodi::addon::JoystickFeature>& features)
+  {
+    return PERIPHERAL_ERROR_NOT_IMPLEMENTED;
+  }
+
   ///@}
 
   //============================================================================
@@ -678,6 +703,12 @@ private:
     // An older Kodi's table ends before this entry
     if (IsInstanceAPIVersionAtLeast(3, 1, 0))
       instance->peripheral->toAddon->get_joystick_battery = ADDON_GetJoystickBattery;
+    if (IsInstanceAPIVersionAtLeast(3, 2, 0))
+    {
+      instance->peripheral->toAddon->get_motion_calibration = ADDON_GetMotionCalibration;
+      instance->peripheral->toAddon->set_motion_calibration = ADDON_SetMotionCalibration;
+      instance->peripheral->toAddon->get_features_with_defaults = ADDON_GetFeaturesWithDefaults;
+    }
 
     m_instanceData = instance->peripheral;
     m_instanceData->toAddon->addonInstance = this;
@@ -982,6 +1013,60 @@ private:
 
     return static_cast<CInstancePeripheral*>(addonInstance->toAddon->addonInstance)
         ->GetJoystickBattery(index, *battery);
+  }
+
+  inline static PERIPHERAL_ERROR ADDON_GetMotionCalibration(
+      const AddonInstance_Peripheral* instance,
+      const JOYSTICK_INFO* joystick,
+      JOYSTICK_MOTION_CALIBRATION* calibration)
+  {
+    if (!instance || !joystick || !calibration)
+      return PERIPHERAL_ERROR_INVALID_PARAMETERS;
+
+    return static_cast<CInstancePeripheral*>(instance->toAddon->addonInstance)
+        ->GetMotionCalibration(kodi::addon::Joystick(*joystick), *calibration);
+  }
+
+  inline static PERIPHERAL_ERROR ADDON_SetMotionCalibration(
+      const AddonInstance_Peripheral* instance,
+      const JOYSTICK_INFO* joystick,
+      const JOYSTICK_MOTION_CALIBRATION* calibration)
+  {
+    if (!instance || !joystick)
+      return PERIPHERAL_ERROR_INVALID_PARAMETERS;
+
+    return static_cast<CInstancePeripheral*>(instance->toAddon->addonInstance)
+        ->SetMotionCalibration(kodi::addon::Joystick(*joystick), calibration);
+  }
+
+  inline static PERIPHERAL_ERROR ADDON_GetFeaturesWithDefaults(
+      const AddonInstance_Peripheral* instance,
+      const JOYSTICK_INFO* joystick,
+      const char* controllerId,
+      unsigned int defaultFeatureCount,
+      const JOYSTICK_FEATURE* defaultFeatures,
+      unsigned int* featureCount,
+      JOYSTICK_FEATURE** features)
+  {
+    if (!instance || !joystick || !controllerId || (defaultFeatureCount && !defaultFeatures) ||
+        !featureCount || !features)
+      return PERIPHERAL_ERROR_INVALID_PARAMETERS;
+
+    std::vector<kodi::addon::JoystickFeature> defaults;
+    defaults.reserve(defaultFeatureCount);
+    for (unsigned int i = 0; i < defaultFeatureCount; ++i)
+      defaults.emplace_back(defaultFeatures[i]);
+
+    std::vector<kodi::addon::JoystickFeature> result;
+    const auto error = static_cast<CInstancePeripheral*>(instance->toAddon->addonInstance)
+                           ->GetFeaturesWithDefaults(kodi::addon::Joystick(*joystick), controllerId,
+                                                     defaults, result);
+    if (error == PERIPHERAL_NO_ERROR)
+    {
+      *featureCount = static_cast<unsigned int>(result.size());
+      kodi::addon::JoystickFeatures::ToStructs(result, features);
+    }
+    return error;
   }
 
   AddonInstance_Peripheral* m_instanceData;
