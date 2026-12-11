@@ -13,10 +13,13 @@
 #include "games/controllers/ControllerTypes.h"
 #include "input/joysticks/JoystickTypes.h"
 #include "input/joysticks/interfaces/IDriverReceiver.h"
+#include "input/spatial/MotionSample.h"
 #include "threads/CriticalSection.h"
 
+#include <cstdint>
 #include <future>
 #include <memory>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -74,11 +77,12 @@ public:
   bool OnButtonMotion(unsigned int buttonIndex, bool bPressed);
   bool OnHatMotion(unsigned int hatIndex, KODI::JOYSTICK::HAT_STATE state);
   bool OnAxisMotion(unsigned int axisIndex, float position);
-  void OnMotion(unsigned int motionAxis, float value);
-  void OnInputFrame(void);
+  void OnInputFrame(std::span<const KODI::INPUT::MotionSample> samples = {});
+  uint64_t MotionSourceId() const { return m_motionSourceId; }
   float FilterAxis(unsigned int axisIndex, float position, int& center, unsigned int& range) const;
   bool WantsInputReports();
   void OnInputReport(const KODI::JOYSTICK::JoystickInputReport& report);
+  void ReleaseControllerInput() override;
 
   // implementation of IDriverReceiver
   bool SetMotorState(unsigned int motorIndex, float magnitude) override;
@@ -140,7 +144,9 @@ protected:
   unsigned int m_axisCount = 0;
   unsigned int m_motorCount = 0;
   bool m_supportsPowerOff = false;
+  const uint64_t m_motionSourceId;
   KODI::INPUT::MotionState m_motion;
+  bool m_connected{true};
   bool m_motionChanged = false;
   bool m_motionNeutral = true; // Whether handlers last got neutral motion, or none
   CDateTime m_lastActive;

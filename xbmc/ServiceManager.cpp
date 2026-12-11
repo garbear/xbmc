@@ -98,6 +98,7 @@ bool CServiceManager::InitForTesting()
     CLog::Log(LOGFATAL, "CServiceManager::{}: Unable to start CAddonMgr", __FUNCTION__);
     return false;
   }
+  m_gameControllerManager = std::make_unique<GAME::CControllerManager>(*m_addonMgr);
   m_dataCacheCore = std::make_unique<CDataCacheCore>();
 
   m_extsMimeSupportList = std::make_unique<ADDONS::CExtsMimeSupportList>(*m_addonMgr);
@@ -141,6 +142,7 @@ void CServiceManager::DeinitTesting()
   m_fileExtensionProvider->Deinitialize();
   m_extsMimeSupportList.reset();
   m_dataCacheCore.reset();
+  m_gameControllerManager.reset();
   m_binaryAddonManager.reset();
   m_addonMgr.reset();
   m_databaseManager.reset();

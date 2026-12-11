@@ -1,7 +1,10 @@
-set(SOURCES MotionCalibration.cpp
+set(SOURCES ControllerMotionBuffer.cpp
+            MotionCalibration.cpp
 )
 
-set(HEADERS MotionCalibration.h
+set(HEADERS ControllerMotionBuffer.h
+            MotionCalibration.h
+            MotionSample.h
             MotionState.h
 )
 
