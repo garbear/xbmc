@@ -348,13 +348,13 @@ bool CGUIConfigurationWizard::MapPrimitive(JOYSTICK::IButtonMap* buttonMap,
           if (primitive.Type() != PRIMITIVE_TYPE::RELATIVE_POINTER)
             OnMotion(buttonMap);
 
-          m_inputEvent.Set();
-
+          std::unique_lock lock(m_stateMutex);
           if (m_location.empty())
           {
             m_location = buttonMap->Location();
             m_bIsKeyboard = (primitive.Type() == PRIMITIVE_TYPE::KEY);
           }
+          m_inputEvent.Set();
         }
       }
     }
@@ -453,14 +453,20 @@ bool CGUIConfigurationWizard::OnAction(unsigned int actionId)
   return bHandled;
 }
 
+std::string CGUIConfigurationWizard::MappingLocation() const
+{
+  std::unique_lock lock(m_stateMutex);
+  return m_location;
+}
+
 bool CGUIConfigurationWizard::IsMapping() const
 {
-  return !m_location.empty();
+  return !MappingLocation().empty();
 }
 
 bool CGUIConfigurationWizard::IsMapping(const std::string& location) const
 {
-  return m_location == location;
+  return MappingLocation() == location;
 }
 
 void CGUIConfigurationWizard::InstallHooks(void)

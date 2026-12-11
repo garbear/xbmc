@@ -118,6 +118,11 @@ bool CGUIControllerWindow::OnMessage(CGUIMessage& message)
         ResetController();
         bHandled = true;
       }
+      else if (controlId == CONTROL_CALIBRATE_MOTION && m_featureList)
+      {
+        m_featureList->CalibrateMotion();
+        bHandled = true;
+      }
       else if (controlId == CONTROL_HELP_BUTTON)
       {
         ShowHelp();

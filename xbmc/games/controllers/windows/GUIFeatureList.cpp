@@ -19,6 +19,7 @@
 #include "games/controllers/guicontrols/GUIFeatureFactory.h"
 #include "games/controllers/guicontrols/GUIFeatureTranslator.h"
 #include "games/controllers/input/PhysicalFeature.h"
+#include "games/controllers/spatial/ControllerMotionCalibration.h"
 #include "guilib/GUIButtonControl.h"
 #include "guilib/GUIControlGroupList.h"
 #include "guilib/GUIImage.h"
@@ -61,6 +62,11 @@ bool CGUIFeatureList::Initialize(void)
     m_guiFeatureSeparator->SetVisible(false);
 
   return m_guiList != nullptr && m_guiButtonTemplate != nullptr;
+}
+
+void CGUIFeatureList::CalibrateMotion()
+{
+  CalibrateControllerMotion(m_controller, m_wizard->MappingLocation());
 }
 
 void CGUIFeatureList::Deinitialize(void)
