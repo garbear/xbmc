@@ -29,7 +29,9 @@ namespace KODI
 namespace SMART_HOME
 {
 class CRos2PropertyManager;
+class CRos2VehicleManager;
 class IPropertyHUD;
+class IVehicleHUD;
 
 class CRos2Node : public IRunnable
 {
@@ -43,6 +45,7 @@ public:
 
   // GUI interface
   IPropertyHUD* GetPropertyHUD() const;
+  IVehicleHUD* GetVehicleHUD() const;
 
 private:
   // Implementation of IRunnable
@@ -56,6 +59,7 @@ private:
   std::shared_ptr<rclcpp::Node> m_node;
 
   std::unique_ptr<CRos2PropertyManager> m_propertyManager;
+  std::unique_ptr<CRos2VehicleManager> m_vehicleManager;
 
   // Threading parameters
   std::unique_ptr<CThread> m_thread;

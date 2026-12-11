@@ -573,6 +573,14 @@ constexpr uint32_t SLIDESHOW_ISVIDEO                 = 803;
 
 // Smart Home infolabels
 constexpr uint32_t SMARTHOME_PROPERTY                = 851;
+constexpr uint32_t SMARTHOME_ROLL                    = 864;
+constexpr uint32_t SMARTHOME_ROLL_STD_DEV            = 865;
+constexpr uint32_t SMARTHOME_PITCH                   = 866;
+constexpr uint32_t SMARTHOME_PITCH_STD_DEV           = 867;
+constexpr uint32_t SMARTHOME_YAW                     = 868;
+constexpr uint32_t SMARTHOME_YAW_STD_DEV             = 869;
+constexpr uint32_t SMARTHOME_TILT                    = 870;
+constexpr uint32_t SMARTHOME_TILT_STD_DEV            = 871;
 
 constexpr int      SLIDESHOW_LABELS_START            = 900;
 constexpr uint32_t SLIDESHOW_FILE_NAME               = SLIDESHOW_LABELS_START;

@@ -9,6 +9,7 @@
 #include "Ros2Node.h"
 
 #include "Ros2PropertyManager.h"
+#include "Ros2VehicleManager.h"
 #include "ServiceBroker.h"
 #include "network/Network.h"
 #include "platform/Environment.h"
@@ -35,7 +36,8 @@ constexpr const char* HOSTNAME_UNKNOWN = "unknown";
 
 CRos2Node::CRos2Node()
   : m_rosNamespace(NormalizeRosNamespace(CEnvironment::getenv("ROS_NAMESPACE"))),
-    m_propertyManager(std::make_unique<CRos2PropertyManager>(m_rosNamespace))
+    m_propertyManager(std::make_unique<CRos2PropertyManager>(m_rosNamespace)),
+    m_vehicleManager(std::make_unique<CRos2VehicleManager>(m_rosNamespace))
 {
 }
 
@@ -57,6 +59,7 @@ void CRos2Node::Initialize()
 
   // Managers
   m_propertyManager->Initialize(m_node);
+  m_vehicleManager->Initialize(m_node);
 
   m_thread->Create(false);
 }
@@ -66,6 +69,7 @@ void CRos2Node::Deinitialize()
   if (m_thread)
     m_thread->StopThread(true);
 
+  m_vehicleManager->Deinitialize();
   m_propertyManager->Deinitialize();
   m_thread.reset();
   m_telemetryExecutor.reset();
@@ -75,6 +79,11 @@ void CRos2Node::Deinitialize()
 IPropertyHUD* CRos2Node::GetPropertyHUD() const
 {
   return m_propertyManager.get();
+}
+
+IVehicleHUD* CRos2Node::GetVehicleHUD() const
+{
+  return m_vehicleManager.get();
 }
 
 void CRos2Node::Run()
