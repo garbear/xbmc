@@ -169,7 +169,7 @@ public:
   /*!
    * @brief Release the agent controller, which holds a reference to this peripheral.
    */
-  void ReleaseControllerInput();
+  virtual void ReleaseControllerInput();
 
   /*!
    * @brief Get all subdevices if this device is multifunctional.
