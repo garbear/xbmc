@@ -34,6 +34,7 @@ using GCControllerMotionSamples = std::map<uint64_t, std::vector<KODI::JOYSTICK:
 - (GCControllerMotionSamples)TakeMotionSamples;
 - (PERIPHERALS::PeripheralBattery)GetBattery:(int)deviceID;
 - (bool)UpdateBatteries:(const PERIPHERALS::CPeripheralBus&)bus;
+- (void)stop;
 - (GCController*)controllerForDevice:(int)deviceID;
 - (GCCONTROLLER_TYPE)GetGCControllerType:(int)deviceID;
 - (int)checkOptionalButtons:(int)deviceID;

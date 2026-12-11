@@ -89,14 +89,13 @@ public:
   virtual bool SetAppearance(const std::string& controllerId) const = 0;
 
   /// @brief Read the model's stored motion calibration. Success with an empty result means absent.
-  virtual bool GetMotionCalibration(std::optional<JOYSTICK::MotionCalibration>& calibration) const
+  virtual bool GetMotionCalibration(std::optional<MotionCalibration>& calibration) const
   {
     return false;
   }
 
   /// @brief Persist or clear motion calibration independently of button mapping edits.
-  virtual bool SetMotionCalibration(
-      const std::optional<JOYSTICK::MotionCalibration>& calibration) const
+  virtual bool SetMotionCalibration(const std::optional<MotionCalibration>& calibration) const
   {
     return false;
   }

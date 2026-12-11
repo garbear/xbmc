@@ -192,6 +192,9 @@ struct PlayerControllerState
   // Lock so add/remove events are serialised
   std::unique_lock lock(m_controllerMutex);
 
+  if (!controllerArray)
+    return;
+
   if ([controllerArray containsObject:controller])
   {
     CLog::Log(LOGINFO, "INPUT - GAMECONTROLLER: ignoring input device with ID {} already known",
@@ -243,6 +246,9 @@ struct PlayerControllerState
 {
   if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *))
   {
+    std::unique_lock controllerLock(m_controllerMutex);
+    if (![controllerArray containsObject:controller])
+      return;
     GCMotion* motion = controller.motion;
     if (motion)
     {
@@ -273,6 +279,28 @@ struct PlayerControllerState
         motion.sensorsActive = YES;
     }
   }
+}
+
+- (void)stop
+{
+  [[NSNotificationCenter defaultCenter] removeObserver:self];
+  std::unique_lock lock(m_controllerMutex);
+  for (GCController* controller in controllerArray)
+  {
+    if (@available(iOS 14.0, tvOS 14.0, macOS 11.0, *))
+    {
+      controller.motion.valueChangedHandler = nil;
+      if (controller.motion.sensorsRequireManualActivation)
+        controller.motion.sensorsActive = NO;
+    }
+    controller.extendedGamepad.valueChangedHandler = nil;
+    controller.microGamepad.valueChangedHandler = nil;
+    controller.controllerPausedHandler = nil;
+  }
+  controllerArray = nil;
+  std::unique_lock motionLock(m_GCMutex);
+  m_motionConnections.clear();
+  cbmanager = nil;
 }
 
 - (GCControllerMotionSamples)TakeMotionSamples
@@ -576,6 +604,7 @@ struct PlayerControllerState
     else if (controller.microGamepad)
       newEvent.SetDriverIndex(static_cast<unsigned int>(GCCONTROLLER_MICRO_GAMEPAD_BUTTON::MENU));
 
+    std::unique_lock lock(m_GCMutex);
     // Button Down event
     newEvent.SetButtonState(JOYSTICK_STATE_BUTTON_PRESSED);
     [cbmanager SetDigitalEvent:newEvent];
@@ -745,6 +774,11 @@ struct PlayerControllerState
     return nil;
 
   cbmanager = callbackManager;
+
+#if defined(TARGET_DARWIN_OSX)
+  if (@available(macOS 11.3, *))
+    GCController.shouldMonitorBackgroundEvents = YES;
+#endif
 
   [self addModeSwitchObserver];
 
