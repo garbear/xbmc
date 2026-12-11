@@ -152,6 +152,7 @@ set(HEADERS ActorProtocol.h
             log.h
             logtypes.h
             Map.h
+            math/Quaternion.h
             MathUtils.h
             MemUtils.h
             Mime.h
