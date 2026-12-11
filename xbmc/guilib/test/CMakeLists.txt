@@ -16,6 +16,7 @@ set(SOURCES TestGUIControl.cpp
             TestGUIWindowOnAction.cpp
             TestGUIWindowOnMessage.cpp
             TestSkinMapManager.cpp
+            TestSmartHomeProperty.cpp
 )
 
 core_add_test_library(guilib_test)
