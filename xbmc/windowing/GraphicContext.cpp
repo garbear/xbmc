@@ -129,6 +129,30 @@ CRect CGraphicContext::GetClipRegion()
   return clipRegion;
 }
 
+void CGraphicContext::DrawWithClipScissors(const std::function<void()>& draw)
+{
+  if (!HasClipRegion())
+  {
+    draw();
+    return;
+  }
+
+  // Project the parent clip before the child changes the camera and transform.
+  const CRect oldScissors = GetScissors();
+  CRect clip = GenerateAABB(GetClipRegion());
+  clip.Intersect(oldScissors);
+  if (clip.IsEmpty())
+    return;
+
+  // Texture cropping within the child still operates in its own coordinates.
+  std::stack<CRect> parentClips;
+  parentClips.swap(m_clipRegions);
+  SetScissors(clip);
+  draw();
+  SetScissors(oldScissors);
+  parentClips.swap(m_clipRegions);
+}
+
 void CGraphicContext::AddGUITransform()
 {
   m_transforms.push(m_finalTransform);
@@ -804,6 +828,25 @@ float CGraphicContext::GetScalingPixelRatio() const
   // assume the resolutions are different - we want to return the aspect ratio of the video resolution
   // but only once it's been corrected for the skin -> screen coordinates scaling
   return GetResInfo().fPixelRatio * (m_finalTransform.scaleY / m_finalTransform.scaleX);
+}
+
+CPoint CGraphicContext::GetCameraForPoint(CPoint point,
+                                          const TransformMatrix& controlTransform) const
+{
+  // Skin cameras are relative to the current origin and span the whole screen.
+  // A control's rendered position can also include zoom and letterboxing.
+  float z = 0;
+  controlTransform.TransformPosition(point.x, point.y, z);
+
+  ScaleFinalCoords(point.x, point.y, z);
+
+  CPoint camera{point.x * m_windowResolution.iWidth / m_iScreenWidth,
+                point.y * m_windowResolution.iHeight / m_iScreenHeight};
+
+  if (!m_origins.empty())
+    camera -= m_origins.top();
+
+  return camera;
 }
 
 void CGraphicContext::SetCameraPosition(const CPoint &camera)

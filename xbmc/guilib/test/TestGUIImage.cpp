@@ -7,7 +7,11 @@
  */
 
 #include "guilib/GUIImage.h"
+#include "guilib/GUIImageTransform.h"
 #include "guilib/GUITexture.h"
+#include "spatial/Pose.h"
+
+#include <cmath>
 
 #include <gtest/gtest.h>
 
@@ -99,4 +103,41 @@ TEST_F(TestGUIImage, SetFileNameUsesCacheByDefault)
 
   EXPECT_EQ(image.NextTexture().GetFileName(), "http://localhost/other.jpg");
   EXPECT_TRUE(image.NextTexture().UsesCache());
+}
+
+TEST(TestGUIImageTransform, FusedAttitudeProjectsImageCornersDirectly)
+{
+  using namespace KODI;
+  const double half = std::sqrt(0.5);
+  const SPATIAL::PoseSample tracker{
+      *SPATIAL::PoseEstimate::Create({}, UTILS::Quaternion{half, 0.0, 0.0, half}),
+      {{5, 1, {}, {}}, {"image-view"}, {"tracked-image"}}};
+  const auto transform = GUILIB::ImageRotation(*tracker.estimate.Orientation(), {60, 80}, 1);
+  float x = 70, y = 100, z = 0;
+  transform.TransformPosition(x, y, z);
+  EXPECT_FLOAT_EQ(x, 70);
+  EXPECT_FLOAT_EQ(y, 80);
+  EXPECT_FLOAT_EQ(z, 20);
+}
+
+TEST(TestGUIImageTransform, NeutralAndEdgeOnViewsPreserveFrameDepth)
+{
+  using namespace KODI;
+  const CPoint center{100, 60};
+  const auto neutral = GUILIB::ImageRotation({}, center, 1.0f, 3.0f);
+  float x = center.x, y = center.y, z = 10.0f;
+  neutral.TransformPosition(x, y, z);
+  EXPECT_FLOAT_EQ(x, center.x);
+  EXPECT_FLOAT_EQ(z, 30.0f);
+
+  const double half = std::sqrt(0.5);
+  const auto edgeOn = GUILIB::ImageRotation({0.0, half, 0.0, half}, center, 1.0f, 3.0f);
+  for (float depth : {-10.0f, 0.0f, 10.0f})
+  {
+    x = center.x;
+    y = center.y;
+    z = depth;
+    edgeOn.TransformPosition(x, y, z);
+    EXPECT_FLOAT_EQ(x, center.x + depth);
+  }
 }
