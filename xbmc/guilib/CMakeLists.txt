@@ -26,6 +26,7 @@ set(SOURCES DDSImage.cpp
             GUIFontManager.cpp
             GUIFontTTF.cpp
             GUIImage.cpp
+            GUIImageTransform.cpp
             GUIIncludes.cpp
             GUIKeyboardFactory.cpp
             GUILabelControl.cpp
@@ -108,6 +109,7 @@ set(HEADERS AspectRatio.h
             GUIFontManager.h
             GUIFontTTF.h
             GUIImage.h
+            GUIImageTransform.h
             GUIIncludes.h
             GUIKeyboard.h
             GUIKeyboardFactory.h
