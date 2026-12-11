@@ -111,7 +111,7 @@ public:
   // Hardware rendering functions
   bool Create(unsigned int width, unsigned int height);
   uintptr_t GetCurrentFramebuffer(unsigned int width, unsigned int height);
-  void RenderFrame(unsigned int width,
+  bool RenderFrame(unsigned int width,
                    unsigned int height,
                    float displayAspectRatio,
                    unsigned int orientationDegCCW);

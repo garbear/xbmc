@@ -572,7 +572,18 @@ constexpr uint32_t SLIDESHOW_ISACTIVE                = 802;
 constexpr uint32_t SLIDESHOW_ISVIDEO                 = 803;
 
 // Smart Home infolabels
+constexpr uint32_t SMARTHOME_IS_ACTIVE               = 850;
 constexpr uint32_t SMARTHOME_PROPERTY                = 851;
+constexpr uint32_t SMARTHOME_CPU_TEMPERATURE         = 852;
+constexpr uint32_t SMARTHOME_CPU_UTILIZATION         = 853;
+constexpr uint32_t SMARTHOME_CPU_FREQUENCY           = 854;
+constexpr uint32_t SMARTHOME_RAM_UTILIZATION         = 855;
+constexpr uint32_t SMARTHOME_BATTERY_CHARGE          = 856;
+constexpr uint32_t SMARTHOME_BATTERY_LOAD            = 857;
+constexpr uint32_t SMARTHOME_POWER_METER_VOLTAGE     = 858;
+constexpr uint32_t SMARTHOME_POWER_METER_CURRENT     = 859;
+constexpr uint32_t SMARTHOME_POWER_METER_POWER       = 860;
+constexpr uint32_t SMARTHOME_POWER_METER_CURRENT_SHARE = 861;
 constexpr uint32_t SMARTHOME_FORWARD_SPEED           = 862;
 constexpr uint32_t SMARTHOME_FORWARD_SPEED_STD_DEV   = 863;
 constexpr uint32_t SMARTHOME_ROLL                    = 864;
@@ -583,6 +594,16 @@ constexpr uint32_t SMARTHOME_YAW                     = 868;
 constexpr uint32_t SMARTHOME_YAW_STD_DEV             = 869;
 constexpr uint32_t SMARTHOME_TILT                    = 870;
 constexpr uint32_t SMARTHOME_TILT_STD_DEV            = 871;
+constexpr uint32_t SMARTHOME_SYSTEM_POWER            = 872;
+constexpr uint32_t SMARTHOME_INPUT_VOLTAGE           = 873;
+constexpr uint32_t SMARTHOME_CONTROLLER_BATTERY      = 874;
+constexpr uint32_t SMARTHOME_CONTROLLER_BATTERY_STATE = 875;
+constexpr uint32_t SMARTHOME_UPS_STATUS              = 876;
+constexpr uint32_t SMARTHOME_UPS_RUNTIME             = 877;
+constexpr uint32_t SMARTHOME_RAM_USED                = 878;
+constexpr uint32_t SMARTHOME_RAM_FREE                = 879;
+constexpr uint32_t SMARTHOME_RAM_TOTAL               = 880;
+constexpr uint32_t SMARTHOME_CPU_THERMAL_STATE       = 881;
 
 constexpr int      SLIDESHOW_LABELS_START            = 900;
 constexpr uint32_t SLIDESHOW_FILE_NAME               = SLIDESHOW_LABELS_START;

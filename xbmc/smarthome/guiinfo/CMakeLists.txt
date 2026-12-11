@@ -3,7 +3,9 @@ set(SOURCES SmartHomeGuiInfo.cpp
             VehicleLabel.cpp
 )
 
-set(HEADERS IPropertyHUD.h
+set(HEADERS IPowerMeterHUD.h
+            IPropertyHUD.h
+            ISystemHealthHUD.h
             IVehicleHUD.h
             SmartHomeGuiInfo.h
             SmartHomeProperty.h
