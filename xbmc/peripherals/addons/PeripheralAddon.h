@@ -24,6 +24,11 @@ class CFileItemList;
 
 namespace KODI
 {
+namespace INPUT
+{
+  struct MotionCalibration;
+} // namespace INPUT
+
 namespace JOYSTICK
 {
 class IButtonMap;
@@ -86,6 +91,10 @@ public:
   bool HasButtonMaps(void) const { return m_bProvidesButtonMaps; }
   bool GetAppearance(const CPeripheral* device, std::string& controllerId);
   bool SetAppearance(const CPeripheral* device, const std::string& controllerId);
+  bool GetMotionCalibration(const CPeripheral* device,
+                            std::optional<KODI::INPUT::MotionCalibration>& calibration);
+  bool SetMotionCalibration(const CPeripheral* device,
+                            const std::optional<KODI::INPUT::MotionCalibration>& calibration);
   bool GetFeatures(const CPeripheral* device,
                    const std::string& strControllerId,
                    FeatureMap& features);
