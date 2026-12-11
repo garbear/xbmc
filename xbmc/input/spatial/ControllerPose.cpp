@@ -42,7 +42,9 @@ CControllerPose::CControllerPose(uint64_t source, const UTILS::Quaternion& senso
 
 void CControllerPose::Reset()
 {
-  CancelCalibration();
+  // A completed measurement can still be saved after Kodi regains focus.
+  if (m_capture && !m_capture->Result())
+    CancelCalibration();
   m_body.Reset();
 }
 

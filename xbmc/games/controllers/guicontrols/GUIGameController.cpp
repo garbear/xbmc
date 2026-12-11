@@ -29,6 +29,7 @@
 #include <algorithm>
 #include <cmath>
 #include <mutex>
+#include <numbers>
 #include <tuple>
 
 using namespace KODI;
@@ -52,6 +53,7 @@ CGUIGameController::CGUIGameController(int parentID,
 
 CGUIGameController::CGUIGameController(const CGUIGameController& from)
   : CGUIImage(from),
+    m_motionFrame(from.m_motionFrame ? from.m_motionFrame->Clone() : nullptr),
     m_useCenteredCamera(from.m_useCenteredCamera),
     m_controllerIdInfo(from.m_controllerIdInfo),
     m_controllerAddressInfo(from.m_controllerAddressInfo),
@@ -76,11 +78,96 @@ CGUIGameController* CGUIGameController::Clone(void) const
 
 void CGUIGameController::DoRender()
 {
-  if (m_orientation.SameRotation({}))
+  if (!m_motionFrame && m_orientation.SameRotation({}))
     CGUIImage::DoRender();
   else
     CServiceBroker::GetWinSystem()->GetGfxContext().DrawWithClipScissors(
         [this] { CGUIImage::DoRender(); });
+}
+
+CRect CGUIGameController::MotionFrameRect() const
+{
+  const float aspect = CServiceBroker::GetWinSystem()->GetGfxContext().GetScalingPixelRatio();
+  const CRect bounds = CGUIControl::CalcRenderRegion();
+  const float side = std::min(bounds.Width() * aspect, bounds.Height());
+  const CPoint center{(bounds.x1 + bounds.x2) * 0.5f, (bounds.y1 + bounds.y2) * 0.5f};
+  return {center.x - side * 0.5f / aspect, center.y - side * 0.5f,
+          center.x + side * 0.5f / aspect, center.y + side * 0.5f};
+}
+
+void CGUIGameController::SetMotionFrame(const CTextureInfo& texture)
+{
+  m_motionFrame.reset(CGUITexture::CreateTexture(0, 0, 0, 0, texture));
+}
+
+void CGUIGameController::Process(unsigned int currentTime, CDirtyRegionList& dirtyregions)
+{
+  CGUIImage::Process(currentTime, dirtyregions);
+  if (!m_motionFrame)
+    return;
+
+  const CRect rect = MotionFrameRect();
+  m_motionFrame->SetPosition(rect.x1, rect.y1);
+  m_motionFrame->SetWidth(rect.Width());
+  m_motionFrame->SetHeight(rect.Height());
+  if (m_motionFrame->Process(currentTime))
+    MarkDirtyRegion();
+
+  // The two end faces bound the box even when its middle plane is edge-on.
+  auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+  const float halfDepth = rect.Height() * 0.5f;
+  for (float z : {-halfDepth, halfDepth})
+  {
+    gfx.AddTransform(TransformMatrix::CreateTranslation(0, 0, z));
+    m_renderRegion.Union(gfx.GenerateAABB(rect));
+    gfx.RemoveTransform();
+  }
+}
+
+void CGUIGameController::Render()
+{
+  if (m_motionFrame)
+  {
+    const CRect rect = MotionFrameRect();
+    if (!rect.IsEmpty())
+    {
+      auto& gfx = CServiceBroker::GetWinSystem()->GetGfxContext();
+      const auto drawFace = [&](const TransformMatrix& face, float opacity)
+      {
+        gfx.AddTransform(face * TransformMatrix::CreateFader(opacity));
+        m_motionFrame->Render();
+        gfx.RemoveTransform();
+      };
+
+      const float halfDepth = rect.Height() * 0.5f;
+      for (float z : {-halfDepth, halfDepth})
+        drawFace(TransformMatrix::CreateTranslation(0, 0, z), 0.7f);
+
+      const float x = (rect.x1 + rect.x2) * 0.5f;
+      const float y = (rect.y1 + rect.y2) * 0.5f;
+      const auto toOrigin = TransformMatrix::CreateTranslation(-x, -y);
+      constexpr float quarterTurn = std::numbers::pi_v<float> * 0.5f;
+      TransformMatrix side;
+      side.SetYRotation(quarterTurn, 0, 0);
+      side *= TransformMatrix::CreateScaler(2.0f * halfDepth / rect.Width(), 1.0f);
+      for (float edge : {rect.x1, rect.x2})
+        drawFace(TransformMatrix::CreateTranslation(edge, y) * side * toOrigin, 0.7f);
+
+      TransformMatrix cap;
+      cap.SetXRotation(quarterTurn, 0, 0);
+      for (float edge : {rect.y1, rect.y2})
+        drawFace(TransformMatrix::CreateTranslation(x, edge) * cap * toOrigin,
+                 edge == rect.y1 ? 1.0f : 0.7f);
+    }
+  }
+  CGUIImage::Render();
+}
+
+void CGUIGameController::FreeResources(bool immediately)
+{
+  if (m_motionFrame)
+    m_motionFrame->FreeResources(immediately);
+  CGUIImage::FreeResources(immediately);
 }
 
 void CGUIGameController::SetCamera(const CPoint& camera)
@@ -138,9 +225,9 @@ bool CGUIGameController::Animate(unsigned int currentTime)
   if (m_useCenteredCamera)
     m_hasCamera = false;
 
-  if (!m_orientation.SameRotation({}))
+  if (m_motionFrame || !m_orientation.SameRotation({}))
   {
-    const CRect rect = CalcRenderRegion();
+    const CRect rect = m_motionFrame ? MotionFrameRect() : CalcRenderRegion();
     if (rect.IsEmpty())
       return animated || changed;
 
@@ -153,9 +240,9 @@ bool CGUIGameController::Animate(unsigned int currentTime)
 
     const float aspect = gfx.GetScalingPixelRatio();
 
-    // Frame the image from just over one diagonal away. Even its nearest
-    // corner stays beyond the GUI camera's near plane at half its distance.
-    const float distance = 1.1f * std::hypot(aspect * rect.Width(), rect.Height());
+    // Keep even the nearest corner beyond the camera's near plane.
+    const float distance = m_motionFrame ? 2.4f * rect.Height()
+                                         : 1.1f * std::hypot(aspect * rect.Width(), rect.Height());
 
     const float depthScale = gfx.GetHeight() * gfx.GetGUIScaleY() / distance;
     m_transform *= GUILIB::ImageRotation(m_orientation, center, aspect, depthScale);
@@ -195,6 +282,8 @@ void CGUIGameController::UpdateInfo(const CGUIListItem* item /* = nullptr */)
     m_portAddress = portAddress;
     m_peripheralLocation = peripheralLocation;
   }
+  else if (!m_peripheralLocationInfo.IsConstant())
+    SetDeviceLocation(m_peripheralLocationInfo.GetLabel(m_parentID));
 }
 
 void CGUIGameController::SetControllerID(const GUILIB::GUIINFO::CGUIInfoLabel& controllerId)

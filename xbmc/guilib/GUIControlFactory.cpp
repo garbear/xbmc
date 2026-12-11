@@ -1731,6 +1731,10 @@ CGUIControl* CGUIControlFactory::Create(int parentID,
       // Set aspect ratio
       gcontrol->SetAspectRatio(aspect);
 
+      CTextureInfo motionFrame;
+      if (GetTexture(pControlNode, "motionframe", motionFrame))
+        gcontrol->SetMotionFrame(motionFrame);
+
       // Set controller ID
       GUIINFO::CGUIInfoLabel controllerId;
       GetInfoLabel(pControlNode, "controllerid", controllerId, parentID);

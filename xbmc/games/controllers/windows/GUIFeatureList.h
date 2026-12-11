@@ -26,6 +26,8 @@ namespace KODI
 {
 namespace GAME
 {
+class CGUIConfigurationWizard;
+
 /*!
  * \ingroup games
  */
@@ -34,6 +36,8 @@ class CGUIFeatureList : public IFeatureList
 public:
   CGUIFeatureList(CGUIWindow* window, GameClientPtr gameClient);
   ~CGUIFeatureList() override;
+
+  void CalibrateMotion();
 
   // implementation of IFeatureList
   bool Initialize() override;
@@ -76,7 +80,7 @@ private:
   // Game window stuff
   GameClientPtr m_gameClient;
   ControllerPtr m_controller;
-  std::unique_ptr<IConfigurationWizard> m_wizard;
+  std::unique_ptr<CGUIConfigurationWizard> m_wizard;
 };
 } // namespace GAME
 } // namespace KODI

@@ -38,10 +38,14 @@ public:
   // implementation of CGUIControl via CGUIImage
   CGUIGameController* Clone() const override;
   void DoRender() override;
+  void Process(unsigned int currentTime, CDirtyRegionList& dirtyregions) override;
+  void Render() override;
+  void FreeResources(bool immediately = false) override;
   void SetCamera(const CPoint& camera) override;
   void UpdateInfo(const CGUIListItem* item = nullptr) override;
 
   // GUI functions
+  void SetMotionFrame(const CTextureInfo& texture);
   void SetControllerID(const GUILIB::GUIINFO::CGUIInfoLabel& controllerId);
   void SetControllerAddress(const GUILIB::GUIINFO::CGUIInfoLabel& controllerAddress);
   void SetControllerDiffuse(const GUILIB::GUIINFO::CGUIInfoColor& color);
@@ -57,9 +61,11 @@ public:
 
 private:
   // GUI functions
+  CRect MotionFrameRect() const;
   void SetActivation(float activation);
   bool Animate(unsigned int currentTime) override;
   UTILS::Quaternion m_orientation;
+  std::unique_ptr<CGUITexture> m_motionFrame;
   bool m_useCenteredCamera{true};
 
   // GUI parameters
