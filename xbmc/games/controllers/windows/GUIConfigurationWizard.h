@@ -49,6 +49,8 @@ public:
 
   ~CGUIConfigurationWizard() override;
 
+  std::string MappingLocation() const;
+
   // implementation of IConfigurationWizard
   void Run(const std::string& strControllerId,
            const std::vector<IFeatureButton*>& buttons) override;
@@ -105,7 +107,7 @@ private:
   bool m_lateAxisDetected; // Set to true if an axis is detected during button mapping
   std::string m_location; // Peripheral location of device that we're mapping
   bool m_bIsKeyboard = false; // True if we're mapping keyboard keys
-  CCriticalSection m_stateMutex;
+  mutable CCriticalSection m_stateMutex;
 
   // Synchronization events
   CEvent m_inputEvent;

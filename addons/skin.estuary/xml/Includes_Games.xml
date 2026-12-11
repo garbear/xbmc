@@ -222,6 +222,11 @@
 					<param name="id" value="21" />
 					<param name="label" value="$LOCALIZE[35019]" />
 				</include>
+				<include content="DefaultDialogButton">
+					<param name="width" value="350" />
+					<param name="id" value="23" />
+					<param name="label" value="$LOCALIZE[35115]" />
+				</include>
 			</control>
 			<control type="group">
 				<description>Bottom controller description</description>
