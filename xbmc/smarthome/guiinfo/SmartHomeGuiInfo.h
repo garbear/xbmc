@@ -16,7 +16,9 @@ namespace KODI
 {
 namespace SMART_HOME
 {
+class IPowerMeterHUD;
 class IPropertyHUD;
+class ISystemHealthHUD;
 class IVehicleHUD;
 
 class CSmartHomeGuiInfo : public GUILIB::GUIINFO::IGUIInfoProvider
@@ -24,7 +26,9 @@ class CSmartHomeGuiInfo : public GUILIB::GUIINFO::IGUIInfoProvider
 public:
   CSmartHomeGuiInfo(CGUIInfoManager& infoManager,
                     IPropertyHUD& propertyHud,
-                    IVehicleHUD& vehicleHud);
+                    IVehicleHUD& vehicleHud,
+                    ISystemHealthHUD& systemHealthHud,
+                    IPowerMeterHUD& powerMeterHud);
   ~CSmartHomeGuiInfo() override;
 
   void Initialize();
@@ -64,6 +68,8 @@ private:
   CGUIInfoManager& m_infoManager;
   IPropertyHUD& m_propertyHud;
   IVehicleHUD& m_vehicleHud;
+  ISystemHealthHUD& m_systemHealthHud;
+  IPowerMeterHUD& m_powerMeterHud;
 };
 } // namespace SMART_HOME
 } // namespace KODI

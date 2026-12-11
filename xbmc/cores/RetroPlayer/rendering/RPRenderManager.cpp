@@ -573,7 +573,7 @@ uintptr_t CRPRenderManager::GetCurrentFramebuffer(unsigned int width, unsigned i
   return framebuffer;
 }
 
-void CRPRenderManager::RenderFrame(unsigned int width,
+bool CRPRenderManager::RenderFrame(unsigned int width,
                                    unsigned int height,
                                    float displayAspectRatio,
                                    unsigned int orientationDegCCW)
@@ -581,12 +581,12 @@ void CRPRenderManager::RenderFrame(unsigned int width,
   std::unique_lock hwLock(m_hwMutex);
   if (m_bFlush || !m_hwContextBound || !m_hwRenderBuffer || width == 0 || height == 0 ||
       width > m_hwBufferWidth || height > m_hwBufferHeight)
-    return;
+    return false;
 
   IRenderBuffer* publishBuffer =
       m_hwBufferPool->CaptureClientFrame(m_hwRenderBuffer, width, height);
   if (!publishBuffer)
-    return;
+    return false;
 
   if (!m_loggedHardwareCapture)
   {
@@ -604,6 +604,7 @@ void CRPRenderManager::RenderFrame(unsigned int width,
     renderBuffer->Release();
   m_renderBuffers = {publishBuffer};
   ++m_framesGiven;
+  return true;
 }
 
 void CRPRenderManager::SetSpeed(double speed)
