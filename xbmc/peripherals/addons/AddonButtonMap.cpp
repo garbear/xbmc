@@ -140,6 +140,22 @@ bool CAddonButtonMap::SetAppearance(const std::string& controllerId) const
   return false;
 }
 
+bool CAddonButtonMap::GetMotionCalibration(
+    std::optional<SPATIAL::MotionCalibration>& calibration) const
+{
+  if (auto addon = m_addon.lock())
+    return addon->GetMotionCalibration(m_device, calibration);
+  return false;
+}
+
+bool CAddonButtonMap::SetMotionCalibration(
+    const std::optional<SPATIAL::MotionCalibration>& calibration) const
+{
+  if (auto addon = m_addon.lock())
+    return addon->SetMotionCalibration(m_device, calibration);
+  return false;
+}
+
 bool CAddonButtonMap::GetFeature(const CDriverPrimitive& primitive, FeatureName& feature)
 {
   std::unique_lock lock(m_mutex);
