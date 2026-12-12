@@ -123,10 +123,10 @@
                 <top>10</top>
                 <bottom>10</bottom>
                 <orientation>horizontal</orientation>
-                <itemlayout width="790" height="74">
+                <itemlayout width="790" height="68">
                     <include content="$PARAM[layout]" />
                 </itemlayout>
-                <focusedlayout width="790" height="74">
+                <focusedlayout width="790" height="68">
                     <include content="$PARAM[layout]" />
                 </focusedlayout>
                 <content>
@@ -207,6 +207,7 @@
             Falcon  4.76 V  4.1 W
             Motor    0.0 V
             Track    1.3 A  2.0 A
+                     7.8 W 12.0 W
             Balance   39 %   61 %
                     [███████░░░░]
             Load     100 W
@@ -232,6 +233,13 @@
             <label>Track</label>
             <label2>$INFO[SmartHome.System(station).PowerMeter(power_meter_1).Current({:.1f} A)]</label2> <!-- 1.3 A -->
             <property name="smarthome.label3">$INFO[SmartHome.System(station).PowerMeter(power_meter_0).Current({:.1f} A)]</property> <!-- 2.0 A -->
+            <property name="smarthome.label3active">$VAR[SmartHomeSystemStationIsActive]</property>
+            <property name="smarthome.isactive">$VAR[SmartHomeSystemStationIsActive]</property>
+        </item>
+        <item>
+            <label></label>
+            <label2>$INFO[SmartHome.System(station).PowerMeter(power_meter_1).Power({:.1f} W)]</label2>
+            <property name="smarthome.label3">$INFO[SmartHome.System(station).PowerMeter(power_meter_0).Power({:.1f} W)]</property>
             <property name="smarthome.label3active">$VAR[SmartHomeSystemStationIsActive]</property>
             <property name="smarthome.isactive">$VAR[SmartHomeSystemStationIsActive]</property>
         </item>
