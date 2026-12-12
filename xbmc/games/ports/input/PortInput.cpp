@@ -127,7 +127,7 @@ bool CPortInput::OnAccelerometerMotion(const std::string& feature, float x, floa
   return m_gameInput->OnAccelerometerMotion(feature, x, y, z);
 }
 
-bool CPortInput::OnMotion(const JOYSTICK::MotionState& state)
+bool CPortInput::OnMotion(const INPUT::MotionState& state)
 {
   return m_gameInput->OnMotion(state);
 }
