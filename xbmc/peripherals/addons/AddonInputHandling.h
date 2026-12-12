@@ -80,7 +80,7 @@ public:
                     int center,
                     unsigned int range) override;
   void OnInputFrame(void) override;
-  void OnMotion(const KODI::JOYSTICK::MotionState& state) override;
+  void OnMotion(const KODI::INPUT::MotionState& state) override;
   bool WantsInputReports() const override;
   void OnInputReport(const KODI::JOYSTICK::JoystickInputReport& report) override;
 
