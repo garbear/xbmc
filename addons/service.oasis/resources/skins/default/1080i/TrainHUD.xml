@@ -61,7 +61,7 @@
 		</control>
 		<control type="group">
 			<description>Train sensor area for volts and power background</description>
-			<height>612</height>
+			<height>632</height>
 			<bottom>20</bottom>
 			<left>20</left>
 			<width>790</width>
@@ -204,7 +204,7 @@
 		</control>
 		<control type="group">
 			<description>Train sensor area for volts and power</description>
-			<height>612</height>
+			<height>632</height>
 			<bottom>20</bottom>
 			<left>20</left>
 			<width>790</width>
