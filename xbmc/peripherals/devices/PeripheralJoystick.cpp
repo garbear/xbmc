@@ -500,7 +500,7 @@ void CPeripheralJoystick::OnInputFrame(void)
     // So the live state goes out again once input is back, moved or not
     m_motionChanged = true;
     for (auto& it : m_driverHandlers)
-      it.handler->OnMotion(MotionState{});
+      it.handler->OnMotion(INPUT::MotionState{});
   }
 
   for (auto& it : m_driverHandlers)

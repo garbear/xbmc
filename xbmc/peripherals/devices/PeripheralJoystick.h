@@ -140,7 +140,7 @@ protected:
   unsigned int m_axisCount = 0;
   unsigned int m_motorCount = 0;
   bool m_supportsPowerOff = false;
-  KODI::JOYSTICK::MotionState m_motion;
+  KODI::INPUT::MotionState m_motion;
   bool m_motionChanged = false;
   bool m_motionNeutral = true; // Whether handlers last got neutral motion, or none
   CDateTime m_lastActive;
