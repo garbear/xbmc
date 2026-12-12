@@ -1,0 +1,26 @@
+/*
+ *  Copyright (C) 2026 Team Kodi
+ *  This file is part of Kodi - https://kodi.tv
+ *
+ *  SPDX-License-Identifier: GPL-2.0-or-later
+ *  See LICENSES/README.md for more information.
+ */
+
+#pragma once
+
+#include <array>
+
+namespace KODI::INPUT
+{
+/*!
+ * \brief Raw accelerometer and gyroscope readings in sensor axes
+ *
+ * The axes follow SDL's sensor coordinate system: for a controller held in
+ * front of you, X points right, Y points up and Z points towards you.
+ */
+struct MotionState
+{
+  std::array<float, 3> accelerometer{}; // specific force in m/s², up at rest
+  std::array<float, 3> gyroscope{}; // rad/s, counter-clockwise positive
+};
+} // namespace KODI::JOYSTICK
