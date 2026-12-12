@@ -163,7 +163,7 @@ bool CGameClientJoystick::OnAccelerometerMotion(const std::string& feature,
   return m_gameClient.Input().InputEvent(event);
 }
 
-bool CGameClientJoystick::OnMotion(const JOYSTICK::MotionState& state)
+bool CGameClientJoystick::OnMotion(const INPUT::MotionState& state)
 {
   if (!m_gameClient.Input().AcceptsInput())
     return false;
