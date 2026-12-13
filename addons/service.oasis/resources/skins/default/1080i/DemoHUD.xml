@@ -20,6 +20,7 @@
 		</include>
 		<include content="OasisDoorHUDOverlay" file="resource://service.oasis/skins/default/1080i/Includes_DoorHUD.xml">
 			<param name="airlab_label" value="LEGO ABN-007000" />
+			<param name="codex_label" value="Codex" />
 		</include>
 	</controls>
 </window>
