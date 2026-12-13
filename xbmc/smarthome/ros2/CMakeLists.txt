@@ -40,7 +40,7 @@ if (ROS2_FOUND)
                       Ros2VideoSubscription.h
   )
 
-  if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     find_package(ffmpeg_image_transport_msgs QUIET CONFIG)
     if(ffmpeg_image_transport_msgs_FOUND)
       list(APPEND SOURCES Ros2CameraDecoder.cpp)

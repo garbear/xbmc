@@ -32,12 +32,16 @@ namespace
 enum class Platform
 {
   OTHER,
+  MACOS,
   PI4,
   PI5,
 };
 
 Platform GetPlatform()
 {
+#if defined(TARGET_DARWIN_OSX)
+  return Platform::MACOS;
+#else
   std::ifstream input("/proc/device-tree/compatible", std::ios::binary);
   const std::string compatibles{std::istreambuf_iterator<char>{input}, {}};
   if (compatibles.find("brcm,bcm2711") != std::string::npos)
@@ -45,6 +49,7 @@ Platform GetPlatform()
   if (compatibles.find("brcm,bcm2712") != std::string::npos)
     return Platform::PI5;
   return Platform::OTHER;
+#endif
 }
 
 AVCodecID GetCodecId(std::string_view encoding)
@@ -130,7 +135,10 @@ int CRos2CameraDecoder::Open(AVCodecID id, bool hardware, int width, int height)
   {
     if (pi && id != AV_CODEC_ID_HEVC)
       return AVERROR(ENOSYS);
-    backend = pi ? "v4l2request" : "vaapi";
+    if (platform == Platform::MACOS)
+      backend = "videotoolbox";
+    else
+      backend = pi ? "v4l2request" : "vaapi";
     const AVHWDeviceType type = av_hwdevice_find_type_by_name(backend);
     const AVCodecHWConfig* config;
     for (int i = 0; (config = avcodec_get_hw_config(codec, i)); ++i)
@@ -144,7 +152,8 @@ int CRos2CameraDecoder::Open(AVCodecID id, bool hardware, int width, int height)
       return AVERROR(ENOSYS);
     }
     m_requested = config->pix_fmt;
-    const char* device = !pi && !renderNode.empty() ? renderNode.c_str() : nullptr;
+    const char* device =
+        type == AV_HWDEVICE_TYPE_VAAPI && !renderNode.empty() ? renderNode.c_str() : nullptr;
     const int ret = av_hwdevice_ctx_create(&m_context->hw_device_ctx, type, device, nullptr, 0);
     if (ret < 0)
     {
