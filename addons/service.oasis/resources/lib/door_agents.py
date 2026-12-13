@@ -26,7 +26,9 @@ def format_ram(reading: str) -> str:
     amount, separator, unit = reading.partition(" ")
     if "." not in amount:
         return reading
-    rounded = Decimal(amount).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+    value = Decimal(amount)
+    precision = Decimal("1") if unit == "GB" and value >= 10 else Decimal("0.1")
+    rounded = value.quantize(precision, rounding=ROUND_HALF_UP)
     return f"{rounded:f}".removesuffix(".0") + separator + unit
 
 
