@@ -68,6 +68,9 @@
 					<include content="OasisDoorRowSeparator">
 						<param name="top" value="38.75" />
 					</include>
+					<include content="OasisDoorRowSeparator" condition="String.IsEqual(Window(Home).Property(hostname),door)">
+						<param name="top" value="516.5" />
+					</include>
 					<control type="label">
 						<label>Node</label>
 						<left>9</left>
@@ -248,7 +251,7 @@
 								<param name="active" value="$VAR[SmartHomeSystemMacBookVMIsActive]" />
 							</include>
 							<item>
-								<label>Codex</label>
+								<label>$PARAM[codex_label]</label>
 								<property name="smarthome.process">true</property>
 								<property name="smarthome.agentmarks">$INFO[Window.Property(Machine.codex.AgentMarks)]</property>
 								<property name="smarthome.ramdisplay">$INFO[Window.Property(Machine.codex.RAMDisplay)]</property>
