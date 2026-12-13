@@ -7,7 +7,7 @@
 					<description>Camera view</description>
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
 					<imagetransport>$INFO[ListItem.Property(smarthome.imagetransport)]</imagetransport>
-					<stretchmode>zoom</stretchmode>
+					<stretchmode>$INFO[ListItem.Property(smarthome.stretchmode)]</stretchmode>
 				</control>
 				<control type="image">
 					<description>Label background</description>
@@ -34,7 +34,7 @@
 					<description>Camera view</description>
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
 					<imagetransport>$INFO[ListItem.Property(smarthome.imagetransport)]</imagetransport>
-					<stretchmode>zoom</stretchmode>
+					<stretchmode>$INFO[ListItem.Property(smarthome.stretchmode)]</stretchmode>
 				</control>
 				<control type="image">
 					<description>Label background</description>
@@ -58,25 +58,36 @@
 			</focusedlayout>
 			<content>
 				<item>
+					<visible>String.IsEqual(Window(Home).Property(hostname),macbook)</visible>
+					<label>MacBook AI</label>
+					<property name="smarthome.cameratopic">/oasis/macbook/demo/macbook/pose_image</property>
+					<property name="smarthome.imagetransport">raw</property>
+					<property name="smarthome.stretchmode">normal</property>
+				</item>
+				<item>
 					<visible>String.IsEqual(Window(Home).Property(hostname),bar)</visible>
 					<label>Bar AI</label>
 					<property name="smarthome.cameratopic">/oasis/bar/sd/pose_image</property>
+					<property name="smarthome.stretchmode">zoom</property>
 				</item>
 				<item>
 					<visible>String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
 					<label>Hallway AI</label>
 					<property name="smarthome.cameratopic">/oasis/hallway/hd/pose_image</property>
 					<property name="smarthome.imagetransport">raw</property>
+					<property name="smarthome.stretchmode">zoom</property>
 				</item>
 				<item>
 					<visible>String.IsEqual(Window(Home).Property(hostname),kitchen)</visible>
 					<label>Kitchen AI</label>
 					<property name="smarthome.cameratopic">/oasis/kitchen/sd/pose_image</property>
+					<property name="smarthome.stretchmode">zoom</property>
 				</item>
 				<item>
 					<visible>String.IsEqual(Window(Home).Property(hostname),megapegasus)</visible>
 					<label>Living Room AI</label>
 					<property name="smarthome.cameratopic">/oasis/livingroom/sd/pose_image</property>
+					<property name="smarthome.stretchmode">zoom</property>
 				</item>
 			</content>
 		</control>

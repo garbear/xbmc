@@ -51,12 +51,7 @@ class OasisService:
 
         window: xbmcgui.WindowXML
 
-        # TODO: Hardware configuration
-        HAS_CAMERA: bool = False
-        if hostname == "cinder":
-            HAS_CAMERA = True
-
-        if HAS_CAMERA:
+        if hostname in ("cinder", "macbook"):
             window = CameraView(
                 "CameraView1.xml", addon_path, "default", "1080i", False
             )
@@ -75,10 +70,6 @@ class OasisService:
             )
         elif hostname == "macbook_vm":
             window = BatteryHUD("BatteryHUD.xml", addon_path, "default", "1080i", False)
-        elif hostname == "macbook":
-            window = CameraView(
-                "CameraView16.xml", addon_path, "default", "1080i", False
-            )
         elif hostname == "megapegasus":
             window = TrainHUD(
                 "TrainHUD.xml",
