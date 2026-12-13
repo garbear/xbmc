@@ -36,6 +36,12 @@ class ActivityTest(unittest.TestCase):
         with patch.object(hud, "MAX_MARKS", 2):
             self.assertEqual(hud.format_marks(json.dumps({"active": active})), "D C +2")
 
+    def test_ram_rounds_to_whole_gigabytes_from_ten(self):
+        self.assertEqual(hud.format_ram("9.45 GB"), "9.5 GB")
+        self.assertEqual(hud.format_ram("10.4 GB"), "10 GB")
+        self.assertEqual(hud.format_ram("13.5 GB"), "14 GB")
+        self.assertEqual(hud.format_ram("15.5 MB"), "15.5 MB")
+
     def test_codex_row_shows_all_turns_and_aggregate_ram(self):
         raw = json.dumps({"codex": {"rss_kib": 1536 * 1024, "thinking": 3, "unread": 2}})
         self.assertEqual(hud.codex_readings(raw), ("🧠 🧠 🧠 🤯 🤯", "1.5 GB"))
