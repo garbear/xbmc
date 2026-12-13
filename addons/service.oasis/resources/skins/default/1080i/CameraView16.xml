@@ -5,7 +5,7 @@
 			<itemlayout width="480" height="270">
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
-					<imagetransport>ffmpeg</imagetransport>
+					<imagetransport>h264</imagetransport>
 					<stretchmode>normal</stretchmode>
 				</control>
 				<control type="image">
@@ -29,7 +29,7 @@
 			<focusedlayout width="480" height="270">
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
-					<imagetransport>ffmpeg</imagetransport>
+					<imagetransport>h264</imagetransport>
 					<stretchmode>normal</stretchmode>
 				</control>
 				<control type="image">
