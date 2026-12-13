@@ -7,6 +7,20 @@ Border path. The blue Kodi path is scaled to 85.3% about the icon center
 to match the outer rim to the gaps inside the K. The glyph is drawn
 at 1.25 em in white and Kodi blue (#148FBF) for small HUD labels.
 
+The OASIS Millennium Falcon at U+F0315 uses the same 1.25 em advance.
+The original vector drawing in tools/fonts/falcon.svg depicts the Star Wars
+ship (Lucasfilm). It uses a wider gap between the mandibles and a bright
+cyan engine strip for small HUD labels. Each filled path in the SVG group
+is a COLR v0 layer in paint order. The first path doubles as the monochrome
+silhouette. New colors are appended to the existing CPAL palette.
+
+To rebuild with Python 3 and fonttools 4.69.1, run from the Kodi root
+
+    tmp=$(mktemp -d)
+    git show ac2ecbc44ea7:media/Fonts/TwemojiMozilla.ttf > "$tmp/base.ttf"
+    python3 tools/fonts/add_falcon.py "$tmp/base.ttf" media/Fonts/TwemojiMozilla.ttf
+    rm "$tmp/base.ttf" && rmdir "$tmp"
+
 ## License for the Code
 
 Copyright 2016-2018, Mozilla Foundation
