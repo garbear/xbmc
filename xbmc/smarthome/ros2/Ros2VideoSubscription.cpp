@@ -166,55 +166,79 @@ void CRos2VideoSubscription::Initialize(const std::shared_ptr<rclcpp::CallbackGr
         CEnvironment::getenv("KODI_ROS_VIDEO_DECODER") != "image_transport")
     {
       m_decoder = std::make_unique<CRos2CameraDecoder>(stream);
-      m_packetSubscriber = m_node->create_subscription<CRos2CameraDecoder::Packet>(
-          stream, rclcpp::QoS{16}.reliability_best_available(),
-          [this, signalFrame, subscribeImages](CRos2CameraDecoder::Packet::ConstSharedPtr msg,
+      using Packet = CRos2CameraDecoder::Packet;
+      constexpr size_t queueDepth = 16;
+      m_packetSubscriber = m_node->create_subscription<Packet>(
+          stream, rclcpp::QoS{queueDepth}.reliability_best_available(),
+          [this, signalFrame, subscribeImages](Packet::ConstSharedPtr msg,
                                                const rclcpp::MessageInfo& info)
           {
-            if (!CRos2CameraDecoder::Supports(msg->encoding))
+            // Drain at most one queue per callback so other cameras also get a turn.
+            const auto subscription =
+                std::static_pointer_cast<rclcpp::Subscription<Packet>>(m_packetSubscriber);
+            const Packet* packet = msg.get();
+            auto gid = info.get_rmw_message_info().publisher_gid;
+            std::array<Packet, 2> queued;
+            for (size_t i = 0; i < queueDepth; ++i)
             {
-              CLog::Log(LOGINFO, "ROS2 Video {}: delegating {} to ffmpeg_image_transport", m_topic,
-                        msg->encoding);
-#if defined(HAS_ROS_CAMERA_SURFACE)
-              m_surface.reset();
-#endif
-              m_lastTimestamp.reset();
-              try
+              if (!CRos2CameraDecoder::Supports(packet->encoding))
               {
-                subscribeImages();
-              }
-              catch (const std::exception& e)
-              {
-                CLog::Log(LOGERROR, "ROS2 Video {}: cannot start ffmpeg_image_transport: {}",
-                          m_topic, e.what());
-              }
-              m_packetSubscriber.reset();
-              m_decoder.reset();
-              return;
-            }
-            const auto& gid = info.get_rmw_message_info().publisher_gid;
-            if (!m_publisher || std::memcmp(m_publisher->data, gid.data, sizeof(gid.data)) != 0)
-            {
-              m_publisher = gid;
-              m_decoder->Reset();
+                CLog::Log(LOGINFO, "ROS2 Video {}: delegating {} to ffmpeg_image_transport",
+                          m_topic, packet->encoding);
 #if defined(HAS_ROS_CAMERA_SURFACE)
-              m_trySurface = true;
-              m_logSurface = true;
+                m_surface.reset();
 #endif
-              m_lastTimestamp.reset();
+                m_lastTimestamp.reset();
+                try
+                {
+                  subscribeImages();
+                }
+                catch (const std::exception& e)
+                {
+                  CLog::Log(LOGERROR, "ROS2 Video {}: cannot start ffmpeg_image_transport: {}",
+                            m_topic, e.what());
+                }
+                m_packetSubscriber.reset();
+                m_decoder.reset();
+                return;
+              }
+              if (!m_publisher || std::memcmp(m_publisher->data, gid.data, sizeof(gid.data)) != 0)
+              {
+                m_publisher = gid;
+                m_decoder->Reset();
+#if defined(HAS_ROS_CAMERA_SURFACE)
+                m_trySurface = true;
+                m_logSurface = true;
+#endif
+                m_lastTimestamp.reset();
+              }
+
+              auto& next = queued[i % queued.size()];
+              rclcpp::MessageInfo nextInfo;
+              const bool pending = i + 1 < queueDepth && subscription->take(next, nextInfo);
+              // Reconstruct reference frames in order, but only draw the newest picture.
+              if (!pending || !(next.flags & AV_PKT_FLAG_KEY))
+              {
+                m_decoder->Decode(*packet,
+                                  [this, &signalFrame, pending](const AVFrame& frame)
+                                  {
+                                    if (pending)
+                                      return 0;
+                                    const int result = ReceiveDecodedFrame(frame);
+                                    if (result > 0)
+                                    {
+                                      if (frame.pts != AV_NOPTS_VALUE)
+                                        m_lastTimestamp.emplace(frame.pts, RCL_ROS_TIME);
+                                      signalFrame();
+                                    }
+                                    return result;
+                                  });
+              }
+              if (!pending)
+                break;
+              packet = &next;
+              gid = nextInfo.get_rmw_message_info().publisher_gid;
             }
-            m_decoder->Decode(*msg,
-                              [this, &signalFrame](const AVFrame& frame)
-                              {
-                                const int result = ReceiveDecodedFrame(frame);
-                                if (result > 0)
-                                {
-                                  if (frame.pts != AV_NOPTS_VALUE)
-                                    m_lastTimestamp.emplace(frame.pts, RCL_ROS_TIME);
-                                  signalFrame();
-                                }
-                                return result;
-                              });
           },
           options);
       return;
