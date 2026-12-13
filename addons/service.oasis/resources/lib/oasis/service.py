@@ -75,7 +75,11 @@ class OasisService:
             )
         elif hostname == "macbook_vm":
             window = BatteryHUD("BatteryHUD.xml", addon_path, "default", "1080i", False)
-        elif hostname in ("macbook", "megapegasus"):
+        elif hostname == "macbook":
+            window = CameraView(
+                "CameraView16.xml", addon_path, "default", "1080i", False
+            )
+        elif hostname == "megapegasus":
             window = TrainHUD(
                 "TrainHUD.xml",
                 addon_path,
