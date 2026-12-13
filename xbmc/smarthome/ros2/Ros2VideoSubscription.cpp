@@ -162,7 +162,7 @@ void CRos2VideoSubscription::Initialize(const std::shared_ptr<rclcpp::CallbackGr
     };
 
 #if defined(HAS_ROS_FFMPEG_PACKETS)
-    if (m_imageTransport == "ffmpeg" &&
+    if ((m_imageTransport == "h264" || m_imageTransport == "h265") &&
         CEnvironment::getenv("KODI_ROS_VIDEO_DECODER") != "image_transport")
     {
       m_decoder = std::make_unique<CRos2CameraDecoder>(stream);
