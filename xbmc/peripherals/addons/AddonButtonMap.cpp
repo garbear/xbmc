@@ -141,7 +141,7 @@ bool CAddonButtonMap::SetAppearance(const std::string& controllerId) const
 }
 
 bool CAddonButtonMap::GetMotionCalibration(
-    std::optional<INPUT::MotionCalibration>& calibration) const
+    std::optional<KODI::INPUT::MotionCalibration>& calibration) const
 {
   if (auto addon = m_addon.lock())
     return addon->GetMotionCalibration(m_device, calibration);
@@ -149,7 +149,7 @@ bool CAddonButtonMap::GetMotionCalibration(
 }
 
 bool CAddonButtonMap::SetMotionCalibration(
-    const std::optional<INPUT::MotionCalibration>& calibration) const
+    const std::optional<KODI::INPUT::MotionCalibration>& calibration) const
 {
   if (auto addon = m_addon.lock())
     return addon->SetMotionCalibration(m_device, calibration);

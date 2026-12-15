@@ -712,8 +712,8 @@ bool CPeripheralAddon::SetAppearance(const CPeripheral* device, const std::strin
   return retVal == PERIPHERAL_NO_ERROR;
 }
 
-bool CPeripheralAddon::GetMotionCalibration(const CPeripheral* device,
-                                            std::optional<INPUT::MotionCalibration>& calibration)
+bool CPeripheralAddon::GetMotionCalibration(
+    const CPeripheral* device, std::optional<KODI::INPUT::MotionCalibration>& calibration)
 {
   std::shared_lock lock(m_dllSection);
   const auto get = m_ifc.peripheral->toAddon->get_motion_calibration;
@@ -737,7 +737,7 @@ bool CPeripheralAddon::GetMotionCalibration(const CPeripheral* device,
 
   const auto& q = value.neutral_orientation;
   const auto& b = value.gyro_bias;
-  const INPUT::MotionCalibration result{
+  const KODI::INPUT::MotionCalibration result{
       {q[1], q[2], q[3], q[0]}, {b[0], b[1], b[2]}, value.accelerometer_noise, value.gyro_noise};
   if (!result.IsValid())
   {
@@ -750,7 +750,7 @@ bool CPeripheralAddon::GetMotionCalibration(const CPeripheral* device,
 }
 
 bool CPeripheralAddon::SetMotionCalibration(
-    const CPeripheral* device, const std::optional<INPUT::MotionCalibration>& calibration)
+    const CPeripheral* device, const std::optional<KODI::INPUT::MotionCalibration>& calibration)
 {
   std::shared_lock lock(m_dllSection);
   const auto set = m_ifc.peripheral->toAddon->set_motion_calibration;
