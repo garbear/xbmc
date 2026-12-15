@@ -147,9 +147,9 @@
 		<control type="group">
 			<description>Train sensor area for attitude background</description>
 			<height>320</height>
-			<bottom>340</bottom>
-			<left>820</left>
-			<width>600</width>
+			<bottom>20</bottom>
+			<left>1140</left>
+			<width>750</width>
 			<visible>SmartHome.System(falcon).IsActive(2)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
 			<control type="image">
@@ -167,7 +167,7 @@
 			<description>Controller pose above the station camera</description>
 			<right>0</right>
 			<width>500</width>
-			<bottom>375</bottom>
+			<bottom>380</bottom>
 			<height>275</height>
 			<control type="gamecontroller">
 				<description>OASIS controller pose</description>
@@ -239,9 +239,9 @@
 		<control type="group">
 			<description>Train sensor area for attitude</description>
 			<height>320</height>
-			<bottom>340</bottom>
-			<left>820</left>
-			<width>600</width>
+			<bottom>20</bottom>
+			<left>1140</left>
+			<width>750</width>
 			<visible>SmartHome.System(falcon).IsActive(2)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
 			<control type="panel">
@@ -249,10 +249,10 @@
 				<top>10</top>
 				<bottom>10</bottom>
 				<orientation>horizontal</orientation>
-				<itemlayout width="200" height="300">
+				<itemlayout width="250" height="300">
 					<include content="OasisTrainSensorListItemAttitude" />
 				</itemlayout>
-				<focusedlayout width="200" height="300">
+				<focusedlayout width="250" height="300">
 					<include content="OasisTrainSensorListItemAttitude" />
 				</focusedlayout>
 				<content>
