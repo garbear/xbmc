@@ -18,14 +18,14 @@
 		-->
 		<control type="cameraview">
 			<topic>/oasis/falcon/hd/apriltags_image</topic>
-			<imagetransport>h265</imagetransport>
+			<imagetransport>h264</imagetransport>
 			<stretchmode>zoom</stretchmode>
 			<visible>SmartHome.System(falcon).IsActive(2)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
 		</control>
 		<control type="cameraview">
 			<topic>/oasis/falcon/hd/slam_map_image</topic>
-			<imagetransport>h265</imagetransport>
+			<imagetransport>h264</imagetransport>
 			<stretchmode>zoom</stretchmode>
 			<visible>
 				SmartHome.System(falcon).IsActive(2)
