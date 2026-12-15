@@ -241,7 +241,7 @@
 								<param name="active" value="$VAR[SmartHomeSystemBarIsActive]" />
 							</include>
 							<include content="OasisDoorMachine">
-								<param name="name" value="Macbook (macOS)" />
+								<param name="name" value="Macbook" />
 								<param name="system" value="macbook" />
 								<param name="active" value="$VAR[SmartHomeSystemMacBookIsActive]" />
 							</include>
