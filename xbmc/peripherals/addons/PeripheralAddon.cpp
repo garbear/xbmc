@@ -442,7 +442,7 @@ void CPeripheralAddon::RegisteredPeripheral::SetMotionAxis(unsigned int axis, fl
   motion.time = std::chrono::steady_clock::now();
 }
 
-std::optional<INPUT::MotionSample> CPeripheralAddon::RegisteredPeripheral::TakeMotionSample()
+std::optional<KODI::INPUT::MotionSample> CPeripheralAddon::RegisteredPeripheral::TakeMotionSample()
 {
   if (motionAxes.none())
     return std::nullopt;
@@ -551,7 +551,7 @@ bool CPeripheralAddon::ProcessEvents(void)
     {
       unsigned int index;
       std::shared_ptr<CPeripheralJoystick> joystick;
-      std::optional<INPUT::MotionSample> sample;
+      std::optional<KODI::INPUT::MotionSample> sample;
     };
     std::vector<JoystickFrame> frames;
     {
