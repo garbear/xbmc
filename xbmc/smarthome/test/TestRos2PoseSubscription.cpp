@@ -131,4 +131,16 @@ TEST(TestRos2PoseSubscription, SuppliedPoseSurvivesInterleavedFramesBeforeDispat
     ASSERT_TRUE(pose && pose->stamp.acquired);
     EXPECT_EQ(pose->stamp.acquired->ticks, 2s);
   }
+
+  std::this_thread::sleep_for(300ms);
+  message.header.stamp.sec = 4;
+  other->publish(message);
+  executor.spin_all(100ms);
+
+  const auto pinned = readers[0]->GetPoseSample();
+  const auto automatic = readers[1]->GetPoseSample();
+  ASSERT_TRUE(pinned && pinned->stamp.acquired && automatic && automatic->stamp.acquired);
+  EXPECT_EQ(pinned->stamp.acquired->ticks, 2s);
+  EXPECT_EQ(automatic->stamp.acquired->ticks, 4s);
+  EXPECT_NE(automatic->stamp.session, pinned->stamp.session);
 }
