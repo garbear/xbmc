@@ -173,7 +173,7 @@ void CAddonInputHandling::OnInputReport(const JoystickInputReport& report)
   m_joystickInputHandler->OnInputReport(report.timestampUs);
 }
 
-void CAddonInputHandling::OnMotion(const INPUT::MotionState& state)
+void CAddonInputHandling::OnMotion(const KODI::INPUT::MotionState& state)
 {
   // Motion sensors are tagged by the driver, so they skip the button map
   if (m_joystickInputHandler)
