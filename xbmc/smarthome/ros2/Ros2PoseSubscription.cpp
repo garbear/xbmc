@@ -28,7 +28,12 @@ using Imu = sensor_msgs::msg::Imu;
 class CImuPoseSubscription : public SPATIAL::IPoseSource
 {
 public:
-  CImuPoseSubscription(bool raw, std::string frame) : m_raw(raw), m_frame(std::move(frame)) {}
+  CImuPoseSubscription(bool raw, std::string frame)
+    : m_raw(raw),
+      m_autoSelect(!raw && frame.empty()),
+      m_frame(std::move(frame))
+  {
+  }
 
   std::optional<SPATIAL::PoseSample> GetPoseSample() const override
   {
@@ -41,6 +46,14 @@ public:
     const auto received = std::chrono::steady_clock::now();
     std::lock_guard lock(m_mutex);
     const auto& delivery = info.get_rmw_message_info();
+    // A reconnect can assign a different peripheral address. Keep explicit
+    // selectors and raw sensor fusion bound to the original device.
+    if (m_autoSelect && !m_frame.empty() && m_frame != msg.header.frame_id &&
+        received - m_lastFrame > std::chrono::milliseconds{250})
+    {
+      m_pose.reset();
+      m_frame.clear();
+    }
     if (!m_frame.empty() && m_frame != msg.header.frame_id)
     {
       if (m_raw)
@@ -86,14 +99,20 @@ public:
       if (m_pose)
         m_pose = m_pose->InReference({reference, rosReference, {CONTROLLER_TO_ROS.Inverse(), {}}});
     }
-    if (m_frame.empty() && m_pose)
-      m_frame = msg.header.frame_id;
+    if (m_pose)
+    {
+      m_lastFrame = received;
+      if (m_frame.empty())
+        m_frame = msg.header.frame_id;
+    }
   }
 
   rclcpp::Subscription<Imu>::SharedPtr subscription;
 
 private:
   const bool m_raw;
+  const bool m_autoSelect;
+  std::chrono::steady_clock::time_point m_lastFrame{};
   std::string m_frame;
   uint64_t m_session{};
   mutable std::mutex m_mutex;
