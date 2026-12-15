@@ -511,7 +511,7 @@ void CPeripheralJoystick::OnInputFrame(std::span<const KODI::INPUT::MotionSample
     }
     else if (!live && it.motionLive)
     {
-      it.handler->OnMotion(INPUT::MotionState{});
+      it.handler->OnMotion(KODI::INPUT::MotionState{});
       it.motionLive = false;
     }
   }
@@ -598,7 +598,7 @@ void CPeripheralJoystick::UnregisterMotionObserver(IControllerMotionObserver* ob
 
 void CPeripheralJoystick::InitializeMotionCalibration()
 {
-  std::optional<INPUT::MotionCalibration> calibration;
+  std::optional<KODI::INPUT::MotionCalibration> calibration;
   if (m_buttonMap->GetMotionCalibration(calibration))
   {
     std::unique_lock lock(m_poseMutex);
@@ -638,7 +638,7 @@ void CPeripheralJoystick::CancelMotionCalibration()
 
 bool CPeripheralJoystick::AcceptMotionCalibration()
 {
-  std::optional<INPUT::MotionCalibration> calibration;
+  std::optional<KODI::INPUT::MotionCalibration> calibration;
   {
     std::unique_lock lock(m_poseMutex);
     calibration = m_pose.MeasuredCalibration();
@@ -654,7 +654,7 @@ bool CPeripheralJoystick::ResetMotionCalibration()
 }
 
 bool CPeripheralJoystick::StoreMotionCalibration(
-    const std::optional<INPUT::MotionCalibration>& calibration)
+    const std::optional<KODI::INPUT::MotionCalibration>& calibration)
 {
   if (!CanCalibrateMotion() || !m_buttonMap->SetMotionCalibration(calibration))
     return false;
@@ -670,7 +670,7 @@ bool CPeripheralJoystick::StoreMotionCalibration(
 }
 
 void CPeripheralJoystick::ApplyMotionCalibration(
-    const std::optional<INPUT::MotionCalibration>& calibration, bool measuredOnConnection)
+    const std::optional<KODI::INPUT::MotionCalibration>& calibration, bool measuredOnConnection)
 {
   m_pose.SetCalibration(calibration, measuredOnConnection);
   m_iconNeutral = calibration ? calibration->neutralOrientation : UTILS::Quaternion{};
