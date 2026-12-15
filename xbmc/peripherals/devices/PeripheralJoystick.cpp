@@ -467,7 +467,7 @@ bool CPeripheralJoystick::OnAxisMotion(unsigned int axisIndex, float position, b
   return bHandled;
 }
 
-void CPeripheralJoystick::OnInputFrame(std::span<const INPUT::MotionSample> samples)
+void CPeripheralJoystick::OnInputFrame(std::span<const KODI::INPUT::MotionSample> samples)
 {
   std::unique_lock lock(m_handlerMutex);
 
