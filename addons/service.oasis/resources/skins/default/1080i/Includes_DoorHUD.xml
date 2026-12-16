@@ -40,7 +40,7 @@
 					<height>400%</height>
 					<animation effect="zoom" start="25" end="25" center="auto" condition="true">Conditional</animation>
 					<texture>Aclima.png</texture>
-					<posesource>ros-imu:///oasis/macbook/input/imu</posesource>
+					<posesource>$PARAM[logo_pose_source]</posesource>
 					<aspectratio aligny="center">keep</aspectratio>
 				</control>
 			</control>
