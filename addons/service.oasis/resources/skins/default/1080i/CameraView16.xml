@@ -99,21 +99,21 @@
 				</item>
 				<item>
 					<label>QHD Registered Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_depth_rect</property>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_depth_rect$VAR[OasisHallwayDepthSuffix]</property>
 				</item>
 				<item>
 					<label>HD Registered Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_depth_rect</property>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_depth_rect$VAR[OasisHallwayDepthSuffix]</property>
 				</item>
 
 				<!-- Fourth row -->
 				<item>
 					<label>SD Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_depth</property>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_depth$VAR[OasisHallwayDepthSuffix]</property>
 				</item>
 				<item>
 					<label>SD Rectified Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_depth_rect</property>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_depth_rect$VAR[OasisHallwayDepthSuffix]</property>
 				</item>
 				<item>
 					<label>SD Infrared</label>
