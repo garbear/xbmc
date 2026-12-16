@@ -7,6 +7,7 @@
 			<description>Video background</description>
 		</control>
 		<include content="OasisDoorHUDOverlay" file="resource://service.oasis/skins/default/1080i/Includes_DoorHUD.xml">
+			<param name="logo_pose_source" value="ros-imu:///oasis/macbook/input/imu#macbook/darwin/inputdevice/2" />
 			<param name="airlab_label" value="LEGO AI Air Quality Lab" />
 			<param name="codex_label" value="ChatGPT" />
 		</include>

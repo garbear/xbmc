@@ -19,6 +19,7 @@
 			<param name="height" value="540" />
 		</include>
 		<include content="OasisDoorHUDOverlay" file="resource://service.oasis/skins/default/1080i/Includes_DoorHUD.xml">
+			<param name="logo_pose_source" value="ros-imu:///oasis/macbook/input/imu" />
 			<param name="airlab_label" value="LEGO ABN-007000" />
 			<param name="codex_label" value="Codex" />
 		</include>
