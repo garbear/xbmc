@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (C) 2026 Garrett Brown. SPDX-License-Identifier: Apache-2.0 -->
+<includes>
+    <variable name="OasisCameraTransport">
+        <value condition="String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/falcon/image_raw)
+                        | String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/station/image_raw)">h264</value>
+        <value condition="String.IsEqual(Window(Home).Property(hostname),macbook)
+                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/macbook/)">raw</value>
+        <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)
+                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/hallway/)">raw</value>
+        <value condition="String.IsEqual(Window(Home).Property(hostname),precision)
+                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/falcon/)">raw</value>
+        <value condition="String.IsEqual(Window(Home).Property(hostname),megapegasus)
+                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/station/)">raw</value>
+        <value condition="String.IsEqual(Window(Home).Property(hostname),bar)
+                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/bar/)">raw</value>
+        <value>h265</value>
+    </variable>
+    <variable name="OasisHallwayPreviewRoot">
+        <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)">/oasis/hallway/</value>
+        <value>/oasis/hallway/preview/</value>
+    </variable>
+</includes>

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
+	<include file="resource://service.oasis/skins/default/1080i/Includes_CameraTransport.xml" />
 	<controls>
 		<control type="panel">
 			<itemlayout width="640" height="360">
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
@@ -28,6 +30,7 @@
 			<focusedlayout width="640" height="360">
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
@@ -55,7 +58,7 @@
 				</item>
 				<item>
 					<label>Hallway Camera</label>
-					<property name="smarthome.cameratopic">/oasis/hallway/sd/image_color</property>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_color</property>
 				</item>
 				<item>
 					<label>Falcon Camera</label>
@@ -63,11 +66,11 @@
 				</item>
 				<item>
 					<label>Station Camera</label>
-					<property name="smarthome.cameratopic">/oasis/station/image_raw</property>
+					<property name="smarthome.cameratopic">/oasis/station/sd/image_raw</property>
 				</item>
 				<item>
 					<label>MacBook Camera</label>
-					<property name="smarthome.cameratopic">/oasis/macbook/image_raw</property>
+					<property name="smarthome.cameratopic">/oasis/macbook/demo/macbook/pose_image</property>
 				</item>
 			</content>
 		</control>

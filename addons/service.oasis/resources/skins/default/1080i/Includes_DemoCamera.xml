@@ -17,13 +17,13 @@
 	<include name="DemoCameraItem">
 		<control type="cameraview">
 			<topic>$INFO[ListItem.Property(topic)]</topic>
-			<imagetransport>compressed</imagetransport>
+			<imagetransport>$INFO[ListItem.Property(transport)]</imagetransport>
 			<stretchmode>zoom</stretchmode>
 			<animation effect="zoom" end="-100,100" center="auto" time="0" condition="String.IsEqual(ListItem.Property(mirror),true)">Conditional</animation>
 		</control>
 		<control type="cameraview">
 			<topic>$INFO[ListItem.Property(overlay)]</topic>
-			<imagetransport>compressed</imagetransport>
+			<imagetransport>h265</imagetransport>
 			<stretchmode>zoom</stretchmode>
 			<visible>!String.IsEmpty(ListItem.Property(overlay))</visible>
 		</control>

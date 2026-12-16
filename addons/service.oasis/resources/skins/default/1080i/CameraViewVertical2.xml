@@ -5,6 +5,7 @@
 			<itemlayout width="1920" height="540">
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Label]</topic>
+					<imagetransport>h265</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
@@ -28,6 +29,7 @@
 			<focusedlayout width="1920" height="540">
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Label]</topic>
+					<imagetransport>h265</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
