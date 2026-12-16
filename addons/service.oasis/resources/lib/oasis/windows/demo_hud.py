@@ -25,7 +25,7 @@ MACBOOK_CAMERA = "/oasis/macbook/image_raw"
 MACBOOK_POSE = "/oasis/macbook/demo/macbook/pose_image"
 GRID_TOPICS = (
     MACBOOK_POSE,
-    "/oasis/macbook/demo/hallway/pose_image",
+    "/oasis/hallway/hd/annotated",
     "/oasis/falcon/hd/apriltags_image",
     "/oasis/station/sd/checkerboard_image",
 )
@@ -99,6 +99,8 @@ class DemoHUD(DoorHUD):
     def _camera_item(topic: str) -> xbmcgui.ListItem:
         item = xbmcgui.ListItem(offscreen=True)
         item.setProperty("topic", topic)
-        if topic in (MACBOOK_CAMERA, MACBOOK_POSE):
+        local = topic in (MACBOOK_CAMERA, MACBOOK_POSE)
+        item.setProperty("transport", "raw" if local else "h265")
+        if local:
             item.setProperty("mirror", "true")
         return item
