@@ -20,4 +20,7 @@
         <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)">/oasis/hallway/</value>
         <value>/oasis/hallway/preview/</value>
     </variable>
+    <variable name="OasisHallwayDepthSuffix">
+        <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)">_viridis</value>
+    </variable>
 </includes>
