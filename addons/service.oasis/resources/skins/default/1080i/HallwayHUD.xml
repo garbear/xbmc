@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
+	<include file="resource://service.oasis/skins/default/1080i/Includes_CameraTransport.xml" />
 	<controls>
 		<control type="panel">
 			<itemlayout width="480" height="360">
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
@@ -28,6 +30,7 @@
 			<focusedlayout width="480" height="360">
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
@@ -51,7 +54,7 @@
 			<content>
 				<item>
 					<label>Hallway 3D Camera</label>
-					<property name="smarthome.cameratopic">/oasis/hallway/sd/image_color_rect</property>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_color_rect</property>
 				</item>
 				<item>
 					<label>Kitchen Camera</label>

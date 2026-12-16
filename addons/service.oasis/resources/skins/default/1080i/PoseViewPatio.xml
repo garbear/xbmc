@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
+	<include file="resource://service.oasis/skins/default/1080i/Includes_CameraTransport.xml" />
 	<controls>
 		<control type="panel">
 			<itemlayout width="960" height="540">
 				<control type="cameraview">
 					<description>Camera view</description>
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
@@ -32,6 +34,7 @@
 				<control type="cameraview">
 					<description>Camera view</description>
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
