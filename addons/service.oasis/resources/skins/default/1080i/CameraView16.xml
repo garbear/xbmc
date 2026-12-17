@@ -58,16 +58,16 @@
 					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]hd/image_color</property>
 				</item>
 				<item>
-					<label>HD $VAR[OasisGrid16RectLabel] Color</label>
-					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]hd/image_color_rect$VAR[OasisGrid16Framing]</property>
+					<label>HD Rectified Color</label>
+					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]hd/image_color_rect</property>
 				</item>
 				<item>
 					<label>HD Mono</label>
 					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]hd/image_mono</property>
 				</item>
 				<item>
-					<label>HD $VAR[OasisGrid16RectLabel] Mono</label>
-					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]hd/image_mono_rect$VAR[OasisGrid16Framing]</property>
+					<label>HD Rectified Mono</label>
+					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]hd/image_mono_rect</property>
 				</item>
 
 				<!-- Second row -->
@@ -76,16 +76,16 @@
 					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]qhd/image_color</property>
 				</item>
 				<item>
-					<label>QHD $VAR[OasisGrid16RectLabel] Color</label>
-					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]qhd/image_color_rect$VAR[OasisGrid16Framing]</property>
+					<label>QHD Rectified Color</label>
+					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]qhd/image_color_rect</property>
 				</item>
 				<item>
 					<label>QHD Mono</label>
 					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]qhd/image_mono</property>
 				</item>
 				<item>
-					<label>QHD $VAR[OasisGrid16RectLabel] Mono</label>
-					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]qhd/image_mono_rect$VAR[OasisGrid16Framing]</property>
+					<label>QHD Rectified Mono</label>
+					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]qhd/image_mono_rect</property>
 				</item>
 
 				<!-- Third row -->
@@ -94,8 +94,8 @@
 					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]sd/image_color</property>
 				</item>
 				<item>
-					<label>$VAR[OasisGrid16SDColor]</label>
-					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]sd/image_color_rect$VAR[OasisGrid16Framing]</property>
+					<label>SD Registered Color</label>
+					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]sd/image_color_rect</property>
 				</item>
 				<item>
 					<label>QHD Registered Depth</label>
@@ -112,16 +112,16 @@
 					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]sd/image_depth$VAR[OasisGrid16Depth]</property>
 				</item>
 				<item>
-					<label>SD $VAR[OasisGrid16RectLabel] Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]sd/image_depth_rect$VAR[OasisGrid16Depth]$VAR[OasisGrid16Framing]</property>
+					<label>SD Rectified Depth</label>
+					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]sd/image_depth_rect$VAR[OasisGrid16Depth]</property>
 				</item>
 				<item>
 					<label>SD Infrared</label>
 					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]sd/image_ir</property>
 				</item>
 				<item>
-					<label>SD $VAR[OasisGrid16RectLabel] Infrared</label>
-					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]sd/image_ir_rect$VAR[OasisGrid16Framing]</property>
+					<label>SD Rectified Infrared</label>
+					<property name="smarthome.cameratopic">$VAR[OasisGrid16Root]sd/image_ir_rect</property>
 				</item>
 			</content>
 		</control>

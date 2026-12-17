@@ -12,19 +12,8 @@
         <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)">/oasis/hallway/</value>
         <value>/oasis/hallway/preview/</value>
     </variable>
-    <variable name="OasisGrid16Framing">
-        <value condition="String.IsEqual(Window(Home).Property(hostname),spaceship)">_full</value>
-    </variable>
     <variable name="OasisGrid16Depth">
         <value condition="String.IsEqual(Window(Home).Property(hostname),spaceship)
                         | String.IsEqual(Window(Home).Property(hostname),cinder)">_viridis</value>
-    </variable>
-    <variable name="OasisGrid16RectLabel">
-        <value condition="String.IsEqual(Window(Home).Property(hostname),spaceship)">Full</value>
-        <value>Rectified</value>
-    </variable>
-    <variable name="OasisGrid16SDColor">
-        <value condition="String.IsEqual(Window(Home).Property(hostname),spaceship)">SD Full Color</value>
-        <value>SD Registered Color</value>
     </variable>
 </includes>
