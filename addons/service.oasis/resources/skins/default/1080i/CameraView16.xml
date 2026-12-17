@@ -7,7 +7,7 @@
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
 					<imagetransport>$VAR[OasisGrid16Transport]</imagetransport>
-					<stretchmode>normal</stretchmode>
+					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
 					<bottom>-20</bottom>
@@ -31,7 +31,7 @@
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
 					<imagetransport>$VAR[OasisGrid16Transport]</imagetransport>
-					<stretchmode>normal</stretchmode>
+					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
 					<bottom>-20</bottom>
