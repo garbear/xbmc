@@ -6,9 +6,7 @@
         <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)">raw</value>
         <value>h265</value>
     </variable>
-    <!-- The 16-tile Spaceship relay carries JPEG and PNG previews. -->
     <variable name="OasisGrid16Root">
-        <value condition="String.IsEqual(Window(Home).Property(hostname),spaceship)">/oasis/spaceship/hallway_preview/</value>
         <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)">/oasis/hallway/</value>
         <value>/oasis/hallway/preview/</value>
     </variable>
