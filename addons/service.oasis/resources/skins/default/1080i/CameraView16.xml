@@ -125,5 +125,13 @@
 				</item>
 			</content>
 		</control>
+		<control type="group">
+			<visible>String.IsEqual(Window.Property(Oasis.CameraOffline),true)</visible>
+			<control type="image">
+				<texture colordiffuse="FF000000">colors/white.png</texture>
+			</control>
+			<control type="videowindow" />
+			<include content="VenturaAmbigram" file="resource://service.oasis/skins/default/1080i/Includes_Video.xml" />
+		</control>
 	</controls>
 </window>
