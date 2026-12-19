@@ -206,7 +206,7 @@
 								<param name="active" value="$VAR[SmartHomeSystemStationIsActive]" />
 							</include>
 							<include content="OasisDoorMachine">
-								<param name="name" value="&#x2003;LEGO Conductor" />
+								<param name="name" value="⮡ LEGO Conductor" />
 								<param name="system" value="conductor" />
 								<param name="active" value="$VAR[SmartHomeSystemConductorIsActive]" />
 							</include>
@@ -216,7 +216,7 @@
 								<param name="active" value="$VAR[SmartHomeSystemFalconIsActive]" />
 							</include>
 							<include content="OasisDoorMachine">
-								<param name="name" value="&#x2003;LEGO Rey" />
+								<param name="name" value="⮡ LEGO Rey" />
 								<param name="system" value="engineer" />
 								<param name="active" value="$VAR[SmartHomeSystemEngineerIsActive]" />
 							</include>
