@@ -53,30 +53,30 @@
 				<itemgap>15</itemgap>
 				<control type="group">
 					<description>Air quality panel</description>
-					<height>152</height>
+					<height>141</height>
 					<include content="OasisHUDPanelBackground" file="resource://service.oasis/skins/default/1080i/Includes_SmartHome.xml" />
 					<include content="OasisAirQualityBox" file="resource://service.oasis/skins/default/1080i/Includes_AirQuality.xml">
-						<param name="row_height" value="36.75" />
+						<param name="row_height" value="34" />
 						<param name="side_inset" value="9" />
 						<param name="top_inset" value="2.5" />
 					</include>
 				</control>
 				<control type="group">
 					<description>Machine panel</description>
-					<height>556.25</height>
+					<height>583</height>
 					<include content="OasisHUDPanelBackground" />
 					<include content="OasisDoorRowSeparator">
-						<param name="top" value="38.75" />
+						<param name="top" value="36" />
 					</include>
 					<include content="OasisDoorRowSeparator" condition="String.IsEqual(Window(Home).Property(hostname),door)">
-						<param name="top" value="516.5" />
+						<param name="top" value="546" />
 					</include>
 					<control type="label">
 						<label>Node</label>
 						<left>9</left>
 						<width>55.4%</width>
 						<top>2.5</top>
-						<height>36.75</height>
+						<height>34</height>
 						<font>font30_title</font>
 						<shadowcolor>text_shadow</shadowcolor>
 						<align>left</align>
@@ -87,7 +87,7 @@
 						<right>18.4%</right>
 						<width>24.4%</width>
 						<top>2.5</top>
-						<height>36.75</height>
+						<height>34</height>
 						<font>font30_title</font>
 						<shadowcolor>text_shadow</shadowcolor>
 						<align>center</align>
@@ -98,7 +98,7 @@
 						<right>9</right>
 						<width>17%</width>
 						<top>2.5</top>
-						<height>36.75</height>
+						<height>34</height>
 						<font>font30_title</font>
 						<shadowcolor>text_shadow</shadowcolor>
 						<align>center</align>
@@ -108,11 +108,11 @@
 						<description>Node list</description>
 						<left>9</left>
 						<right>9</right>
-						<top>39.25</top>
-						<!-- Room for 14 system rows at 36.75 px each -->
-						<height>514.5</height>
+						<top>36.5</top>
+						<!-- 16 rows at 34 px each, plus the heading above the list -->
+						<height>544</height>
 						<orientation>vertical</orientation>
-						<itemlayout height="36.75">
+						<itemlayout height="34">
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
@@ -148,7 +148,7 @@
 								<animation effect="fade" time="1500">VisibleChange</animation>
 							</control>
 						</itemlayout>
-						<focusedlayout height="36.75">
+						<focusedlayout height="34">
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
@@ -206,9 +206,19 @@
 								<param name="active" value="$VAR[SmartHomeSystemStationIsActive]" />
 							</include>
 							<include content="OasisDoorMachine">
+								<param name="name" value="&#x2003;Conductor (Uno)" />
+								<param name="system" value="conductor" />
+								<param name="active" value="$VAR[SmartHomeSystemConductorIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
 								<param name="name" value="LEGO Millennium Falcon" />
 								<param name="system" value="falcon" />
 								<param name="active" value="$VAR[SmartHomeSystemFalconIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="&#x2003;Pilot (Uno)" />
+								<param name="system" value="engineer" />
+								<param name="active" value="$VAR[SmartHomeSystemEngineerIsActive]" />
 							</include>
 							<include content="OasisDoorMachine">
 								<param name="name" value="LEGO Ocean Platform" />
@@ -263,13 +273,13 @@
 				</control>
 				<control type="group">
 					<description>Battery panel</description>
-					<height>225.5</height>
+					<height>209</height>
 					<include content="OasisHUDPanelBackground" />
 					<include content="OasisDoorRowSeparator">
-						<param name="top" value="38.75" />
+						<param name="top" value="36" />
 					</include>
 					<include content="OasisDoorRowSeparator">
-						<param name="top" value="185.75" />
+						<param name="top" value="172" />
 					</include>
 					<control type="grouplist">
 						<description>Battery charge and load</description>
@@ -278,9 +288,9 @@
 						<top>2.5</top>
 						<orientation>vertical</orientation>
 						<include content="OasisBatteryRows" file="resource://service.oasis/skins/default/1080i/Includes_Battery.xml">
-							<param name="ups_height" value="147" />
-							<param name="row_height" value="36.75" />
-							<param name="heading_height" value="36.75" />
+							<param name="ups_height" value="136" />
+							<param name="row_height" value="34" />
+							<param name="heading_height" value="34" />
 							<param name="heading_label" value="" />
 							<param name="charge_label" value="Battery" />
 							<param name="show_computers" value="false" />
