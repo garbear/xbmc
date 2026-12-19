@@ -98,9 +98,7 @@ class DemoHUD(DoorHUD):
     @staticmethod
     def _camera_item(topic: str) -> xbmcgui.ListItem:
         item = xbmcgui.ListItem(offscreen=True)
-        item.setProperty("topic", topic)
-        local = topic in (MACBOOK_CAMERA, MACBOOK_POSE)
-        item.setProperty("transport", "raw" if local else "h265")
-        if local:
+        item.setProperty("smarthome.cameratopic", topic)
+        if topic in (MACBOOK_CAMERA, MACBOOK_POSE):
             item.setProperty("mirror", "true")
         return item

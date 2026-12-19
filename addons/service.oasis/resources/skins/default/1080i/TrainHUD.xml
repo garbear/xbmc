@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
+	<include file="resource://service.oasis/skins/default/1080i/Includes_CameraTransport.xml" />
 	<defaultcontrol always="true">9161</defaultcontrol>
 	<include file="resource://service.oasis/skins/default/1080i/Includes_SmartHome.xml" />
 	<include file="resource://service.oasis/skins/default/1080i/Includes_Train.xml" />
@@ -19,14 +20,14 @@
 		-->
 		<control type="cameraview">
 			<topic>/oasis/falcon/hd/train_image</topic>
-			<imagetransport>h265</imagetransport>
+			<imagetransport>$VAR[OasisCameraNetworkTransport]</imagetransport>
 			<stretchmode>zoom</stretchmode>
 			<visible>SmartHome.System(falcon).IsActive(2)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
 		</control>
 		<control type="cameraview">
 			<topic>/oasis/falcon/hd/slam_map_image</topic>
-			<imagetransport>h265</imagetransport>
+			<imagetransport>$VAR[OasisCameraNetworkTransport]</imagetransport>
 			<stretchmode>zoom</stretchmode>
 			<visible>
 				SmartHome.System(falcon).IsActive(2)
@@ -134,7 +135,7 @@
 				<width>500</width>
 				<height>375</height>
 				<topic>/oasis/station/sd/train_image</topic>
-				<imagetransport>raw</imagetransport>
+				<imagetransport>$VAR[OasisCameraLocalTransport]</imagetransport>
 				<stretchmode>zoom</stretchmode>
 				<visible>!Skin.HasSetting(OasisStationMono) + SmartHome.System(station).IsActive(2)</visible>
 			</control>

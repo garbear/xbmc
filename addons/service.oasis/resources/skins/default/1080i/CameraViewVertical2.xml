@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
+	<include file="resource://service.oasis/skins/default/1080i/Includes_CameraTransport.xml" />
 	<controls>
 		<control type="panel">
 			<itemlayout width="1920" height="540">
 				<control type="cameraview">
-					<topic>$INFO[ListItem.Label]</topic>
-					<imagetransport>h265</imagetransport>
+					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
@@ -18,7 +19,7 @@
 				<control type="label">
 					<bottom>0</bottom>
 					<height>50</height>
-					<label>$INFO[ListItem.Label]</label>
+					<label>$INFO[ListItem.Property(smarthome.cameratopic)]</label>
 					<font>font37</font>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -28,8 +29,8 @@
 			</itemlayout>
 			<focusedlayout width="1920" height="540">
 				<control type="cameraview">
-					<topic>$INFO[ListItem.Label]</topic>
-					<imagetransport>h265</imagetransport>
+					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 					<stretchmode>zoom</stretchmode>
 				</control>
 				<control type="image">
@@ -42,7 +43,7 @@
 				<control type="label">
 					<bottom>0</bottom>
 					<height>50</height>
-					<label>$INFO[ListItem.Label]</label>
+					<label>$INFO[ListItem.Property(smarthome.cameratopic)]</label>
 					<font>font37</font>
 					<align>center</align>
 					<aligny>center</aligny>
@@ -52,10 +53,10 @@
 			</focusedlayout>
 			<content>
 				<item>
-					<label>/oasis/kinect2/background</label>
+					<property name="smarthome.cameratopic">/oasis/kinect2/background</property>
 				</item>
 				<item>
-					<label>/oasis/kinect2/subtracted</label>
+					<property name="smarthome.cameratopic">/oasis/kinect2/subtracted</property>
 				</item>
 			</content>
 		</control>

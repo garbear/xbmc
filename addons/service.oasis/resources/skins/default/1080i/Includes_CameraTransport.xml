@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright (C) 2026 Garrett Brown. SPDX-License-Identifier: Apache-2.0 -->
 <includes>
+    <variable name="OasisCameraLocalTransport">
+        <value>raw</value>
+    </variable>
     <variable name="OasisCameraNetworkTransport">
         <!-- The Pi camera uplinks use H.264. Their processed views are encoded on other hosts. -->
         <value condition="String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/falcon/image_raw)
@@ -8,18 +11,31 @@
         <value>h265</value>
     </variable>
     <variable name="OasisCameraTransport">
+        <value condition="String.IsEqual(Window(Home).Property(hostname),falcon)
+                        + String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/falcon/image_raw)">$VAR[OasisCameraLocalTransport]</value>
+        <value condition="String.IsEqual(Window(Home).Property(hostname),station)
+                        + String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/station/image_raw)">$VAR[OasisCameraLocalTransport]</value>
         <value condition="String.IsEqual(Window(Home).Property(hostname),macbook)
-                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/macbook/)">raw</value>
+                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/macbook/)">$VAR[OasisCameraLocalTransport]</value>
         <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)
-                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/hallway/)">raw</value>
+                        + [String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/hallway/)
+                         | String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/kinect2/)]">$VAR[OasisCameraLocalTransport]</value>
         <value condition="String.IsEqual(Window(Home).Property(hostname),precision)
                         + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/falcon/)
-                        + !String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/falcon/image_raw)">raw</value>
+                        + !String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/falcon/image_raw)">$VAR[OasisCameraLocalTransport]</value>
         <value condition="String.IsEqual(Window(Home).Property(hostname),megapegasus)
-                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/station/)
-                        + !String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/station/image_raw)">raw</value>
+                        + [String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/station/)
+                         | String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/livingroom/)]
+                        + !String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/station/image_raw)">$VAR[OasisCameraLocalTransport]</value>
         <value condition="String.IsEqual(Window(Home).Property(hostname),bar)
-                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/bar/)">raw</value>
+                        + [String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/bar/)
+                         | String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/asus/)]">$VAR[OasisCameraLocalTransport]</value>
+        <value condition="String.IsEqual(Window(Home).Property(hostname),kitchen)
+                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/kitchen/)">$VAR[OasisCameraLocalTransport]</value>
+        <value condition="String.IsEqual(Window(Home).Property(hostname),door)
+                        + [String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/door/)
+                         | String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/lenovo/)
+                         | String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/doorbell/)]">$VAR[OasisCameraLocalTransport]</value>
         <value>$VAR[OasisCameraNetworkTransport]</value>
     </variable>
     <variable name="OasisHallwayPreviewRoot">

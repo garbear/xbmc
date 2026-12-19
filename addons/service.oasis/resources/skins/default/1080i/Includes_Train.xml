@@ -351,7 +351,7 @@
     <include name="OasisTrainCameraListItem">
         <control type="cameraview">
             <topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
-            <imagetransport>$INFO[ListItem.Property(smarthome.imagetransport)]</imagetransport>
+            <imagetransport>$VAR[OasisCameraTransport]</imagetransport>
             <stretchmode>zoom</stretchmode>
             <visible>!String.IsEmpty(ListItem.Property(smarthome.isactive))</visible>
             <animation effect="fade" time="1500">VisibleChange</animation>
@@ -361,7 +361,6 @@
         <item>
             <property name="smarthome.isactive">$VAR[SmartHomeSystemStationIsActive]</property>
             <property name="smarthome.cameratopic">/oasis/station/sd/checkerboard_image</property>
-            <property name="smarthome.imagetransport">raw</property>
         </item>
         <!--
         <item>

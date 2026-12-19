@@ -16,14 +16,14 @@
 	</include>
 	<include name="DemoCameraItem">
 		<control type="cameraview">
-			<topic>$INFO[ListItem.Property(topic)]</topic>
-			<imagetransport>$INFO[ListItem.Property(transport)]</imagetransport>
+			<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
+			<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 			<stretchmode>zoom</stretchmode>
 			<animation effect="zoom" end="-100,100" center="auto" time="0" condition="String.IsEqual(ListItem.Property(mirror),true)">Conditional</animation>
 		</control>
 		<control type="cameraview">
 			<topic>$INFO[ListItem.Property(overlay)]</topic>
-			<imagetransport>h265</imagetransport>
+			<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 			<stretchmode>zoom</stretchmode>
 			<visible>!String.IsEmpty(ListItem.Property(overlay))</visible>
 		</control>
