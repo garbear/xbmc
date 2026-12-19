@@ -17,7 +17,7 @@
 		</control>
 		-->
 		<control type="cameraview">
-			<topic>/oasis/falcon/hd/apriltags_image</topic>
+			<topic>/oasis/falcon/hd/train_image</topic>
 			<imagetransport>h265</imagetransport>
 			<stretchmode>zoom</stretchmode>
 			<visible>SmartHome.System(falcon).IsActive(2)</visible>
@@ -244,6 +244,16 @@
 			<width>750</width>
 			<visible>SmartHome.System(falcon).IsActive(2)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
+			<control type="label">
+				<top>10</top>
+				<width>750</width>
+				<height>100</height>
+				<label>Boxcar</label>
+				<font>font_MainMenu</font>
+				<shadowcolor>text_shadow</shadowcolor>
+				<align>center</align>
+				<aligny>center</aligny>
+			</control>
 			<control type="panel">
 				<description>Sensor data panel</description>
 				<top>10</top>

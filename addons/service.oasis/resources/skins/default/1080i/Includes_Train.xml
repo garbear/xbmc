@@ -313,25 +313,14 @@
     </include>
     <include name="OasisTrainSensorListItemAttitude">
         <control type="label">
-            <top>0</top>
-            <left>2</left>
-            <right>22</right>
-            <height>100</height>
-            <label>$INFO[ListItem.Label]</label>
-            <font>font_MainMenu</font>
-            <shadowcolor>text_shadow</shadowcolor>
-            <align>right</align>
-            <aligny>center</aligny>
-        </control>
-        <control type="label">
             <top>100</top>
             <left>2</left>
             <right>2</right>
             <height>100</height>
-            <label>$INFO[ListItem.Label2]</label>
+            <label>$INFO[ListItem.Label]</label>
             <font>font_MainMenu</font>
             <shadowcolor>text_shadow</shadowcolor>
-            <align>right</align>
+            <align>center</align>
             <aligny>center</aligny>
         </control>
         <control type="label">
@@ -339,31 +328,28 @@
             <left>2</left>
             <right>2</right>
             <height>100</height>
-            <label>$INFO[ListItem.Property(smarthome.stddev)]</label>
+            <label>$INFO[ListItem.Label2]</label>
             <font>font_MainMenu</font>
             <shadowcolor>text_shadow</shadowcolor>
-            <align>right</align>
+            <align>center</align>
             <aligny>center</aligny>
         </control>
     </include>
     <include name="OasisTrainSensorContentAttitude">
         <item>
             <label>Roll</label>
-            <label2>$INFO[SmartHome.Vehicle(falcon).Roll]</label2>
-            <property name="smarthome.stddev">$INFO[SmartHome.Vehicle(falcon).RollStdDev,±]</property>
-            <property name="smarthome.isactive">$INFO[SmartHome.Vehicle(falcon).Roll]</property>
+            <label2>$INFO[SmartHome.Vehicle(boxcar).Roll]</label2>
+            <property name="smarthome.isactive">$INFO[SmartHome.Vehicle(boxcar).Roll]</property>
         </item>
         <item>
             <label>Pitch</label>
-            <label2>$INFO[SmartHome.Vehicle(falcon).Pitch]</label2>
-            <property name="smarthome.stddev">$INFO[SmartHome.Vehicle(falcon).PitchStdDev,±]</property>
-            <property name="smarthome.isactive">$INFO[SmartHome.Vehicle(falcon).Pitch]</property>
+            <label2>$INFO[SmartHome.Vehicle(boxcar).Pitch]</label2>
+            <property name="smarthome.isactive">$INFO[SmartHome.Vehicle(boxcar).Pitch]</property>
         </item>
         <item>
             <label>Yaw</label>
-            <label2>$INFO[SmartHome.Vehicle(falcon).Yaw]</label2>
-            <property name="smarthome.stddev">$INFO[SmartHome.Vehicle(falcon).YawStdDev,±]</property>
-            <property name="smarthome.isactive">$INFO[SmartHome.Vehicle(falcon).Yaw]</property>
+            <label2>$INFO[SmartHome.Vehicle(boxcar).Yaw]</label2>
+            <property name="smarthome.isactive">$INFO[SmartHome.Vehicle(boxcar).Yaw]</property>
         </item>
     </include>
     <include name="OasisTrainCameraListItem">
