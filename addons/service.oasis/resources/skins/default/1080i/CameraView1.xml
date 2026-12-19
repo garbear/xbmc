@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
+	<include file="resource://service.oasis/skins/default/1080i/Includes_CameraTransport.xml" />
 	<controls>
 		<control type="panel">
 			<itemlayout width="1920" height="1080">
 				<control type="cameraview">
 					<description>Camera view</description>
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
-					<imagetransport>$INFO[ListItem.Property(smarthome.imagetransport)]</imagetransport>
+					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 					<stretchmode>$INFO[ListItem.Property(smarthome.stretchmode)]</stretchmode>
 				</control>
 				<control type="image">
@@ -33,7 +34,7 @@
 				<control type="cameraview">
 					<description>Camera view</description>
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
-					<imagetransport>$INFO[ListItem.Property(smarthome.imagetransport)]</imagetransport>
+					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
 					<stretchmode>$INFO[ListItem.Property(smarthome.stretchmode)]</stretchmode>
 				</control>
 				<control type="image">
@@ -61,7 +62,6 @@
 					<visible>String.IsEqual(Window(Home).Property(hostname),macbook)</visible>
 					<label>MacBook AI</label>
 					<property name="smarthome.cameratopic">/oasis/macbook/demo/macbook/pose_image</property>
-					<property name="smarthome.imagetransport">raw</property>
 					<property name="smarthome.stretchmode">normal</property>
 				</item>
 				<item>
@@ -74,7 +74,6 @@
 					<visible>String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
 					<label>Hallway AI</label>
 					<property name="smarthome.cameratopic">/oasis/hallway/hd/annotated</property>
-					<property name="smarthome.imagetransport">raw</property>
 					<property name="smarthome.stretchmode">zoom</property>
 				</item>
 				<item>

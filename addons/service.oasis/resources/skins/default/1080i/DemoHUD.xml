@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
+	<include file="resource://service.oasis/skins/default/1080i/Includes_CameraTransport.xml" />
 	<onload>RunScript(special://xbmc/addons/service.oasis/resources/lib/door_agents.py)</onload>
 	<onunload>ClearProperty(Oasis.AgentReader)</onunload>
 	<controls>
