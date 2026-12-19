@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <window>
+	<defaultcontrol always="true">9161</defaultcontrol>
 	<include file="resource://service.oasis/skins/default/1080i/Includes_SmartHome.xml" />
 	<include file="resource://service.oasis/skins/default/1080i/Includes_Train.xml" />
 	<controls>
@@ -128,8 +129,26 @@
 				<aligny>center</aligny>
 			</control>
 			-->
+			<control type="cameraview">
+				<description>Station color and track</description>
+				<width>500</width>
+				<height>375</height>
+				<topic>/oasis/station/sd/train_image</topic>
+				<imagetransport>raw</imagetransport>
+				<stretchmode>zoom</stretchmode>
+				<visible>!Skin.HasSetting(OasisStationMono) + SmartHome.System(station).IsActive(2)</visible>
+			</control>
+			<control type="button" id="9161">
+				<description>Toggle Station color and monochrome</description>
+				<width>500</width>
+				<height>375</height>
+				<texturefocus>-</texturefocus>
+				<texturenofocus>-</texturenofocus>
+				<onclick>Skin.ToggleSetting(OasisStationMono)</onclick>
+			</control>
 			<control type="list">
 				<description>Camera data list</description>
+				<visible>Skin.HasSetting(OasisStationMono)</visible>
 				<bottom>0</bottom>
 				<height>375</height>
 				<orientation>vertical</orientation>
@@ -149,8 +168,8 @@
 			<height>320</height>
 			<bottom>20</bottom>
 			<left>1140</left>
-			<width>750</width>
-			<visible>SmartHome.System(falcon).IsActive(2)</visible>
+			<width>265</width>
+			<visible>!String.IsEmpty(SmartHome.Vehicle(boxcar).Pitch)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
 			<control type="image">
 				<description>Train sensor content area background</description>
@@ -237,33 +256,30 @@
 			</control>
 		</control>
 		<control type="group">
-			<description>Train sensor area for attitude</description>
+			<description>Boxcar attitude beside the Station camera</description>
 			<height>320</height>
 			<bottom>20</bottom>
 			<left>1140</left>
-			<width>750</width>
-			<visible>SmartHome.System(falcon).IsActive(2)</visible>
+			<width>265</width>
+			<visible>!String.IsEmpty(SmartHome.Vehicle(boxcar).Pitch)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
 			<control type="label">
-				<top>10</top>
-				<width>750</width>
-				<height>100</height>
+				<height>80</height>
 				<label>Boxcar</label>
 				<font>font_MainMenu</font>
-				<shadowcolor>text_shadow</shadowcolor>
 				<align>center</align>
 				<aligny>center</aligny>
+				<shadowcolor>text_shadow</shadowcolor>
 			</control>
-			<control type="panel">
-				<description>Sensor data panel</description>
-				<top>10</top>
-				<bottom>10</bottom>
-				<orientation>horizontal</orientation>
-				<itemlayout width="250" height="300">
-					<include content="OasisTrainSensorListItemAttitude" />
+			<control type="list">
+				<top>80</top>
+				<height>240</height>
+				<orientation>vertical</orientation>
+				<itemlayout width="265" height="80">
+					<include content="TrainAttitudeRow" />
 				</itemlayout>
-				<focusedlayout width="250" height="300">
-					<include content="OasisTrainSensorListItemAttitude" />
+				<focusedlayout width="265" height="80">
+					<include content="TrainAttitudeRow" />
 				</focusedlayout>
 				<content>
 					<include content="OasisTrainSensorContentAttitude" />

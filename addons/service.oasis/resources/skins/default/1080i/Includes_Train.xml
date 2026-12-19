@@ -311,27 +311,23 @@
             <property name="smarthome.isactive">$INFO[SmartHome.Vehicle(falcon).ForwardSpeed]</property>
         </item>
     </include>
-    <include name="OasisTrainSensorListItemAttitude">
+    <include name="TrainAttitudeRow">
         <control type="label">
-            <top>100</top>
-            <left>2</left>
-            <right>2</right>
-            <height>100</height>
+            <width>105</width>
+            <height>80</height>
             <label>$INFO[ListItem.Label]</label>
-            <font>font_MainMenu</font>
+            <font>font37</font>
             <shadowcolor>text_shadow</shadowcolor>
-            <align>center</align>
             <aligny>center</aligny>
         </control>
         <control type="label">
-            <top>200</top>
-            <left>2</left>
-            <right>2</right>
-            <height>100</height>
+            <left>105</left>
+            <width>160</width>
+            <height>80</height>
             <label>$INFO[ListItem.Label2]</label>
-            <font>font_MainMenu</font>
+            <font>font37</font>
             <shadowcolor>text_shadow</shadowcolor>
-            <align>center</align>
+            <align>right</align>
             <aligny>center</aligny>
         </control>
     </include>
