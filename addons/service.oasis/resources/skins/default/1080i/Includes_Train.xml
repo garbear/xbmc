@@ -203,9 +203,9 @@
     </variable>
     <include name="OasisTrainSensorContentPower">
         <!--
-            Station 18.1 V
-            Falcon  4.76 V  4.1 W
             Motor    0.0 V
+            Falcon  4.76 V  4.1 W
+            Station 18.1 V
             Track    1.3 A  2.0 A
                      7.8 W 12.0 W
             Balance   39 %   61 %
@@ -213,8 +213,8 @@
             Load     100 W
         -->
         <item>
-            <label>Station</label>
-            <label2>$INFO[SmartHome.System(station).Property(supply_voltage,float32,{:.1f} V)]</label2>
+            <label>Motor$VAR[OasisTrainEstopIcon, ]</label>
+            <label2>$INFO[SmartHome.System(station).Property(traction_voltage,float32,{:.1f} V)]</label2>
             <property name="smarthome.isactive">$VAR[SmartHomeSystemStationIsActive]</property>
         </item>
         <item>
@@ -225,8 +225,8 @@
             <property name="smarthome.isactive">$VAR[SmartHomeSystemFalconIsActive]</property>
         </item>
         <item>
-            <label>Motor$VAR[OasisTrainEstopIcon, ]</label>
-            <label2>$INFO[SmartHome.System(station).Property(traction_voltage,float32,{:.1f} V)]</label2>
+            <label>Station</label>
+            <label2>$INFO[SmartHome.System(station).Property(supply_voltage,float32,{:.1f} V)]</label2>
             <property name="smarthome.isactive">$VAR[SmartHomeSystemStationIsActive]</property>
         </item>
         <item>
