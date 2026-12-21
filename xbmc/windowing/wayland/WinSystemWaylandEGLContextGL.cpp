@@ -66,6 +66,9 @@ bool CWinSystemWaylandEGLContextGL::InitWindowSystem()
 #endif
 
   CScreenshotSurfaceGL::Register();
+#ifdef HAS_ROS2
+  m_hud = SMART_HOME::IRos2HudCapture::Create();
+#endif
 
   return true;
 }
@@ -118,6 +121,10 @@ void CWinSystemWaylandEGLContextGL::SetVSyncImpl(bool enable)
 
 void CWinSystemWaylandEGLContextGL::PresentRenderImpl(bool rendered)
 {
+#ifdef HAS_ROS2
+  if (rendered && m_hud)
+    m_hud->Present(m_width, m_height);
+#endif
   PresentFrame(rendered);
 }
 

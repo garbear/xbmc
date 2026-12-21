@@ -11,6 +11,10 @@
 #include "WinSystemWaylandEGLContext.h"
 #include "rendering/gl/RenderSystemGL.h"
 
+#ifdef HAS_ROS2
+#include "smarthome/ros2/Ros2HudCapture.h"
+#endif
+
 namespace KODI
 {
 namespace WINDOWING
@@ -35,6 +39,9 @@ protected:
   void SetContextSize(CSizeInt size) override;
   void SetVSyncImpl(bool enable) override;
   void PresentRenderImpl(bool rendered) override;
+#ifdef HAS_ROS2
+  std::unique_ptr<SMART_HOME::IRos2HudCapture> m_hud;
+#endif
   struct delete_CVaapiProxy
   {
     void operator()(CVaapiProxy *p) const;
