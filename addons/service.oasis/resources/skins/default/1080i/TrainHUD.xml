@@ -287,5 +287,13 @@
 				</content>
 			</control>
 		</control>
+		<control type="image">
+			<description>TV calibration grid</description>
+			<width>1920</width>
+			<height>1080</height>
+			<aspectratio>stretch</aspectratio>
+			<texture>special://xbmc/addons/service.oasis/resources/lib/locate.png</texture>
+			<visible>String.IsEqual(SmartHome.System(oceanplatform).Property(tv_calibration,bool,,2),true)</visible>
+		</control>
 	</controls>
 </window>
