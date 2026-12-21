@@ -73,6 +73,7 @@ public:
 
 private:
   void Open();
+  void OpenEncoder();
   void Blit(int width, int height);
   void Encode();
   void Run();
@@ -124,18 +125,13 @@ CHudCapture::~CHudCapture()
   av_buffer_unref(&m_device);
 }
 
-void CHudCapture::Open()
+void CHudCapture::OpenEncoder()
 {
   const auto* codec = avcodec_find_encoder_by_name("hevc_vaapi");
   if (!codec)
     throw std::runtime_error("Missing hevc_vaapi");
-  Check(av_hwdevice_ctx_create(&m_device, AV_HWDEVICE_TYPE_VAAPI, nullptr, nullptr, 0));
-  auto* device = reinterpret_cast<AVHWDeviceContext*>(m_device->data);
-  m_display = static_cast<AVVAAPIDeviceContext*>(device->hwctx)->display;
   m_encoder = avcodec_alloc_context3(codec);
-  m_frame = av_frame_alloc();
-  m_packet = av_packet_alloc();
-  if (!m_encoder || !m_frame || !m_packet)
+  if (!m_encoder)
     throw std::bad_alloc();
   m_encoder->hw_frames_ctx = av_hwframe_ctx_alloc(m_device);
   if (!m_encoder->hw_frames_ctx)
@@ -156,6 +152,18 @@ void CHudCapture::Open()
   const int opened = avcodec_open2(m_encoder, codec, &options);
   av_dict_free(&options);
   Check(opened);
+  CLog::Log(LOGINFO, "Train HUD: GL DMA-BUF to VAAPI NV12 and HEVC, {}x{}", WIDTH, HEIGHT);
+}
+
+void CHudCapture::Open()
+{
+  Check(av_hwdevice_ctx_create(&m_device, AV_HWDEVICE_TYPE_VAAPI, nullptr, nullptr, 0));
+  auto* device = reinterpret_cast<AVHWDeviceContext*>(m_device->data);
+  m_display = static_cast<AVVAAPIDeviceContext*>(device->hwctx)->display;
+  m_frame = av_frame_alloc();
+  m_packet = av_packet_alloc();
+  if (!m_frame || !m_packet)
+    throw std::bad_alloc();
 
   CheckVA(vaCreateConfig(m_display, VAProfileNone, VAEntrypointVideoProc, nullptr, 0, &m_config));
   CheckVA(
@@ -208,7 +216,6 @@ void CHudCapture::Open()
   if (!m_image)
     throw std::runtime_error("VA surface import into EGL failed");
   m_worker = std::thread(&CHudCapture::Run, this);
-  CLog::Log(LOGINFO, "Train HUD: GL DMA-BUF to VAAPI NV12 and HEVC, {}x{}", WIDTH, HEIGHT);
 }
 
 void CHudCapture::Blit(int width, int height)
@@ -298,15 +305,20 @@ void CHudCapture::Run()
       return;
     try
     {
+      if (!m_encoder)
+        OpenEncoder();
       Encode();
-      m_pending = false;
     }
     catch (const std::exception& e)
     {
-      CLog::Log(LOGERROR, "Train HUD encoder stopped: {}", e.what());
-      m_stop = true;
-      return;
+      CLog::Log(LOGERROR, "Train HUD encoder failed: {}. Retrying on a new frame", e.what());
+      av_packet_unref(m_packet);
+      av_frame_unref(m_frame);
+      avcodec_free_context(&m_encoder);
+      // Leave time for a fresh keyframe before Hallway expires the picture.
+      m_next = Clock::now() + std::chrono::milliseconds(250);
     }
+    m_pending = false;
   }
 }
 
@@ -331,7 +343,7 @@ void CHudCapture::Present(int width, int height)
     }
     if (!m_publisher->get_subscription_count())
       return;
-    if (!m_encoder)
+    if (!m_worker.joinable())
       Open();
     m_stamps[m_pts % FPS] = m_node->now();
     Blit(width, height);
