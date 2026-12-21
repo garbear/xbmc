@@ -72,7 +72,7 @@
 				</item>
 				<item>
 					<visible>String.IsEqual(Window(Home).Property(hostname),cinder)</visible>
-					<label>Hallway AI</label>
+					<label>LEGO AI</label>
 					<property name="smarthome.cameratopic">/oasis/hallway/hd/annotated</property>
 					<property name="smarthome.stretchmode">zoom</property>
 				</item>
