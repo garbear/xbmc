@@ -2,6 +2,7 @@ set(HEADERS IRos2.h)
 
 if (ROS2_FOUND)
   list(APPEND SOURCES Ros2.cpp
+                      Ros2HudCapture.cpp
                       Ros2ControllerImu.cpp
                       Ros2InputPublisher.cpp
                       Ros2Node.cpp
@@ -21,6 +22,7 @@ if (ROS2_FOUND)
                       Ros2VideoSubscription.cpp
   )
   list(APPEND HEADERS Ros2.h
+                      Ros2HudCapture.h
                       Ros2ControllerImu.h
                       Ros2InputPublisher.h
                       Ros2Node.h
