@@ -43,6 +43,7 @@
         <value>/oasis/hallway/preview/</value>
     </variable>
     <variable name="OasisHallwayDepthSuffix">
-        <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)">_viridis</value>
+        <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)
+                        | String.IsEqual(Window(Home).Property(hostname),spaceship)">_viridis</value>
     </variable>
 </includes>
