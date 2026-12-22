@@ -22,15 +22,15 @@
             </include>
             <!-- Reserve space for the digits in the right-aligned CPU percentage. -->
             <include content="OasisDoorNodeLabelWidth">
-                <param name="width" value="61.44%" />
+                <param name="width" value="65.75%" />
                 <param name="visible" value="String.IsEmpty(ListItem.Property(smarthome.process)) + !Integer.IsGreater(ListItem.Property(smarthome.utilizationdisplay),9)" />
             </include>
             <include content="OasisDoorNodeLabelWidth">
-                <param name="width" value="58.82%" />
+                <param name="width" value="63.45%" />
                 <param name="visible" value="Integer.IsGreater(ListItem.Property(smarthome.utilizationdisplay),9) + !Integer.IsGreater(ListItem.Property(smarthome.utilizationdisplay),99)" />
             </include>
             <include content="OasisDoorNodeLabelWidth">
-                <param name="width" value="56.21%" />
+                <param name="width" value="61.15%" />
                 <param name="visible" value="Integer.IsGreater(ListItem.Property(smarthome.utilizationdisplay),99)" />
             </include>
         </definition>

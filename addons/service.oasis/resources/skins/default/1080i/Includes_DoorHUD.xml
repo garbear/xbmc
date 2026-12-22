@@ -17,7 +17,7 @@
 			-->
 			<control type="group">
 				<description>Upper Dell display content area</description>
-				<top>0</top>
+				<top>11.25</top>
 				<height>97</height>
 				<left>40</left>
 				<right>40</right>
@@ -46,18 +46,18 @@
 			</control>
 			<control type="grouplist">
 				<description>Door HUD panels</description>
-				<left>20</left>
-				<top>102</top>
-				<right>20</right>
+				<left>10</left>
+				<top>124.5</top>
+				<right>10</right>
 				<orientation>vertical</orientation>
-				<itemgap>15</itemgap>
+				<itemgap>7.5</itemgap>
 				<control type="group">
 					<description>Air quality panel</description>
 					<height>141</height>
 					<include content="OasisHUDPanelBackground" file="resource://service.oasis/skins/default/1080i/Includes_SmartHome.xml" />
 					<include content="OasisAirQualityBox" file="resource://service.oasis/skins/default/1080i/Includes_AirQuality.xml">
 						<param name="row_height" value="34" />
-						<param name="side_inset" value="9" />
+						<param name="side_inset" value="6" />
 						<param name="top_inset" value="2.5" />
 					</include>
 				</control>
@@ -73,7 +73,7 @@
 					</include>
 					<control type="label">
 						<label>Node</label>
-						<left>9</left>
+						<left>6</left>
 						<width>55.4%</width>
 						<top>2.5</top>
 						<height>34</height>
@@ -84,8 +84,8 @@
 					</control>
 					<control type="label">
 						<label>CPU</label>
-						<right>18.4%</right>
-						<width>24.4%</width>
+						<right>15.6%</right>
+						<width>22.4%</width>
 						<top>2.5</top>
 						<height>34</height>
 						<font>font30_title</font>
@@ -95,8 +95,8 @@
 					</control>
 					<control type="label">
 						<label>RAM</label>
-						<right>9</right>
-						<width>17%</width>
+						<right>6</right>
+						<width>13.5%</width>
 						<top>2.5</top>
 						<height>34</height>
 						<font>font30_title</font>
@@ -106,8 +106,8 @@
 					</control>
 					<control type="list" id="5160">
 						<description>Node list</description>
-						<left>9</left>
-						<right>9</right>
+						<left>6</left>
+						<right>6</right>
 						<top>36.5</top>
 						<!-- 16 rows at 34 px each, plus the heading above the list -->
 						<height>544</height>
@@ -116,7 +116,7 @@
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
-								<right>30.6%</right>
+								<right>27%</right>
 								<width>14.4%</width>
 								<font>font30_title</font>
 								<shadowcolor>text_shadow</shadowcolor>
@@ -126,7 +126,7 @@
 								<animation effect="fade" time="1500">VisibleChange</animation>
 							</control>
 							<control type="label">
-								<right>17.65%</right>
+								<right>15.6%</right>
 								<width>12.3%</width>
 								<label>[COLOR $MAP[SmartHomeCPUThermalColors,ListItem.Property(smarthome.displaythermalstate)]]$INFO[ListItem.Property(smarthome.temperaturedisplay)][/COLOR]</label>
 								<font>font30_title</font>
@@ -152,7 +152,7 @@
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
-								<right>30.6%</right>
+								<right>27%</right>
 								<width>14.4%</width>
 								<font>font30_title</font>
 								<shadowcolor>text_shadow</shadowcolor>
@@ -162,7 +162,7 @@
 								<animation effect="fade" time="1500">VisibleChange</animation>
 							</control>
 							<control type="label">
-								<right>17.65%</right>
+								<right>15.6%</right>
 								<width>12.3%</width>
 								<label>[COLOR $MAP[SmartHomeCPUThermalColors,ListItem.Property(smarthome.displaythermalstate)]]$INFO[ListItem.Property(smarthome.temperaturedisplay)][/COLOR]</label>
 								<font>font30_title</font>
@@ -283,8 +283,8 @@
 					</include>
 					<control type="grouplist">
 						<description>Battery charge and load</description>
-						<left>9</left>
-						<right>9</right>
+						<left>6</left>
+						<right>6</right>
 						<top>2.5</top>
 						<orientation>vertical</orientation>
 						<include content="OasisBatteryRows" file="resource://service.oasis/skins/default/1080i/Includes_Battery.xml">
