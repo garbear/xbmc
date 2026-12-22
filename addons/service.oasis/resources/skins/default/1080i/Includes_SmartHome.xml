@@ -16,8 +16,8 @@
         <definition>
             <control type="image">
                 <description>Table row separator</description>
-                <left>9</left>
-                <right>9</right>
+                <left>6</left>
+                <right>6</right>
                 <top>$PARAM[top]</top>
                 <height>1</height>
                 <texture colordiffuse="60FFFFFF">colors/white.png</texture>
