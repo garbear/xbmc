@@ -16,7 +16,8 @@
         <value condition="String.IsEqual(Window(Home).Property(hostname),station)
                         + String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/station/image_raw)">$VAR[OasisCameraLocalTransport]</value>
         <value condition="String.IsEqual(Window(Home).Property(hostname),macbook)
-                        + String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/macbook/)">$VAR[OasisCameraLocalTransport]</value>
+                        + [String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/macbook/)
+                         | String.IsEqual(ListItem.Property(smarthome.cameratopic),/oasis/desk/image_raw)]">$VAR[OasisCameraLocalTransport]</value>
         <value condition="String.IsEqual(Window(Home).Property(hostname),cinder)
                         + [String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/hallway/)
                          | String.StartsWith(ListItem.Property(smarthome.cameratopic),/oasis/kinect2/)]">$VAR[OasisCameraLocalTransport]</value>
