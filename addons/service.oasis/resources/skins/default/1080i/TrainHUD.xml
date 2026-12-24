@@ -8,7 +8,7 @@
 		<include content="UnclickableVideoWindow" file="resource://service.oasis/skins/default/1080i/Includes_Video.xml" />
 		<control type="cameraview">
 			<description>Desk view of the train</description>
-			<topic>/oasis/desk/hd/image_raw</topic>
+			<topic>/oasis/desk/hd/train_image</topic>
 			<imagetransport>h265</imagetransport>
 			<stretchmode>zoom</stretchmode>
 			<visible>Skin.HasSetting(OasisTrainDesk) | !SmartHome.System(falcon).IsActive(2)</visible>
