@@ -6,23 +6,19 @@
 	<include file="resource://service.oasis/skins/default/1080i/Includes_Train.xml" />
 	<controls>
 		<include content="UnclickableVideoWindow" file="resource://service.oasis/skins/default/1080i/Includes_Video.xml" />
-		<!--
 		<control type="cameraview">
-			<topic>/oasis/falcon/hd/image_raw</topic>
-			<imagetransport>compressed</imagetransport>
+			<description>Desk view of the train</description>
+			<topic>/oasis/desk/hd/image_raw</topic>
+			<imagetransport>h265</imagetransport>
 			<stretchmode>zoom</stretchmode>
-			<visible>
-				SmartHome.System(falcon).IsActive(2)
-				+ !String.IsEqual(SmartHome.System(station).Property(checkerboard_status,bool),true)
-			</visible>
+			<visible>Skin.HasSetting(OasisTrainDesk) | !SmartHome.System(falcon).IsActive(2)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
 		</control>
-		-->
 		<control type="cameraview">
 			<topic>/oasis/falcon/hd/train_image</topic>
 			<imagetransport>$VAR[OasisCameraNetworkTransport]</imagetransport>
 			<stretchmode>zoom</stretchmode>
-			<visible>SmartHome.System(falcon).IsActive(2)</visible>
+			<visible>!Skin.HasSetting(OasisTrainDesk) + SmartHome.System(falcon).IsActive(2)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
 		</control>
 		<control type="cameraview">
@@ -31,6 +27,7 @@
 			<stretchmode>zoom</stretchmode>
 			<visible>
 				SmartHome.System(falcon).IsActive(2)
+				+ !Skin.HasSetting(OasisTrainDesk)
 				+ String.IsEqual(SmartHome.System(oceanplatform).Property(show_slam,bool),true)
 			</visible>
 			<animation effect="fade" time="1000">VisibleChange</animation>
@@ -145,6 +142,8 @@
 				<height>375</height>
 				<texturefocus>-</texturefocus>
 				<texturenofocus>-</texturenofocus>
+				<onleft>Skin.Reset(OasisTrainDesk)</onleft>
+				<onright>Skin.SetBool(OasisTrainDesk)</onright>
 				<onclick>Skin.ToggleSetting(OasisStationMono)</onclick>
 			</control>
 			<control type="list">
