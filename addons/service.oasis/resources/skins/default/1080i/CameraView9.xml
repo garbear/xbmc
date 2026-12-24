@@ -69,8 +69,8 @@
 					<property name="smarthome.cameratopic">/oasis/station/sd/image_raw</property>
 				</item>
 				<item>
-					<label>MacBook Camera</label>
-					<property name="smarthome.cameratopic">/oasis/macbook/demo/macbook/pose_image</property>
+					<label>Desk Camera</label>
+					<property name="smarthome.cameratopic">/oasis/desk/hd/pose_image</property>
 				</item>
 			</content>
 		</control>

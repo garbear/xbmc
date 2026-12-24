@@ -53,8 +53,8 @@
 			</focusedlayout>
 			<content>
 				<item>
-					<label>MacBook Camera</label>
-					<property name="smarthome.cameratopic">/oasis/macbook/demo/macbook/pose_image</property>
+					<label>Desk Camera</label>
+					<property name="smarthome.cameratopic">/oasis/desk/hd/pose_image</property>
 				</item>
 				<item>
 					<label>Falcon Camera</label>
