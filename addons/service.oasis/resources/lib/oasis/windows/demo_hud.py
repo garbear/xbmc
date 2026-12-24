@@ -22,7 +22,7 @@ SINGLE_PANEL = 5600
 GRID_PANEL = 5601
 ARROW_VIEWS = {1: "video", 2: "pose", 3: "grid", 4: "single"}
 MACBOOK_CAMERA = "/oasis/desk/image_raw"
-MACBOOK_POSE = "/oasis/macbook/demo/macbook/pose_image"
+MACBOOK_POSE = "/oasis/desk/hd/pose_image"
 GRID_TOPICS = (
     MACBOOK_POSE,
     "/oasis/hallway/hd/annotated",

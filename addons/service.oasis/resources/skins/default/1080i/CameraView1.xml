@@ -60,8 +60,8 @@
 			<content>
 				<item>
 					<visible>String.IsEqual(Window(Home).Property(hostname),macbook)</visible>
-					<label>MacBook AI</label>
-					<property name="smarthome.cameratopic">/oasis/macbook/demo/macbook/pose_image</property>
+					<label>Desk AI</label>
+					<property name="smarthome.cameratopic">/oasis/desk/hd/pose_image</property>
 					<property name="smarthome.stretchmode">normal</property>
 				</item>
 				<item>
