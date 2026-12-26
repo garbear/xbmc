@@ -15,6 +15,7 @@ import xbmcgui  # pylint: disable=import-error
 from oasis.utils.weather_utils import WeatherUtils
 from oasis.windows.battery_hud import BatteryHUD
 from oasis.windows.camera_view import CameraView
+from oasis.windows.demo_hud import DemoHUD
 from oasis.windows.door_hud import DoorHUD
 from oasis.windows.spaceship_camera_view import SpaceshipCameraView
 from oasis.windows.swellpatrol_hud import SwellPatrolHUD
@@ -51,7 +52,7 @@ class OasisService:
 
         window: xbmcgui.WindowXML
 
-        if hostname in ("cinder", "macbook"):
+        if hostname == "cinder":
             window = CameraView(
                 "CameraView1.xml", addon_path, "default", "1080i", False
             )
@@ -67,6 +68,15 @@ class OasisService:
         elif hostname == "hallway":
             window = SwellPatrolHUD(
                 "WeatherHUD.xml", addon_path, "default", "1080i", False
+            )
+        elif hostname == "macbook":
+            window = DemoHUD(
+                "DemoHUD.xml",
+                addon_path,
+                "default",
+                "1080i",
+                False,
+                airlab_system="airlab",
             )
         elif hostname == "macbook_vm":
             window = BatteryHUD("BatteryHUD.xml", addon_path, "default", "1080i", False)
