@@ -62,18 +62,18 @@
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_color_rect</property>
 				</item>
 				<item>
-					<label>HD Mono</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_mono</property>
+					<label>HD Cropped Color</label>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_color_rect_crop</property>
 				</item>
 				<item>
-					<label>HD Rectified Mono</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_mono_rect</property>
+					<label>HD Depth (Gray)</label>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_depth_rect</property>
 				</item>
 
 				<!-- Second row -->
 				<item>
 					<label>HD Registered Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_depth_rect$VAR[OasisHallwayDepthSuffix]</property>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_depth_rect_viridis</property>
 				</item>
 				<item>
 					<label>QHD Color</label>
@@ -84,18 +84,18 @@
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_color_rect</property>
 				</item>
 				<item>
-					<label>QHD Mono</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_mono</property>
+					<label>QHD Cropped Color</label>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_color_rect_crop</property>
 				</item>
 
 				<!-- Third row -->
 				<item>
-					<label>QHD Rectified Mono</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_mono_rect</property>
+					<label>QHD Depth (Gray)</label>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_depth_rect</property>
 				</item>
 				<item>
 					<label>QHD Registered Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_depth_rect$VAR[OasisHallwayDepthSuffix]</property>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_depth_rect_viridis</property>
 				</item>
 				<item>
 					<label>SD Color</label>
