@@ -72,6 +72,10 @@
 
 				<!-- Second row -->
 				<item>
+					<label>HD Registered Depth</label>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_depth_rect$VAR[OasisHallwayDepthSuffix]</property>
+				</item>
+				<item>
 					<label>QHD Color</label>
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_color</property>
 				</item>
@@ -83,12 +87,16 @@
 					<label>QHD Mono</label>
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_mono</property>
 				</item>
+
+				<!-- Third row -->
 				<item>
 					<label>QHD Rectified Mono</label>
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_mono_rect</property>
 				</item>
-
-				<!-- Third row -->
+				<item>
+					<label>QHD Registered Depth</label>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_depth_rect$VAR[OasisHallwayDepthSuffix]</property>
+				</item>
 				<item>
 					<label>SD Color</label>
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_color</property>
@@ -96,14 +104,6 @@
 				<item>
 					<label>SD Registered Color</label>
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_color_rect</property>
-				</item>
-				<item>
-					<label>QHD Registered Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_depth_rect$VAR[OasisHallwayDepthSuffix]</property>
-				</item>
-				<item>
-					<label>HD Registered Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_depth_rect$VAR[OasisHallwayDepthSuffix]</property>
 				</item>
 
 				<!-- Fourth row -->
