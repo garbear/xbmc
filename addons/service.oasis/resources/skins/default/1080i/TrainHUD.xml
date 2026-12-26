@@ -86,7 +86,7 @@
 			<bottom>20</bottom>
 			<left>820</left>
 			<width>320</width>
-			<visible>SmartHome.System(falcon).IsActive(2)</visible>
+			<visible>!String.IsEmpty(SmartHome.Vehicle(boxcar).ForwardSpeed)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
 			<control type="image">
 				<top>-20</top>
@@ -237,7 +237,7 @@
 			<bottom>20</bottom>
 			<left>820</left>
 			<width>320</width>
-			<visible>SmartHome.System(falcon).IsActive(2)</visible>
+			<visible>!String.IsEmpty(SmartHome.Vehicle(boxcar).ForwardSpeed)</visible>
 			<animation effect="fade" time="1500">VisibleChange</animation>
 			<control type="panel">
 				<description>Sensor data panel</description>

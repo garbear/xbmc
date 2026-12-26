@@ -308,9 +308,9 @@
     <include name="OasisTrainSensorContentSpeed">
         <item>
             <label>Speed</label>
-            <label2>$INFO[SmartHome.Vehicle(falcon).ForwardSpeed]</label2> <!-- 10mph -->
-            <property name="smarthome.stddev">$INFO[SmartHome.Vehicle(falcon).ForwardSpeedStdDev,±]</property> <!-- ±1mph -->
-            <property name="smarthome.isactive">$INFO[SmartHome.Vehicle(falcon).ForwardSpeed]</property>
+            <label2>$INFO[SmartHome.Vehicle(boxcar).ForwardSpeed]</label2> <!-- 10mph -->
+            <property name="smarthome.stddev">$INFO[SmartHome.Vehicle(boxcar).ForwardSpeedStdDev,±]</property> <!-- ±1mph -->
+            <property name="smarthome.isactive">$INFO[SmartHome.Vehicle(boxcar).ForwardSpeed]</property>
         </item>
     </include>
     <include name="TrainAttitudeRow">
