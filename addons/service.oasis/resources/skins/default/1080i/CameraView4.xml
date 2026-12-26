@@ -7,7 +7,7 @@
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
 					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
-					<stretchmode>zoom</stretchmode>
+					<stretchmode>normal</stretchmode>
 				</control>
 				<control type="image">
 					<bottom>-20</bottom>
@@ -31,7 +31,7 @@
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
 					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
-					<stretchmode>zoom</stretchmode>
+					<stretchmode>normal</stretchmode>
 				</control>
 				<control type="image">
 					<bottom>-20</bottom>
@@ -53,22 +53,30 @@
 			</focusedlayout>
 			<content>
 				<item>
-					<label>Desk Camera</label>
-					<property name="smarthome.cameratopic">/oasis/desk/hd/pose_image</property>
+					<label>Hallway</label>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/annotated</property>
 				</item>
 				<item>
-					<label>Falcon Camera</label>
-					<property name="smarthome.cameratopic">/oasis/falcon/hd/apriltags_image</property>
+					<label>Desk</label>
+					<property name="smarthome.cameratopic">/oasis/preview/desk/hd/train_image</property>
 				</item>
 				<item>
-					<label>Hallway Camera</label>
-					<property name="smarthome.cameratopic">/oasis/hallway/hd/annotated</property>
+					<label>Falcon</label>
+					<property name="smarthome.cameratopic">/oasis/preview/falcon/hd/train_image</property>
 				</item>
 				<item>
-					<label>Station Camera</label>
-					<property name="smarthome.cameratopic">/oasis/station/sd/checkerboard_image</property>
+					<label>Station</label>
+					<property name="smarthome.cameratopic">/oasis/preview/station/sd/train_image</property>
 				</item>
 			</content>
+		</control>
+		<control type="group">
+			<visible>String.IsEqual(Window.Property(Oasis.CameraOffline),true)</visible>
+			<control type="image">
+				<texture colordiffuse="FF000000">colors/white.png</texture>
+			</control>
+			<control type="videowindow" />
+			<include content="VenturaAmbigram" file="resource://service.oasis/skins/default/1080i/Includes_Video.xml" />
 		</control>
 	</controls>
 </window>

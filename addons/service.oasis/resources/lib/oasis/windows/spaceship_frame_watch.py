@@ -8,7 +8,7 @@
 #
 ################################################################################
 
-"""Signal each Hallway HD color frame that reaches Spaceship's renderer."""
+"""Signal each selected Hallway frame that reaches Spaceship's renderer."""
 
 import sys
 from contextlib import suppress
@@ -19,7 +19,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.qos import qos_profile_sensor_data
 
 
-FRAME_TOPIC = "/oasis/kodi_spaceship/camera_frames/oasis/hallway/preview/hd/image_color/h265"
+FRAME_ROOT = "/oasis/kodi_spaceship/camera_frames/oasis/hallway/preview/hd"
 
 
 def on_frame(_stamp: Time) -> None:
@@ -30,7 +30,8 @@ def on_frame(_stamp: Time) -> None:
 def main() -> None:
     # Kodi already has a ROS context. Keep the Python observer in its own process.
     with rclpy.init(args=[]), rclpy.create_node("spaceship_camera_watch") as node:
-        node.create_subscription(Time, FRAME_TOPIC, on_frame, qos_profile_sensor_data)
+        topic = f"{FRAME_ROOT}/{sys.argv[1]}/h265"
+        node.create_subscription(Time, topic, on_frame, qos_profile_sensor_data)
         with suppress(ExternalShutdownException):
             rclpy.spin(node)
 

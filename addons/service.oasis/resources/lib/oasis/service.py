@@ -93,7 +93,7 @@ class OasisService:
             window = VenturaHUD("PatioHUD.xml", addon_path, "default", "1080i", False)
         elif hostname == "spaceship":
             window = SpaceshipCameraView(
-                "CameraView16.xml", addon_path, "default", "1080i", False
+                "CameraView4.xml", addon_path, "default", "1080i", False
             )
         else:
             window = SwellPatrolHUD(
