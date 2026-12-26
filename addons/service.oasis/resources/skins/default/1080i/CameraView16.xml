@@ -7,7 +7,7 @@
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
 					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
-					<stretchmode>zoom</stretchmode>
+					<stretchmode>normal</stretchmode>
 				</control>
 				<control type="image">
 					<bottom>-20</bottom>
@@ -31,7 +31,7 @@
 				<control type="cameraview">
 					<topic>$INFO[ListItem.Property(smarthome.cameratopic)]</topic>
 					<imagetransport>$VAR[OasisCameraTransport]</imagetransport>
-					<stretchmode>zoom</stretchmode>
+					<stretchmode>normal</stretchmode>
 				</control>
 				<control type="image">
 					<bottom>-20</bottom>
@@ -62,16 +62,6 @@
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_color_rect</property>
 				</item>
 				<item>
-					<label>HD Cropped Color</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_color_rect_crop</property>
-				</item>
-				<item>
-					<label>HD Depth (Gray)</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_depth_rect</property>
-				</item>
-
-				<!-- Second row -->
-				<item>
 					<label>HD Registered Depth</label>
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/image_depth_rect_viridis</property>
 				</item>
@@ -79,19 +69,11 @@
 					<label>QHD Color</label>
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_color</property>
 				</item>
+
+				<!-- Second row -->
 				<item>
 					<label>QHD Rectified Color</label>
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_color_rect</property>
-				</item>
-				<item>
-					<label>QHD Cropped Color</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_color_rect_crop</property>
-				</item>
-
-				<!-- Third row -->
-				<item>
-					<label>QHD Depth (Gray)</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]qhd/image_depth_rect</property>
 				</item>
 				<item>
 					<label>QHD Registered Depth</label>
@@ -106,22 +88,40 @@
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_color_rect</property>
 				</item>
 
-				<!-- Fourth row -->
+				<!-- Third row -->
 				<item>
 					<label>SD Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_depth$VAR[OasisHallwayDepthSuffix]</property>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_depth_viridis</property>
 				</item>
 				<item>
 					<label>SD Rectified Depth</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_depth_rect$VAR[OasisHallwayDepthSuffix]</property>
+					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_depth_rect_viridis</property>
 				</item>
 				<item>
-					<label>SD Infrared</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_ir</property>
+					<label>HD Desk Train</label>
+					<property name="smarthome.cameratopic">/oasis/preview/desk/hd/train_image</property>
 				</item>
 				<item>
-					<label>SD Rectified Infrared</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_ir_rect</property>
+					<label>HD Desk Pose</label>
+					<property name="smarthome.cameratopic">/oasis/preview/desk/hd/pose_image</property>
+				</item>
+
+				<!-- Fourth row -->
+				<item>
+					<label>SD Desk Color</label>
+					<property name="smarthome.cameratopic">/oasis/preview/desk/sd/image_raw</property>
+				</item>
+				<item>
+					<label>HD Falcon Train</label>
+					<property name="smarthome.cameratopic">/oasis/preview/falcon/hd/train_image</property>
+				</item>
+				<item>
+					<label>SD Falcon Color</label>
+					<property name="smarthome.cameratopic">/oasis/preview/falcon/sd/image_raw</property>
+				</item>
+				<item>
+					<label>SD Falcon Pose</label>
+					<property name="smarthome.cameratopic">/oasis/preview/falcon/sd/pose_image</property>
 				</item>
 			</content>
 		</control>
