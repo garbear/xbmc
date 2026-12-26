@@ -98,30 +98,18 @@
 					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]sd/image_depth_rect_viridis</property>
 				</item>
 				<item>
-					<label>HD Desk Train</label>
+					<label>Annotated Desk</label>
 					<property name="smarthome.cameratopic">/oasis/preview/desk/hd/train_image</property>
 				</item>
 				<item>
-					<label>HD Desk Pose</label>
-					<property name="smarthome.cameratopic">/oasis/preview/desk/hd/pose_image</property>
+					<label>Annotated Falcon</label>
+					<property name="smarthome.cameratopic">/oasis/preview/falcon/hd/train_image</property>
 				</item>
 
 				<!-- Fourth row -->
 				<item>
-					<label>SD Desk Color</label>
-					<property name="smarthome.cameratopic">/oasis/preview/desk/sd/image_raw</property>
-				</item>
-				<item>
-					<label>HD Falcon Train</label>
-					<property name="smarthome.cameratopic">/oasis/preview/falcon/hd/train_image</property>
-				</item>
-				<item>
-					<label>SD Falcon Color</label>
-					<property name="smarthome.cameratopic">/oasis/preview/falcon/sd/image_raw</property>
-				</item>
-				<item>
-					<label>SD Falcon Pose</label>
-					<property name="smarthome.cameratopic">/oasis/preview/falcon/sd/pose_image</property>
+					<label>Annotated Station</label>
+					<property name="smarthome.cameratopic">/oasis/preview/station/sd/train_image</property>
 				</item>
 			</content>
 		</control>
