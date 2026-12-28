@@ -782,7 +782,12 @@ struct PlayerControllerState
 
 #if defined(TARGET_DARWIN_OSX)
   if (@available(macOS 11.3, *))
-    GCController.shouldMonitorBackgroundEvents = YES;
+  {
+    // Starting the HID monitor requires the main queue on Ventura.
+    dispatch_async(dispatch_get_main_queue(), ^{
+      GCController.shouldMonitorBackgroundEvents = YES;
+    });
+  }
 #endif
 
   [self addModeSwitchObserver];
