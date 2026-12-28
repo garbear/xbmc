@@ -59,6 +59,12 @@
 			</focusedlayout>
 			<content>
 				<item>
+					<visible>String.IsEqual(Window(Home).Property(hostname),satellite)</visible>
+					<label>LEGO Satellite</label>
+					<property name="smarthome.cameratopic">/oasis/satellite/hd/annotated</property>
+					<property name="smarthome.stretchmode">normal</property>
+				</item>
+				<item>
 					<visible>String.IsEqual(Window(Home).Property(hostname),macbook)</visible>
 					<label>Desk AI</label>
 					<property name="smarthome.cameratopic">/oasis/desk/hd/pose_image</property>

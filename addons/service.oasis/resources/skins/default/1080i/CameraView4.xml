@@ -62,7 +62,7 @@
 				</item>
 				<item>
 					<label>Satellite</label>
-					<property name="smarthome.cameratopic">/oasis/preview/satellite/hd/pose_image</property>
+					<property name="smarthome.cameratopic">/oasis/preview/satellite/hd/annotated</property>
 				</item>
 				<item>
 					<label>Station</label>

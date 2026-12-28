@@ -27,7 +27,7 @@ class DemoHUDTest(unittest.TestCase):
         hud._view = ""
         single, grid = Mock(), Mock()
         hud.getControl = {5600: single, 5601: grid}.__getitem__
-        for action, topic in ((4, "image_raw"), (2, "pose_image")):
+        for action, topic in ((4, "image_raw"), (2, "annotated")):
             hud.onAction(Mock(getId=lambda: action))
             hud._select_view(hud._local_request[1])
             item = single.addItem.call_args.args[0]
@@ -43,15 +43,24 @@ class DemoHUDTest(unittest.TestCase):
             topics,
             [
                 "/oasis/hallway/hd/annotated",
-                "/oasis/falcon/hd/apriltags_image",
-                "/oasis/desk/hd/pose_image",
-                "/oasis/satellite/hd/pose_image",
+                "/oasis/falcon/hd/train_image",
+                "/oasis/desk/hd/train_image",
+                "/oasis/satellite/hd/annotated",
             ],
         )
         skin = Path(__file__).resolve().parents[1] / "resources/skins/default/1080i"
+        single_view = ET.parse(skin / "CameraView1.xml")
+        satellite = next(
+            item
+            for item in single_view.findall(".//content/item")
+            if ",satellite)" in item.findtext("visible", "")
+        )
+        self.assertEqual(
+            satellite.findtext("property[@name='smarthome.cameratopic']"), topics[3]
+        )
         tree = ET.parse(skin / "CameraView4.xml")
         previews = [p.text for p in tree.findall(".//content/item/property")]
-        self.assertEqual(previews[2], "/oasis/preview/satellite/hd/pose_image")
+        self.assertEqual(previews[2], "/oasis/preview/satellite/hd/annotated")
         self.assertEqual(
             [p.split("/")[3] for p in previews],
             ["desk", "falcon", "satellite", "station"],
@@ -59,5 +68,5 @@ class DemoHUDTest(unittest.TestCase):
         hud._select_view("grid_slam")
         items = grid.addItems.call_args.args[0]
         items[1].setProperty.assert_any_call("overlay", demo.SLAM_OVERLAY)
-        items[2].setProperty.assert_any_call("mirror", "true")
+        items[2].setProperty.assert_called_once_with("smarthome.cameratopic", topics[2])
         items[3].setProperty.assert_called_once_with("smarthome.cameratopic", topics[3])

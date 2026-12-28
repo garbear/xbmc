@@ -52,7 +52,7 @@ class OasisService:
 
         window: xbmcgui.WindowXML
 
-        if hostname == "cinder":
+        if hostname in ("cinder", "satellite"):
             window = CameraView(
                 "CameraView1.xml", addon_path, "default", "1080i", False
             )
