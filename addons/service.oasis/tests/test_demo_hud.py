@@ -42,10 +42,10 @@ class DemoHUDTest(unittest.TestCase):
         self.assertEqual(
             topics,
             [
-                "/oasis/desk/hd/pose_image",
+                "/oasis/hallway/hd/annotated",
                 "/oasis/falcon/hd/apriltags_image",
+                "/oasis/desk/hd/pose_image",
                 "/oasis/satellite/hd/pose_image",
-                "/oasis/station/sd/checkerboard_image",
             ],
         )
         skin = Path(__file__).resolve().parents[1] / "resources/skins/default/1080i"
@@ -53,9 +53,11 @@ class DemoHUDTest(unittest.TestCase):
         previews = [p.text for p in tree.findall(".//content/item/property")]
         self.assertEqual(previews[2], "/oasis/preview/satellite/hd/pose_image")
         self.assertEqual(
-            [p.split("/")[3] for p in previews], [t.split("/")[2] for t in topics]
+            [p.split("/")[3] for p in previews],
+            ["desk", "falcon", "satellite", "station"],
         )
         hud._select_view("grid_slam")
         items = grid.addItems.call_args.args[0]
         items[1].setProperty.assert_any_call("overlay", demo.SLAM_OVERLAY)
-        items[2].setProperty.assert_called_once_with("smarthome.cameratopic", topics[2])
+        items[2].setProperty.assert_any_call("mirror", "true")
+        items[3].setProperty.assert_called_once_with("smarthome.cameratopic", topics[3])

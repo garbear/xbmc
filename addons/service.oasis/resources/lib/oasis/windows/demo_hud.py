@@ -26,10 +26,10 @@ SATELLITE_POSE = "/oasis/satellite/hd/pose_image"
 DESK_POSE = "/oasis/desk/hd/pose_image"
 FALCON_TAGS = "/oasis/falcon/hd/apriltags_image"
 GRID_TOPICS = (
-    DESK_POSE,
+    "/oasis/hallway/hd/annotated",
     FALCON_TAGS,
+    DESK_POSE,
     SATELLITE_POSE,
-    "/oasis/station/sd/checkerboard_image",
 )
 SLAM_OVERLAY = "/oasis/falcon/hd/slam_map_image"
 
