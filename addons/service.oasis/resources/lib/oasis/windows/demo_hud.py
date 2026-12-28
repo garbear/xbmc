@@ -21,12 +21,14 @@ from oasis.windows.door_hud import DoorHUD
 SINGLE_PANEL = 5600
 GRID_PANEL = 5601
 ARROW_VIEWS = {1: "video", 2: "pose", 3: "grid", 4: "single"}
-MACBOOK_CAMERA = "/oasis/desk/image_raw"
-MACBOOK_POSE = "/oasis/desk/hd/pose_image"
+SATELLITE_CAMERA = "/oasis/satellite/hd/image_raw"
+SATELLITE_POSE = "/oasis/satellite/hd/pose_image"
+DESK_POSE = "/oasis/desk/hd/pose_image"
+FALCON_TAGS = "/oasis/falcon/hd/apriltags_image"
 GRID_TOPICS = (
-    MACBOOK_POSE,
-    "/oasis/hallway/hd/annotated",
-    "/oasis/falcon/hd/apriltags_image",
+    DESK_POSE,
+    FALCON_TAGS,
+    SATELLITE_POSE,
     "/oasis/station/sd/checkerboard_image",
 )
 SLAM_OVERLAY = "/oasis/falcon/hd/slam_map_image"
@@ -86,12 +88,14 @@ class DemoHUD(DoorHUD):
         single.reset()
         grid.reset()
         if view in ("single", "pose"):
-            topic = MACBOOK_CAMERA if view == "single" else MACBOOK_POSE
+            topic = SATELLITE_CAMERA if view == "single" else SATELLITE_POSE
             single.addItem(self._camera_item(topic))
         elif view in ("grid", "grid_slam"):
             items = [self._camera_item(topic) for topic in GRID_TOPICS]
             if view == "grid_slam":
-                items[2].setProperty("overlay", SLAM_OVERLAY)
+                items[GRID_TOPICS.index(FALCON_TAGS)].setProperty(
+                    "overlay", SLAM_OVERLAY
+                )
             grid.addItems(items)
         self._view = view
 
@@ -99,6 +103,6 @@ class DemoHUD(DoorHUD):
     def _camera_item(topic: str) -> xbmcgui.ListItem:
         item = xbmcgui.ListItem(offscreen=True)
         item.setProperty("smarthome.cameratopic", topic)
-        if topic in (MACBOOK_CAMERA, MACBOOK_POSE):
+        if topic == DESK_POSE:
             item.setProperty("mirror", "true")
         return item

@@ -62,7 +62,7 @@
 				</item>
 				<item>
 					<label>Satellite</label>
-					<property name="smarthome.cameratopic">/oasis/preview/satellite/image_raw</property>
+					<property name="smarthome.cameratopic">/oasis/preview/satellite/hd/pose_image</property>
 				</item>
 				<item>
 					<label>Station</label>
