@@ -8,7 +8,7 @@
 #
 ################################################################################
 
-"""Signal each selected Hallway frame that reaches Spaceship's renderer."""
+"""Signal each first-tile frame that reaches Spaceship's renderer."""
 
 import sys
 from contextlib import suppress
@@ -19,7 +19,7 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.qos import qos_profile_sensor_data
 
 
-FRAME_ROOT = "/oasis/kodi_spaceship/camera_frames/oasis/hallway/preview/hd"
+FRAME_ROOT = "/oasis/kodi_spaceship/camera_frames/oasis"
 
 
 def on_frame(_stamp: Time) -> None:

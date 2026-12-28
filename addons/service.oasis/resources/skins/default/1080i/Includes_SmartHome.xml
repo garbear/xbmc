@@ -97,6 +97,9 @@
     <variable name="SmartHomeSystemSpaceshipIsActive">
         <value condition="SmartHome.System(spaceship).IsActive(2)">true</value>
     </variable>
+    <variable name="SmartHomeSystemSatelliteIsActive">
+        <value condition="SmartHome.System(satellite).IsActive(2)">true</value>
+    </variable>
     <variable name="SmartHomeSystemStationIsActive">
         <value condition="SmartHome.System(station).IsActive(2)">true</value>
     </variable>

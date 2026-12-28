@@ -69,7 +69,7 @@
 						<param name="top" value="36" />
 					</include>
 					<include content="OasisDoorRowSeparator" condition="String.IsEqual(Window(Home).Property(hostname),door)">
-						<param name="top" value="546" />
+						<param name="top" value="548" />
 					</include>
 					<control type="label">
 						<label>Node</label>
@@ -109,10 +109,10 @@
 						<left>6</left>
 						<right>6</right>
 						<top>36.5</top>
-						<!-- 16 rows at 34 px each, plus the heading above the list -->
+						<!-- 17 rows at 32 px each, plus the heading above the list -->
 						<height>544</height>
 						<orientation>vertical</orientation>
-						<itemlayout height="34">
+						<itemlayout height="32">
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
@@ -148,7 +148,7 @@
 								<animation effect="fade" time="1500">VisibleChange</animation>
 							</control>
 						</itemlayout>
-						<focusedlayout height="34">
+						<focusedlayout height="32">
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
@@ -239,6 +239,11 @@
 								<param name="name" value="LEGO Police Spaceship" />
 								<param name="system" value="spaceship" />
 								<param name="active" value="$VAR[SmartHomeSystemSpaceshipIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="LEGO Satellite" />
+								<param name="system" value="satellite" />
+								<param name="active" value="$VAR[SmartHomeSystemSatelliteIsActive]" />
 							</include>
 							<include content="OasisDoorMachine">
 								<param name="name" value="Door" />

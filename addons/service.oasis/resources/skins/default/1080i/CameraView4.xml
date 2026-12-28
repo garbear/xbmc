@@ -53,16 +53,16 @@
 			</focusedlayout>
 			<content>
 				<item>
-					<label>Hallway</label>
-					<property name="smarthome.cameratopic">$VAR[OasisHallwayPreviewRoot]hd/annotated</property>
-				</item>
-				<item>
 					<label>Desk</label>
 					<property name="smarthome.cameratopic">/oasis/preview/desk/hd/train_image</property>
 				</item>
 				<item>
 					<label>Falcon</label>
 					<property name="smarthome.cameratopic">/oasis/preview/falcon/hd/train_image</property>
+				</item>
+				<item>
+					<label>Satellite</label>
+					<property name="smarthome.cameratopic">/oasis/preview/satellite/image_raw</property>
 				</item>
 				<item>
 					<label>Station</label>

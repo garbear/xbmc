@@ -40,7 +40,11 @@ class SpaceshipCameraView(xbmcgui.WindowXML):
         monitor = xbmc.Monitor()
         home = xbmcgui.Window(10000)
         view = Path(self.getProperty("xmlfile")).name
-        feed = "annotated" if view == "CameraView4.xml" else "image_color"
+        feed = (
+            "preview/desk/hd/train_image"
+            if view == "CameraView4.xml"
+            else "hallway/preview/hd/image_color"
+        )
         with subprocess.Popen(
             ["python3", str(FRAME_WATCH), feed], stdout=subprocess.PIPE
         ) as observer:
