@@ -7,13 +7,14 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <optional>
 #include <string>
 
 namespace KODI::SMART_HOME
 {
-constexpr double CURRENT_SHARE_ZERO_AMPS = 0.25;
-constexpr double CURRENT_SHARE_FULL_AMPS = 0.75;
+constexpr double CURRENT_SHARE_ZERO_AMPS = 0.125;
+constexpr double CURRENT_SHARE_FULL_AMPS = 0.375;
 
 inline double CalculateCurrentShare(double currentThis, double currentOther)
 {
@@ -37,6 +38,16 @@ struct PowerMeterReading
   double voltage{0.0};
   double current{0.0};
   double power{0.0};
+  // Source startup and scan identities, followed by the source time in ns
+  std::uint64_t epoch{0};
+  std::uint64_t scan{0};
+  std::int64_t stampNs{0};
+
+  bool SameScan(const PowerMeterReading& other) const
+  {
+    return epoch != 0 && scan != 0 && stampNs > 0 && epoch == other.epoch && scan == other.scan &&
+           stampNs == other.stampNs;
+  }
 };
 
 class IPowerMeterHUD

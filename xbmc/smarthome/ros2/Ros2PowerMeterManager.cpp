@@ -66,7 +66,8 @@ std::optional<PowerMeterReading> CRos2PowerMeterManager::PowerMeterLocked(
   if (!m_node)
     return std::nullopt;
 
-  const std::string topic = BuildRosName(m_rosNamespace, {systemName, "power", powerMeterName});
+  const std::string topic =
+      BuildRosName(m_rosNamespace, {systemName, "power", powerMeterName, "v3"});
   auto subscriber =
       std::make_unique<CRos2PowerMeterSubscriber>(topic,
                                                   [callback = m_activityCallback, systemName]
@@ -76,7 +77,7 @@ std::optional<PowerMeterReading> CRos2PowerMeterManager::PowerMeterLocked(
                                                   });
   try
   {
-    CLog::Log(LOGDEBUG, "ROS2: Subscribing to {} as oasis_msgs/msg/PowerMeter", topic);
+    CLog::Log(LOGDEBUG, "ROS2: Subscribing to {} as oasis_msgs/msg/PowerMeterV3", topic);
     subscriber->Initialize(m_node);
   }
   catch (const std::exception& error)
@@ -99,7 +100,7 @@ std::optional<double> CRos2PowerMeterManager::CurrentShare(const std::string& sy
   std::lock_guard lock(m_mutex);
   const auto reading = PowerMeterLocked(systemName, powerMeterName);
   const auto otherReading = PowerMeterLocked(systemName, otherPowerMeterName);
-  if (!reading || !otherReading)
+  if (!reading || !otherReading || !reading->SameScan(*otherReading))
     return std::nullopt;
 
   if (powerMeterName == otherPowerMeterName)

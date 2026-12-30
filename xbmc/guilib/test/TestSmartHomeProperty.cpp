@@ -447,24 +447,40 @@ TEST(TestSmartHomeProperty, PowerMeterRendering)
   gui.GetInfoManager().GetInfoProviders().UnregisterProvider(&provider);
 }
 
+TEST(TestSmartHomeProperty, PowerMeterPair)
+{
+  const PowerMeterReading first{1.0, 0.1, -0.1, 10, 20, 30};
+  auto second = first;
+  EXPECT_TRUE(first.SameScan(second));
+  ++second.epoch;
+  EXPECT_FALSE(first.SameScan(second));
+  second = first;
+  ++second.scan;
+  EXPECT_FALSE(first.SameScan(second));
+  second = first;
+  ++second.stampNs;
+  EXPECT_FALSE(first.SameScan(second));
+  EXPECT_FALSE(PowerMeterReading{}.SameScan(PowerMeterReading{}));
+}
+
 TEST(TestSmartHomeProperty, PowerMeterCurrentShare)
 {
   EXPECT_NEAR(39.3939, CalculateCurrentShare(1.3, 2.0), 0.0001);
   EXPECT_NEAR(60.6061, CalculateCurrentShare(2.0, 1.3), 0.0001);
-  EXPECT_DOUBLE_EQ(50.0, CalculateCurrentShare(0.10, 0.12));
-  EXPECT_DOUBLE_EQ(50.0, CalculateCurrentShare(0.12, 0.10));
-  EXPECT_DOUBLE_EQ(50.0, CalculateCurrentShare(0.10, 0.15));
-  EXPECT_DOUBLE_EQ(45.0, CalculateCurrentShare(0.20, 0.30));
-  EXPECT_DOUBLE_EQ(55.0, CalculateCurrentShare(0.30, 0.20));
-  EXPECT_DOUBLE_EQ(40.0, CalculateCurrentShare(0.30, 0.45));
-  EXPECT_DOUBLE_EQ(60.0, CalculateCurrentShare(0.45, 0.30));
+  EXPECT_DOUBLE_EQ(50.0, CalculateCurrentShare(0.050, 0.060));
+  EXPECT_DOUBLE_EQ(50.0, CalculateCurrentShare(0.060, 0.050));
+  EXPECT_DOUBLE_EQ(50.0, CalculateCurrentShare(0.050, 0.075));
+  EXPECT_DOUBLE_EQ(45.0, CalculateCurrentShare(0.100, 0.150));
+  EXPECT_DOUBLE_EQ(55.0, CalculateCurrentShare(0.150, 0.100));
+  EXPECT_DOUBLE_EQ(40.0, CalculateCurrentShare(0.150, 0.225));
+  EXPECT_DOUBLE_EQ(60.0, CalculateCurrentShare(0.225, 0.150));
   EXPECT_DOUBLE_EQ(50.0, CalculateCurrentShare(1.3, 1.3));
 
   const double negativeShare = CalculateCurrentShare(-1.3, 2.0);
   EXPECT_NEAR(39.3939, negativeShare, 0.0001);
   EXPECT_NEAR(60.6061, CalculateCurrentShare(2.0, -1.3), 0.0001);
 
-  for (const double share : {CalculateCurrentShare(0.0, 1.0), CalculateCurrentShare(0.20, 0.30),
+  for (const double share : {CalculateCurrentShare(0.0, 1.0), CalculateCurrentShare(0.100, 0.150),
                              CalculateCurrentShare(1.0, 0.0), negativeShare})
   {
     EXPECT_GE(share, 0.0);

@@ -7,22 +7,60 @@
 
 #include "utils/log.h"
 
+#include <chrono>
 #include <condition_variable>
 #include <exception>
 #include <mutex>
 
-#include <oasis_msgs/msg/power_meter.hpp>
+#include <oasis_msgs/msg/power_meter_v3.hpp>
 #include <rclcpp/expand_topic_or_service_name.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 using namespace KODI::SMART_HOME;
+
+namespace
+{
+using Meter = oasis_msgs::msg::PowerMeterV3;
+
+// This is a display timeout. Control has its own independent deadlines.
+bool Fresh(std::int64_t stampNs)
+{
+  using namespace std::chrono;
+  const auto age =
+      duration_cast<nanoseconds>(system_clock::now().time_since_epoch()) - nanoseconds(stampNs);
+  return stampNs > 0 && age >= nanoseconds::zero() && age <= seconds(1);
+}
+
+std::optional<PowerMeterReading> ReadMeter(const Meter& m, const std::string& topic)
+{
+  const auto& id = m.header.frame_id;
+  const auto& stamp = m.header.stamp;
+  if (m.contract != Meter::IRMS_Q16 || !m.epoch_ns || !m.sequence || !m.words_present ||
+      !m.filtered || m.status != Meter::STATUS_OK || m.overcurrent || (m.fault_word & 2U) ||
+      (m.voltage_current_word & 0x80000000U) || m.filter_length != 3 || !m.filter_count ||
+      m.filter_count > m.filter_length || m.range_amperes != 30 ||
+      !((id == "power_meter_0" && m.mux_channel == 1) ||
+        (id == "power_meter_1" && m.mux_channel == 6)) ||
+      !topic.ends_with("/" + id + "/v3") || stamp.sec < 0 || stamp.nanosec >= 1000000000U ||
+      !std::isfinite(m.current) || m.current < 0 || !std::isfinite(m.voltage) || m.voltage < 0 ||
+      !std::isfinite(m.power))
+    return std::nullopt;
+
+  const auto stampNs = stamp.sec * 1000000000LL + stamp.nanosec;
+  if (!Fresh(stampNs))
+    return std::nullopt;
+
+  // The filtered value already carries amperes. The raw word is one scan only.
+  return PowerMeterReading{m.voltage, m.current, m.power, m.epoch_ns, m.sequence, stampNs};
+}
+} // namespace
 
 struct CRos2PowerMeterSubscriber::State
 {
   explicit State(ActivityCallback callback) : activityCallback(std::move(callback)) {}
 
   ActivityCallback activityCallback;
-  std::shared_ptr<rclcpp::Subscription<oasis_msgs::msg::PowerMeter>> subscription;
+  std::shared_ptr<rclcpp::Subscription<oasis_msgs::msg::PowerMeterV3>> subscription;
   std::optional<PowerMeterReading> reading;
   bool active{false};
   unsigned int activeCallbacks{0};
@@ -47,9 +85,9 @@ void CRos2PowerMeterSubscriber::Initialize(const std::shared_ptr<rclcpp::Node>& 
   rclcpp::expand_topic_or_service_name(m_topic, node->get_name(), node->get_namespace());
 
   const std::weak_ptr<State> weakState = m_state;
-  auto subscription = node->create_subscription<oasis_msgs::msg::PowerMeter>(
+  auto subscription = node->create_subscription<oasis_msgs::msg::PowerMeterV3>(
       m_topic, rclcpp::SensorDataQoS(),
-      [weakState](const oasis_msgs::msg::PowerMeter::SharedPtr message)
+      [weakState, topic = m_topic](const Meter::SharedPtr message)
       {
         const auto state = weakState.lock();
         if (!state)
@@ -60,7 +98,7 @@ void CRos2PowerMeterSubscriber::Initialize(const std::shared_ptr<rclcpp::Node>& 
           std::lock_guard lock(state->mutex);
           if (!state->active)
             return;
-          state->reading = PowerMeterReading{message->voltage, message->current, message->power};
+          state->reading = ReadMeter(*message, topic);
           ++state->activeCallbacks;
           activityCallback = state->activityCallback;
         }
@@ -106,5 +144,7 @@ void CRos2PowerMeterSubscriber::Deinitialize()
 std::optional<PowerMeterReading> CRos2PowerMeterSubscriber::Reading() const
 {
   std::lock_guard lock(m_state->mutex);
+  if (!m_state->reading || !Fresh(m_state->reading->stampNs))
+    return std::nullopt;
   return m_state->reading;
 }
