@@ -61,7 +61,7 @@ struct CRos2PowerMeterSubscriber::State
 
   ActivityCallback activityCallback;
   std::shared_ptr<rclcpp::Subscription<oasis_msgs::msg::PowerMeterV3>> subscription;
-  std::optional<PowerMeterReading> reading;
+  PowerMeterReadings readings;
   bool active{false};
   unsigned int activeCallbacks{0};
   std::mutex mutex;
@@ -98,7 +98,7 @@ void CRos2PowerMeterSubscriber::Initialize(const std::shared_ptr<rclcpp::Node>& 
           std::lock_guard lock(state->mutex);
           if (!state->active)
             return;
-          state->reading = ReadMeter(*message, topic);
+          state->readings.Update(ReadMeter(*message, topic));
           ++state->activeCallbacks;
           activityCallback = state->activityCallback;
         }
@@ -137,14 +137,17 @@ void CRos2PowerMeterSubscriber::Deinitialize()
   std::unique_lock lock(m_state->mutex);
   m_state->active = false;
   m_state->subscription.reset();
-  m_state->reading.reset();
+  m_state->readings = {};
   m_state->callbackFinished.wait(lock, [this] { return m_state->activeCallbacks == 0; });
 }
 
-std::optional<PowerMeterReading> CRos2PowerMeterSubscriber::Reading() const
+PowerMeterReadings CRos2PowerMeterSubscriber::Readings() const
 {
   std::lock_guard lock(m_state->mutex);
-  if (!m_state->reading || !Fresh(m_state->reading->stampNs))
-    return std::nullopt;
-  return m_state->reading;
+  auto readings = m_state->readings;
+  if (!readings.latest || !Fresh(readings.latest->stampNs))
+    return {};
+  if (readings.previous && !Fresh(readings.previous->stampNs))
+    readings.previous.reset();
+  return readings;
 }

@@ -50,6 +50,35 @@ struct PowerMeterReading
   }
 };
 
+struct PowerMeterReadings
+{
+  std::optional<PowerMeterReading> latest;
+  std::optional<PowerMeterReading> previous;
+
+  void Update(std::optional<PowerMeterReading> reading)
+  {
+    // The two topics arrive separately. Bridge only the next scan in this epoch.
+    previous.reset();
+    if (reading && latest && reading->epoch == latest->epoch && reading->scan == latest->scan + 1 &&
+        reading->stampNs > latest->stampNs)
+      previous = latest;
+    latest = reading;
+  }
+
+  std::optional<double> CurrentShare(const PowerMeterReadings& other) const
+  {
+    if (!latest || !other.latest)
+      return std::nullopt;
+    if (latest->SameScan(*other.latest))
+      return CalculateCurrentShare(latest->current, other.latest->current);
+    if (previous && previous->SameScan(*other.latest))
+      return CalculateCurrentShare(previous->current, other.latest->current);
+    if (other.previous && latest->SameScan(*other.previous))
+      return CalculateCurrentShare(latest->current, other.previous->current);
+    return std::nullopt;
+  }
+};
+
 class IPowerMeterHUD
 {
 public:

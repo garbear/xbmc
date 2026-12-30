@@ -42,8 +42,8 @@ public:
   size_t SubscriptionCount() const;
 
 private:
-  std::optional<PowerMeterReading> PowerMeterLocked(const std::string& systemName,
-                                                    const std::string& powerMeterName);
+  PowerMeterReadings PowerMeterLocked(const std::string& systemName,
+                                      const std::string& powerMeterName);
 
   const std::string m_rosNamespace;
   const ActivityCallback m_activityCallback;

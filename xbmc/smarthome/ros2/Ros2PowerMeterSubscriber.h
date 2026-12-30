@@ -9,7 +9,6 @@
 
 #include <functional>
 #include <memory>
-#include <optional>
 #include <string>
 
 namespace rclcpp
@@ -29,7 +28,7 @@ public:
 
   void Initialize(const std::shared_ptr<rclcpp::Node>& node);
   void Deinitialize();
-  std::optional<PowerMeterReading> Reading() const;
+  PowerMeterReadings Readings() const;
 
 private:
   struct State;

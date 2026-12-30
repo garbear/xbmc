@@ -463,6 +463,46 @@ TEST(TestSmartHomeProperty, PowerMeterPair)
   EXPECT_FALSE(PowerMeterReading{}.SameScan(PowerMeterReading{}));
 }
 
+TEST(TestSmartHomeProperty, PowerMeterInterleavedScans)
+{
+  PowerMeterReadings station, far;
+  station.Update(PowerMeterReading{1.0, 1.0, 1.0, 10, 20, 30});
+  EXPECT_FALSE(station.CurrentShare(far));
+  far.Update(PowerMeterReading{1.0, 3.0, 3.0, 10, 20, 30});
+  EXPECT_EQ(25.0, station.CurrentShare(far));
+
+  station.Update(PowerMeterReading{1.0, 3.0, 3.0, 10, 21, 31});
+  EXPECT_EQ(25.0, station.CurrentShare(far));
+  EXPECT_EQ(75.0, far.CurrentShare(station));
+  far.Update(PowerMeterReading{1.0, 1.0, 1.0, 10, 21, 31});
+  EXPECT_EQ(75.0, station.CurrentShare(far));
+
+  far.Update(PowerMeterReading{1.0, 2.0, 2.0, 10, 22, 32});
+  EXPECT_EQ(75.0, station.CurrentShare(far));
+  far.Update(PowerMeterReading{1.0, 2.0, 2.0, 10, 23, 33});
+  EXPECT_FALSE(station.CurrentShare(far));
+}
+
+TEST(TestSmartHomeProperty, PowerMeterInterruptedPair)
+{
+  const PowerMeterReading first{1.0, 1.0, 1.0, 10, 20, 30};
+  PowerMeterReadings station, far;
+  far.Update(first);
+  for (const auto& next :
+       {PowerMeterReading{1.0, 1.0, 1.0, 11, 21, 31}, PowerMeterReading{1.0, 1.0, 1.0, 10, 22, 32},
+        PowerMeterReading{1.0, 1.0, 1.0, 10, 21, 29}, PowerMeterReading{1.0, 1.0, 1.0, 10, 20, 31}})
+  {
+    station.Update(first);
+    station.Update(next);
+    EXPECT_FALSE(station.CurrentShare(far));
+  }
+  station.Update(first);
+  station.Update(std::nullopt);
+  EXPECT_FALSE(station.CurrentShare(far));
+  station.Update(PowerMeterReading{1.0, 1.0, 1.0, 10, 21, 31});
+  EXPECT_FALSE(station.CurrentShare(far));
+}
+
 TEST(TestSmartHomeProperty, PowerMeterCurrentShare)
 {
   EXPECT_NEAR(39.3939, CalculateCurrentShare(1.3, 2.0), 0.0001);

@@ -49,22 +49,22 @@ std::optional<PowerMeterReading> CRos2PowerMeterManager::PowerMeter(
     const std::string& systemName, const std::string& powerMeterName)
 {
   std::lock_guard lock(m_mutex);
-  return PowerMeterLocked(systemName, powerMeterName);
+  return PowerMeterLocked(systemName, powerMeterName).latest;
 }
 
-std::optional<PowerMeterReading> CRos2PowerMeterManager::PowerMeterLocked(
-    const std::string& systemName, const std::string& powerMeterName)
+PowerMeterReadings CRos2PowerMeterManager::PowerMeterLocked(const std::string& systemName,
+                                                            const std::string& powerMeterName)
 {
   const PowerMeterKey key{systemName, powerMeterName};
   if (m_failedRegistrations.contains(key))
-    return std::nullopt;
+    return {};
 
   const auto subscriberIt = m_subscribers.find(key);
   if (subscriberIt != m_subscribers.end())
-    return subscriberIt->second->Reading();
+    return subscriberIt->second->Readings();
 
   if (!m_node)
-    return std::nullopt;
+    return {};
 
   const std::string topic =
       BuildRosName(m_rosNamespace, {systemName, "power", powerMeterName, "v3"});
@@ -85,10 +85,10 @@ std::optional<PowerMeterReading> CRos2PowerMeterManager::PowerMeterLocked(
     m_failedRegistrations.emplace(key);
     CLog::Log(LOGERROR, "ROS2: Failed to subscribe to power meter '{}/{}' on '{}': {}", systemName,
               powerMeterName, topic, error.what());
-    return std::nullopt;
+    return {};
   }
 
-  const auto reading = subscriber->Reading();
+  const auto reading = subscriber->Readings();
   m_subscribers.emplace(key, std::move(subscriber));
   return reading;
 }
@@ -98,15 +98,11 @@ std::optional<double> CRos2PowerMeterManager::CurrentShare(const std::string& sy
                                                            const std::string& otherPowerMeterName)
 {
   std::lock_guard lock(m_mutex);
-  const auto reading = PowerMeterLocked(systemName, powerMeterName);
-  const auto otherReading = PowerMeterLocked(systemName, otherPowerMeterName);
-  if (!reading || !otherReading || !reading->SameScan(*otherReading))
-    return std::nullopt;
-
+  const auto readings = PowerMeterLocked(systemName, powerMeterName);
   if (powerMeterName == otherPowerMeterName)
-    return 50.0;
+    return readings.CurrentShare(readings);
 
-  return CalculateCurrentShare(reading->current, otherReading->current);
+  return readings.CurrentShare(PowerMeterLocked(systemName, otherPowerMeterName));
 }
 
 size_t CRos2PowerMeterManager::SubscriptionCount() const
