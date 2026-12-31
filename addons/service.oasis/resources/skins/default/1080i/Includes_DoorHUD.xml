@@ -108,11 +108,11 @@
 						<description>Node list</description>
 						<left>6</left>
 						<right>6</right>
-						<top>36.5</top>
-						<!-- 17 rows at 32 px each, plus the heading above the list -->
-						<height>544</height>
+						<top>38.5</top>
+						<!-- 18 rows at 30 px each, plus the heading above the list -->
+						<height>540</height>
 						<orientation>vertical</orientation>
-						<itemlayout height="32">
+						<itemlayout height="30">
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
@@ -148,7 +148,7 @@
 								<animation effect="fade" time="1500">VisibleChange</animation>
 							</control>
 						</itemlayout>
-						<focusedlayout height="32">
+						<focusedlayout height="30">
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
@@ -249,6 +249,11 @@
 								<param name="name" value="Door" />
 								<param name="system" value="door" />
 								<param name="active" value="$VAR[SmartHomeSystemDoorIsActive]" />
+							</include>
+							<include content="OasisDoorMachine">
+								<param name="name" value="&#x2003;⮡ LEGO Air Quality Lab" />
+								<param name="system" value="lab" />
+								<param name="active" value="$VAR[SmartHomeSystemLabIsActive]" />
 							</include>
 							<include content="OasisDoorMachine">
 								<param name="name" value="Bar" />

@@ -103,6 +103,9 @@
     <variable name="SmartHomeSystemStationIsActive">
         <value condition="SmartHome.System(station).IsActive(2)">true</value>
     </variable>
+    <variable name="SmartHomeSystemLabIsActive">
+        <value condition="SmartHome.System(lab).IsActive(2,telemetry)">true</value>
+    </variable>
     <variable name="SmartHomeSystemVisionIsActive">
         <value condition="SmartHome.System(vision).IsActive(2)">true</value>
     </variable>
