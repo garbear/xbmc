@@ -84,8 +84,19 @@
 					</control>
 					<control type="label">
 						<label>CPU</label>
-						<right>15.6%</right>
-						<width>22.4%</width>
+						<right>27.1%</right>
+						<width>20.2%</width>
+						<top>2.5</top>
+						<height>34</height>
+						<font>font30_title</font>
+						<shadowcolor>text_shadow</shadowcolor>
+						<align>center</align>
+						<aligny>center</aligny>
+					</control>
+					<control type="label">
+						<label>GPU</label>
+						<right>14.9%</right>
+						<width>10.2%</width>
 						<top>2.5</top>
 						<height>34</height>
 						<font>font30_title</font>
@@ -96,7 +107,7 @@
 					<control type="label">
 						<label>RAM</label>
 						<right>6</right>
-						<width>13.5%</width>
+						<width>12.3%</width>
 						<top>2.5</top>
 						<height>34</height>
 						<font>font30_title</font>
@@ -116,9 +127,9 @@
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
-								<right>27%</right>
+								<right>37.5%</right>
 								<width>14.4%</width>
-								<font>font30_title</font>
+								<font>font25_title</font>
 								<shadowcolor>text_shadow</shadowcolor>
 								<align>right</align>
 								<aligny>center</aligny>
@@ -126,10 +137,10 @@
 								<animation effect="fade" time="1500">VisibleChange</animation>
 							</control>
 							<control type="label">
-								<right>15.6%</right>
+								<right>27%</right>
 								<width>12.3%</width>
 								<label>[COLOR $MAP[SmartHomeCPUThermalColors,ListItem.Property(smarthome.displaythermalstate)]]$INFO[ListItem.Property(smarthome.temperaturedisplay)][/COLOR]</label>
-								<font>font30_title</font>
+								<font>font25_title</font>
 								<shadowcolor>text_shadow</shadowcolor>
 								<align>right</align>
 								<aligny>center</aligny>
@@ -137,10 +148,21 @@
 								<animation effect="fade" time="1500">VisibleChange</animation>
 							</control>
 							<control type="label">
+								<right>14.8%</right>
+								<width>10.2%</width>
+								<label>$INFO[ListItem.Property(smarthome.gpuutilization)]</label>
+								<font>font25_title</font>
+								<shadowcolor>text_shadow</shadowcolor>
+								<align>right</align>
+								<aligny>center</aligny>
+								<visible>!String.IsEmpty(ListItem.Property(smarthome.isactive)) + !String.IsEmpty(ListItem.Property(smarthome.gpuutilization))</visible>
+								<animation effect="fade" time="1500">VisibleChange</animation>
+							</control>
+							<control type="label">
 								<right>0</right>
-								<width>17%</width>
+								<width>13%</width>
 								<label>$INFO[ListItem.Property(smarthome.ramdisplay)]</label>
-								<font>font30_title</font>
+								<font>font25_title</font>
 								<shadowcolor>text_shadow</shadowcolor>
 								<align>right</align>
 								<aligny>center</aligny>
@@ -152,9 +174,9 @@
 							<include content="OasisDoorNodeLabel" file="resource://service.oasis/skins/default/1080i/Includes_DoorMachines.xml" />
 							<control type="label">
 								<label>[COLOR $VAR[SmartHomeCPUUtilizationColor]]$INFO[ListItem.Property(smarthome.utilizationdisplay)][/COLOR]</label>
-								<right>27%</right>
+								<right>37.5%</right>
 								<width>14.4%</width>
-								<font>font30_title</font>
+								<font>font25_title</font>
 								<shadowcolor>text_shadow</shadowcolor>
 								<align>right</align>
 								<aligny>center</aligny>
@@ -162,10 +184,10 @@
 								<animation effect="fade" time="1500">VisibleChange</animation>
 							</control>
 							<control type="label">
-								<right>15.6%</right>
+								<right>27%</right>
 								<width>12.3%</width>
 								<label>[COLOR $MAP[SmartHomeCPUThermalColors,ListItem.Property(smarthome.displaythermalstate)]]$INFO[ListItem.Property(smarthome.temperaturedisplay)][/COLOR]</label>
-								<font>font30_title</font>
+								<font>font25_title</font>
 								<shadowcolor>text_shadow</shadowcolor>
 								<align>right</align>
 								<aligny>center</aligny>
@@ -173,10 +195,21 @@
 								<animation effect="fade" time="1500">VisibleChange</animation>
 							</control>
 							<control type="label">
+								<right>14.8%</right>
+								<width>10.2%</width>
+								<label>$INFO[ListItem.Property(smarthome.gpuutilization)]</label>
+								<font>font25_title</font>
+								<shadowcolor>text_shadow</shadowcolor>
+								<align>right</align>
+								<aligny>center</aligny>
+								<visible>!String.IsEmpty(ListItem.Property(smarthome.isactive)) + !String.IsEmpty(ListItem.Property(smarthome.gpuutilization))</visible>
+								<animation effect="fade" time="1500">VisibleChange</animation>
+							</control>
+							<control type="label">
 								<right>0</right>
-								<width>17%</width>
+								<width>13%</width>
 								<label>$INFO[ListItem.Property(smarthome.ramdisplay)]</label>
-								<font>font30_title</font>
+								<font>font25_title</font>
 								<shadowcolor>text_shadow</shadowcolor>
 								<align>right</align>
 								<aligny>center</aligny>
